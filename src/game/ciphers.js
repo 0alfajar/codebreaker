@@ -1,0 +1,93 @@
+// The three ciphers used by the game, plus encrypt() which picks one for a level.
+
+const ALPHABET_SIZE = 26;
+const UPPERCASE_A = 65; // character code of "A"
+const LOWERCASE_A = 97; // character code of "a"
+
+// Returns the character code of "A" or "a" for a letter, or null if it is not a letter.
+function alphabetStart(character) {
+  if (character >= "A" && character <= "Z") {
+    return UPPERCASE_A;
+  }
+  if (character >= "a" && character <= "z") {
+    return LOWERCASE_A;
+  }
+  return null;
+}
+
+// Moves one letter forward by `shift` places, wrapping from Z back to A.
+function shiftLetter(character, shift) {
+  const start = alphabetStart(character);
+  if (start === null) {
+    return character;
+  }
+  const position = character.charCodeAt(0) - start;
+  // % 26 wraps past Z back to A. For a negative shift, % gives a negative number,
+  // so we add 26 once to bring it back into the range 0 to 25.
+  let wrapped = (position + shift) % ALPHABET_SIZE;
+  if (wrapped < 0) {
+    wrapped = wrapped + ALPHABET_SIZE;
+  }
+  return String.fromCharCode(start + wrapped);
+}
+
+// Swaps one letter with its mirror (A <-> Z, B <-> Y, ...).
+function mirrorLetter(character) {
+  const start = alphabetStart(character);
+  if (start === null) {
+    return character;
+  }
+  const position = character.charCodeAt(0) - start;
+  return String.fromCharCode(start + (ALPHABET_SIZE - 1 - position));
+}
+
+export function caesar(text, shift) {
+  let result = "";
+  for (const character of text) {
+    result += shiftLetter(character, shift);
+  }
+  return result;
+}
+
+export function atbash(text) {
+  let result = "";
+  for (const character of text) {
+    result += mirrorLetter(character);
+  }
+  return result;
+}
+
+// Letters become numbers (A=1 ... Z=26). Numbers inside a word are joined with "-",
+// words are separated by " / ", and anything that is not a letter is dropped.
+export function a1z26(text) {
+  const words = [];
+  let currentNumbers = [];
+  for (const character of text.toUpperCase()) {
+    if (character >= "A" && character <= "Z") {
+      currentNumbers.push(character.charCodeAt(0) - UPPERCASE_A + 1);
+    } else if (currentNumbers.length > 0) {
+      words.push(currentNumbers.join("-"));
+      currentNumbers = [];
+    }
+  }
+  if (currentNumbers.length > 0) {
+    words.push(currentNumbers.join("-"));
+  }
+  return words.join(" / ");
+}
+
+export function encrypt(level) {
+  if (level.cipher === "caesar") {
+    return caesar(level.plaintext, level.key);
+  }
+  if (level.cipher === "atbash") {
+    return atbash(level.plaintext);
+  }
+  if (level.cipher === "a1z26") {
+    return a1z26(level.plaintext);
+  }
+  throw new Error("Unknown cipher: " + level.cipher);
+}
+
+// The player-facing name of each cipher, shown on the win screen only.
+export const CIPHER_NAMES = { caesar: "Caesar shift", atbash: "Atbash", a1z26: "A1Z26" };

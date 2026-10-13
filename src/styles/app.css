@@ -1,0 +1,536 @@
+/* Styles for the app's building blocks, grouped by section. */
+
+/* ---------- Layout ---------- */
+
+/* One centred column; the side padding keeps text off the screen edge at 360px. */
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-6);
+}
+
+.screen {
+  padding-top: var(--space-5);
+}
+
+/* ---------- Top bar ---------- */
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.stats {
+  display: flex;
+  gap: var(--space-5);
+  margin-left: auto;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: color 150ms, border-color 150ms;
+}
+
+.icon-button:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+/* On narrow screens the name and help button share the first row, and the stats get their own row. */
+@media (max-width: 400px) {
+  .top-bar .icon-button {
+    order: 1;
+  }
+
+  .top-bar .stats {
+    order: 2;
+    flex-basis: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- World map ---------- */
+
+.world {
+  margin-bottom: var(--space-5);
+}
+
+.world-heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+/* minmax(0, 1fr) lets the five columns shrink to fit a 360px screen. */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  min-height: 2.75rem;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+
+.tile:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.tile-open {
+  border-color: var(--accent);
+}
+
+.tile-current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.tile-locked {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.tile-locked svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tile-stars {
+  display: flex;
+  color: var(--accent);
+}
+
+.tile-stars svg {
+  width: 12px;
+  height: 12px;
+}
+
+.world-soon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-3);
+}
+
+.world-soon .world-heading {
+  margin: 0;
+  color: var(--muted);
+}
+
+.world-soon-text {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ---------- Level screen ---------- */
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  color: var(--text);
+}
+
+.level-meta {
+  margin: var(--space-3) 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The coded message: a hairline frame with an amber rule on the left, like a printed telegram. */
+.cipher-card {
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.cipher {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+/* Each group of the ciphertext stays whole; only a group too long for the screen breaks. */
+.cipher-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.answer-label {
+  display: block;
+  margin: var(--space-5) 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.answer-field {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  resize: none;
+}
+
+.answer-field:focus {
+  border-color: var(--accent);
+}
+
+.shake {
+  animation: shake 200ms ease-in-out;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+/* The status line always keeps its height, so the buttons do not jump when a message appears. */
+.status {
+  min-height: 1.5rem;
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--err);
+}
+
+.level-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.level-actions button {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.button-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.button-secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.button-secondary:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+@media (max-width: 400px) {
+  .level-actions {
+    flex-direction: column;
+  }
+}
+
+.hint-list {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.hint {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.hint-name {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.hint-text {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+/* ---------- Win screen ---------- */
+
+.win {
+  animation: win-in 250ms ease-out;
+}
+
+@keyframes win-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.win-heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+
+.win-message {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.win-more {
+  margin: 0 0 var(--space-4);
+  color: var(--muted);
+}
+
+.win-cipher {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.win-stars {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.win-stars svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- How to play ---------- */
+
+/* A solid dimmed layer behind the dialog; no blur. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: rgba(15, 18, 16, 0.88);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 28rem;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dialog p {
+  margin: 0 0 var(--space-3);
+}
+
+.dialog-heading {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.dialog-heading:focus {
+  outline: none;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-5);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+}
+
+.switch {
+  min-width: 4.5rem;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.switch[aria-checked='true'] {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.reset-link {
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.reset-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.reset-confirm button,
+.dialog-close {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.button-danger {
+  border: 1px solid var(--err);
+  background: transparent;
+  color: var(--err);
+}
+
+.dialog-close {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+/* The main area gets focus when the screen changes; it needs no ring because it is not a control. */
+.screen:focus {
+  outline: none;
+}

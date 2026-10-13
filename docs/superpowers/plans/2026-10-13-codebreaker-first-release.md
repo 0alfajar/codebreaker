@@ -207,7 +207,7 @@ Hint templates (write per level, filling `{n}`; level-specific wording is allowe
 - **atbash**: 1 `"Try writing the alphabet forwards, and then backwards under it."` · 2 `"The alphabet is mirrored: the first letter swaps with the last."` · 3 `"A↔Z, B↔Y, C↔X. Swap each letter for its mirror."`
 - **a1z26**: 1 `"There are only 26 different numbers here, never above 26. Why?"` · 2 `"Each number stands for a letter; the slashes separate words."` · 3 `"1 = A, 2 = B, 26 = Z. Count along the alphabet."`
 
-`WORLDS` names: 1 `Shift`, 2 `Mirror & Number`, 3 `Deep Shift`, 4 `Rail`, 5 `Binary`, 6 `Substitution`, 7 `Symbols`, 8 `Keyword`, 9 `Stacked`, 10 `Final Transmission`.
+`WORLDS` names: 1 `First Contact`, 2 `Static`, 3 `Night Watch`, 4 `Relay`, 5 `Pulse`, 6 `Dead Drop`, 7 `Glyphs`, 8 `Safehouse`, 9 `Double Agent`, 10 `Final Transmission`.
 
 - [ ] **Step 4: Run `npm test`. Expected: all tests pass**
 

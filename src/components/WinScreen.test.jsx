@@ -1,0 +1,55 @@
+// Tests that the win screen reveals the message and cipher name, shows the stars, and offers the next step.
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { WinScreen } from './WinScreen.jsx';
+import { getLevel } from '../game/levels.js';
+
+function showWinScreen(overrides) {
+  const props = {
+    level: getLevel(1),
+    earned: 2,
+    isLast: false,
+    onNext: () => {},
+    onMap: () => {},
+    ...overrides,
+  };
+  return render(<WinScreen {...props} />);
+}
+
+describe('WinScreen', () => {
+  it('shows the heading, the message exactly as stored and the cipher name', () => {
+    showWinScreen();
+    expect(screen.getByRole('heading', { name: 'Decoded' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Venus spins backward, so on Venus the Sun rises in the west.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('You cracked a Caesar shift.')).toBeInTheDocument();
+  });
+
+  it('describes the stars earned for screen readers', () => {
+    showWinScreen({ earned: 2 });
+    expect(screen.getByRole('img', { name: '2 of 3 stars' })).toBeInTheDocument();
+  });
+
+  it('goes to the next level and back to the map from their buttons', async () => {
+    const onNext = vi.fn();
+    const onMap = vi.fn();
+    showWinScreen({ onNext: onNext, onMap: onMap });
+    await userEvent.click(screen.getByRole('button', { name: 'Next level' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+    expect(onMap).toHaveBeenCalledTimes(1);
+  });
+
+  it('on the last level it says more worlds are coming and has one button back to the map', async () => {
+    const onNext = vi.fn();
+    const onMap = vi.fn();
+    showWinScreen({ isLast: true, onNext: onNext, onMap: onMap });
+    expect(screen.getByText('More worlds coming soon.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(onMap).toHaveBeenCalledTimes(1);
+    expect(onNext).not.toHaveBeenCalled();
+  });
+});
