@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# local secrets (never commit)
+.env
+.env.local
+
+# AI tooling: installed skills (reinstall from skills-lock.json) and build scratch files
+.agents/
+.claude/
+.superpowers/
+
+# editor / OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
