@@ -27,6 +27,23 @@
 - Sound defaults to off.
 - localStorage key: `codebreaker.progress.v1`.
 
+### Beginner-readable code (owner requirement)
+
+The owner is learning and must be able to read and understand every file. This overrides "clever" or "idiomatic-but-advanced" choices.
+- Plain JavaScript and React only: `useState`, `useEffect`, props and plain functions. No `useReducer`, Context, custom render props, higher-order components, TypeScript, classes or extra libraries beyond those listed in Tech Stack.
+- Prefer simple `for` loops and `if/else` over chained `.reduce()`, nested ternaries or one-liners that do several things. `.map()` for rendering lists and simple `.filter()` are fine.
+- Clear, full-word names (`hintsUsed`, not `hu`; `shiftLetter`, not `sl`). No abbreviations except `id`.
+- Each function does one thing and stays short (about 25 lines max). Each file has one job.
+- Every file starts with a 1–3 line comment saying what the file is for. Add a short comment above any line whose *why* is not obvious (for example, why `% 26`). Don't comment what the code plainly says.
+- Each test has a plain-English name that reads like a sentence (`'level 2 is locked until level 1 is solved'`).
+- Constants with meaning get a named variable (`const MAX_HINTS = 3`), not a bare number.
+
+### Clean workspace (owner requirement)
+
+- Nothing unused stays in `src/`: no leftover Teach-Back files, no commented-out code, no `console.log`, no empty files, no TODOs.
+- Old material lives only in `_archive/`. The project root holds only config files, `README.md`, `docs/`, `src/` and `_archive/`.
+- Commits are small and named as in each task's commit step.
+
 ## Review Focus
 
 1. **Refresh after using hints:** hints used on a level survive a reload, so refreshing never restores free hints or 3 stars. *(Task 3 test `hints persist across reload`.)*
@@ -84,7 +101,7 @@ Tests sit next to their files as `*.test.js` / `*.test.jsx`.
 
 - [ ] **Step 1: Archive Teach-Back and set up the project**
 
-Move the three paths into `_archive/teach-back/`. In `package.json`, set `"name": "codebreaker"`, add the script `"test": "vitest run"`, and add the devDependencies `vitest@^2.1.8`, `jsdom@^25.0.1`, `@testing-library/react@^16.1.0`, `@testing-library/user-event@^14.5.2`, `@testing-library/jest-dom@^6.6.3` and the dependencies `@fontsource/ibm-plex-mono@^5.1.0`, `@fontsource/ibm-plex-sans@^5.1.0`. Add `test: { environment: 'jsdom', setupFiles: './src/test/setup.js', globals: true }` to `vite.config.js`. New `index.html` with `<title>Codebreaker</title>`, `lang="en"`, `<meta name="theme-color" content="#0F1210">`, and the existing viewport meta without `maximum-scale`/`user-scalable=no` (those block zoom, an accessibility failure). `src/test/setup.js` imports `@testing-library/jest-dom/vitest`. Run `git init` and `npm install`.
+Use `git mv` to move the three paths into `_archive/teach-back/`, and the superseded `PLAN.md` and `LOVABLE_PROMPT.md` into `_archive/old-plans/`. (Git is already initialised on branch `feat/codebreaker-first-release`; do not run `git init`.) In `package.json`, set `"name": "codebreaker"`, add the script `"test": "vitest run"`, and add the devDependencies `vitest@^2.1.8`, `jsdom@^25.0.1`, `@testing-library/react@^16.1.0`, `@testing-library/user-event@^14.5.2`, `@testing-library/jest-dom@^6.6.3` and the dependencies `@fontsource/ibm-plex-mono@^5.1.0`, `@fontsource/ibm-plex-sans@^5.1.0`. Add `test: { environment: 'jsdom', setupFiles: './src/test/setup.js', globals: true }` to `vite.config.js`. New `index.html` with `<title>Codebreaker</title>`, `lang="en"`, `<meta name="theme-color" content="#0F1210">`, and the existing viewport meta without `maximum-scale`/`user-scalable=no` (those block zoom, an accessibility failure). `src/test/setup.js` imports `@testing-library/jest-dom/vitest`. Run `npm install`.
 
 - [ ] **Step 2: Write failing tests**
 
