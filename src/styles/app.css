@@ -28,12 +28,13 @@
   padding: var(--space-6) var(--space-4);
 }
 
-/* The eleven letters sit in a row. The size shrinks on narrow phones so they all fit. */
+/* The eleven letters sit in a row, about 13.4em wide. The size follows the window width
+   (minus the side padding) but stops at 1.7rem, so the row always fits inside the column. */
 .title-name {
   display: flex;
   gap: 0.1em;
   margin: 0;
-  font-size: clamp(1.25rem, 6.2vw, 2.5rem);
+  font-size: clamp(1rem, calc((100vw - 2rem) / 14.5), 1.7rem);
   font-weight: 700;
 }
 
@@ -42,13 +43,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 1.1em;
+  width: 1.2em;
 }
 
-/* The pencilled letter. It keeps its height when empty so nothing jumps as letters appear. */
+/* The pencilled letter, 1.4 times the typed size. It keeps its height when empty
+   so nothing jumps as letters appear. */
 .title-pencil {
-  min-height: 1.2em;
-  line-height: 1.2;
+  font-size: 1.4em;
+  min-height: 1.1em;
+  line-height: 1.1;
 }
 
 .title-line {
@@ -107,7 +110,7 @@
 .red-circle::after {
   content: '';
   position: absolute;
-  inset: -8px -14px;
+  inset: -8px -10px;
   border: 2px solid var(--red);
   border-radius: 50% 46% 52% 48%;
   transform: rotate(-3deg);
