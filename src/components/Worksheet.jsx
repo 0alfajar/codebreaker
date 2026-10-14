@@ -1,0 +1,98 @@
+// The coded message as a worksheet: each symbol is a cell with the player's guess written above it.
+// It only draws and turns key presses into calls. The parent (the level screen) owns all the state.
+import { useEffect, useRef } from 'react';
+import { listSymbols, findClashes } from '../game/worksheet.js';
+
+export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite, onErase, onUndo }) {
+  const rootRef = useRef(null);
+  const symbols = listSymbols(words);
+  const selectedSymbol = symbols[selected];
+  const clashes = findClashes(guesses);
+
+  // When the selection moves, move focus with it, but only if focus is already in the worksheet.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !root.contains(document.activeElement)) return;
+    const cell = root.querySelectorAll('button.cell')[selected];
+    if (cell) cell.focus();
+  }, [selected]);
+
+  function moveTo(index) {
+    const last = symbols.length - 1;
+    onSelect(Math.max(0, Math.min(last, index)));
+  }
+
+  function handleKeyDown(event) {
+    if (event.nativeEvent.isComposing) return;
+    const key = event.key;
+
+    // Ctrl or Cmd plus Z undoes. Any other Ctrl, Cmd or Alt shortcut is left alone.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && key.toLowerCase() === 'z') {
+        event.preventDefault();
+        onUndo();
+      }
+      return;
+    }
+
+    if (/^[a-zA-Z]$/.test(key)) {
+      event.preventDefault();
+      onWrite(key.toUpperCase());
+    } else if (key === 'Backspace' || key === 'Delete') {
+      event.preventDefault();
+      onErase();
+    } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+      event.preventDefault();
+      moveTo(selected - 1);
+    } else if (key === 'ArrowRight' || key === 'ArrowDown') {
+      event.preventDefault();
+      moveTo(selected + 1);
+    }
+  }
+
+  // Cells are numbered in reading order across all words.
+  let cellIndex = 0;
+
+  return (
+    <div
+      ref={rootRef}
+      className={shaking ? 'worksheet shake' : 'worksheet'}
+      role="group"
+      aria-label="Coded message"
+      onKeyDown={handleKeyDown}
+    >
+      {words.map((word, wordIndex) => (
+        <span className="word" key={wordIndex}>
+          {word.map((token, tokenIndex) => {
+            if (token.type === 'mark') {
+              return (
+                <span className="mark" key={tokenIndex}>
+                  {token.text}
+                </span>
+              );
+            }
+            const index = cellIndex++;
+            const guess = guesses[token.symbol];
+            const classes = ['cell'];
+            if (token.symbol === selectedSymbol) classes.push('red-circle');
+            if (guess && clashes.includes(guess)) classes.push('cell-clash');
+            return (
+              <button
+                type="button"
+                key={tokenIndex}
+                className={classes.join(' ')}
+                tabIndex={index === selected ? 0 : -1}
+                aria-label={`Coded ${token.symbol}, ${guess ? `guess ${guess}` : 'no guess'}`}
+                onClick={() => onSelect(index)}
+              >
+                <span className="cell-guess pencil">{guess || ''}</span>
+                <span className="cell-rule" />
+                <span className="cell-symbol">{token.symbol}</span>
+              </button>
+            );
+          })}
+        </span>
+      ))}
+    </div>
+  );
+}

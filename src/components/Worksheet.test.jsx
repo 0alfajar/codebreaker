@@ -1,0 +1,81 @@
+// Tests that the worksheet draws cells, circles the selected symbol, and turns key presses into calls.
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Worksheet } from './Worksheet.jsx';
+import { buildWords } from '../game/worksheet.js';
+import { getLevel, LEVELS } from '../game/levels.js';
+
+function showWorksheet(overrides) {
+  const props = {
+    words: buildWords(getLevel(1)),
+    guesses: {},
+    selected: 0,
+    shaking: false,
+    onSelect: vi.fn(),
+    onWrite: vi.fn(),
+    onErase: vi.fn(),
+    onUndo: vi.fn(),
+    ...overrides,
+  };
+  render(<Worksheet {...props} />);
+  return props;
+}
+
+describe('Worksheet', () => {
+  it('draws every coded symbol as a cell with its guess in its name', () => {
+    showWorksheet({ guesses: { F: 'E' } });
+    expect(screen.getAllByRole('button', { name: 'Coded W, no guess' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' }).length).toBeGreaterThan(0);
+  });
+
+  it('circles every copy of the selected symbol', () => {
+    showWorksheet({ selected: 0 });
+    const circled = screen.getAllByRole('button').filter((b) => b.classList.contains('red-circle'));
+    expect(circled).toHaveLength(2);
+  });
+
+  it('writes uppercase letters, including typed lowercase', async () => {
+    const props = showWorksheet();
+    await userEvent.click(screen.getAllByRole('button')[0]);
+    await userEvent.keyboard('e');
+    expect(props.onWrite).toHaveBeenCalledWith('E');
+  });
+
+  it('erases with Backspace and moves with the arrow keys', async () => {
+    const props = showWorksheet({ selected: 3 });
+    await userEvent.click(screen.getAllByRole('button')[3]);
+    await userEvent.keyboard('{Backspace}');
+    expect(props.onErase).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard('{ArrowRight}');
+    expect(props.onSelect).toHaveBeenLastCalledWith(4);
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(props.onSelect).toHaveBeenLastCalledWith(2);
+  });
+
+  it('undoes with Ctrl+Z and ignores other shortcuts', async () => {
+    const props = showWorksheet();
+    await userEvent.click(screen.getAllByRole('button')[0]);
+    await userEvent.keyboard('{Control>}z{/Control}');
+    expect(props.onUndo).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard('{Control>}c{/Control}');
+    await userEvent.keyboard('{Meta>}r{/Meta}');
+    expect(props.onWrite).not.toHaveBeenCalled();
+  });
+
+  it('ignores digits, even on number levels', async () => {
+    const level = LEVELS.find((l) => l.cipher === 'a1z26');
+    const props = showWorksheet({ words: buildWords(level) });
+    await userEvent.click(screen.getAllByRole('button')[0]);
+    await userEvent.keyboard('1');
+    expect(props.onWrite).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('button', { name: 'Coded 11, no guess' }).length).toBeGreaterThan(0);
+  });
+
+  it('marks clashing guesses', () => {
+    showWorksheet({ guesses: { F: 'E', O: 'E' } });
+    const cells = screen.getAllByRole('button');
+    const clashing = cells.filter((b) => b.classList.contains('cell-clash'));
+    expect(clashing).toHaveLength(6 + 6);
+  });
+});
