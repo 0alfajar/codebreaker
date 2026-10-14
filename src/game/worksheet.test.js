@@ -1,0 +1,55 @@
+// Tests for the worksheet rules: building the cells, checking guesses, clashes and navigation.
+import { describe, it, expect } from 'vitest';
+import {
+  buildWords,
+  listSymbols,
+  isComplete,
+  decode,
+  isSolvedBy,
+  findClashes,
+  countSymbols,
+  nextBlankIndex,
+} from './worksheet.js';
+import { getLevel, LEVELS } from './levels.js';
+
+const level1 = getLevel(1); // coded: WFOVT TQJOT CBDLXBSE, TP PO WFOVT UIF TVO SJTFT JO UIF XFTU.
+const numbers = LEVELS.find((level) => level.cipher === 'a1z26'); // "Koala fingerprints ..."
+
+describe('worksheet', () => {
+  it('splits a letter level into words of symbols, with punctuation as marks', () => {
+    const words = buildWords(level1);
+    expect(words[0]).toEqual(['W', 'F', 'O', 'V', 'T'].map((symbol) => ({ type: 'symbol', symbol })));
+    expect(words[2].at(-1)).toEqual({ type: 'mark', text: ',' });
+  });
+  it('makes each A1Z26 number one symbol and keeps the slash between words as a mark', () => {
+    const words = buildWords(numbers);
+    expect(words[0]).toEqual(['11', '15', '1', '12', '1'].map((symbol) => ({ type: 'symbol', symbol })));
+    expect(words[1]).toEqual([{ type: 'mark', text: '/' }]);
+  });
+  it('is solved only when every symbol has the right guess', () => {
+    const symbols = listSymbols(buildWords(level1));
+    const right = {};
+    symbols.forEach((s) => { right[s] = String.fromCharCode(((s.charCodeAt(0) - 65 + 25) % 26) + 65); });
+    expect(isSolvedBy(level1, right)).toBe(true);
+    expect(isSolvedBy(level1, { ...right, W: 'X' })).toBe(false);
+    const { W, ...missingOne } = right;
+    expect(isComplete(symbols, missingOne)).toBe(false);
+  });
+  it('finds letters given to two different symbols', () => {
+    expect(findClashes({ F: 'E', O: 'E', U: 'T' })).toEqual(['E']);
+    expect(findClashes({ F: 'E', U: 'T' })).toEqual([]);
+  });
+  it('counts symbols, most common first, ties in order of first appearance', () => {
+    expect(countSymbols(['A', 'B', 'B', 'C', 'A', 'B'])).toEqual([
+      { symbol: 'B', count: 3 }, { symbol: 'A', count: 2 }, { symbol: 'C', count: 1 },
+    ]);
+  });
+  it('finds the next blank cell, wrapping round, or stays put when none are blank', () => {
+    expect(nextBlankIndex(['A', 'B', 'A', 'C'], { B: 'X' }, 0)).toBe(2);
+    expect(nextBlankIndex(['A', 'B', 'C'], { B: 'X', C: 'Y' }, 1)).toBe(0);
+    expect(nextBlankIndex(['A', 'B'], { A: 'X', B: 'Y' }, 1)).toBe(1);
+  });
+  it('decodes with guesses in place and blanks as underscores', () => {
+    expect(decode([[{ type: 'symbol', symbol: 'U' }, { type: 'symbol', symbol: 'I' }, { type: 'mark', text: '.' }]], { U: 'T' })).toBe('T_.');
+  });
+});

@@ -1,0 +1,139 @@
+// The worksheet rules for letter-by-letter solving: the player gives each coded symbol
+// a guess letter, and every copy of that symbol fills in.
+// Every function here is plain: it never changes what it is given, it returns a new value.
+import { encrypt } from './ciphers.js';
+import { isCorrect } from './answer.js';
+
+/**
+ * One piece of a coded word.
+ * A symbol is a cell the player fills in (a coded letter like "W", or a number like "11").
+ * A mark is fixed text the player never edits (a comma, a full stop, the "/" between words).
+ * @typedef {{ type: 'symbol', symbol: string } | { type: 'mark', text: string }} Token
+ */
+
+/**
+ * The player's guesses. The key is a symbol, the value is one letter A-Z.
+ * A symbol with no entry is still blank.
+ * @typedef {{ [symbol: string]: string }} Guesses
+ */
+
+// Turns one coded word like "CBDLXBSE," into tokens: A-Z become symbols, the rest become marks.
+function letterWordToTokens(word) {
+  const tokens = [];
+  for (const character of word) {
+    if (character >= 'A' && character <= 'Z') {
+      tokens.push({ type: 'symbol', symbol: character });
+    } else {
+      tokens.push({ type: 'mark', text: character });
+    }
+  }
+  return tokens;
+}
+
+// A1Z26 text looks like "11-15-1 / 3-1-20". Each number is one symbol,
+// and the "/" between words is a mark word of its own.
+function numberTextToWords(text) {
+  const words = [];
+  const codedWords = text.split(' / ');
+  codedWords.forEach((codedWord, index) => {
+    if (index > 0) {
+      words.push([{ type: 'mark', text: '/' }]);
+    }
+    words.push(codedWord.split('-').map((number) => ({ type: 'symbol', symbol: number })));
+  });
+  return words;
+}
+
+/**
+ * Builds the coded message as words, in reading order.
+ * @returns {Token[][]}
+ */
+export function buildWords(level) {
+  const coded = encrypt(level);
+  if (level.cipher === 'a1z26') {
+    return numberTextToWords(coded);
+  }
+  return coded.toUpperCase().split(' ').map(letterWordToTokens);
+}
+
+// Every symbol cell in reading order. The position in this list is the "cell index".
+export function listSymbols(words) {
+  const symbols = [];
+  for (const word of words) {
+    for (const token of word) {
+      if (token.type === 'symbol') {
+        symbols.push(token.symbol);
+      }
+    }
+  }
+  return symbols;
+}
+
+// True when every symbol has a guess.
+export function isComplete(symbols, guesses) {
+  return symbols.every((symbol) => Boolean(guesses[symbol]));
+}
+
+// The message as the player has it so far: guesses in place of symbols,
+// marks kept, words joined by single spaces, blanks shown as "_".
+export function decode(words, guesses) {
+  const decodedWords = words.map((word) =>
+    word
+      .map((token) => {
+        if (token.type === 'mark') {
+          return token.text;
+        }
+        return guesses[token.symbol] || '_';
+      })
+      .join('')
+  );
+  return decodedWords.join(' ');
+}
+
+// True when every symbol has a guess and the decoded message matches the real one.
+export function isSolvedBy(level, guesses) {
+  const words = buildWords(level);
+  if (!isComplete(listSymbols(words), guesses)) {
+    return false;
+  }
+  return isCorrect(decode(words, guesses), level.plaintext);
+}
+
+// Guess letters that were given to 2 or more different symbols, sorted A-Z.
+export function findClashes(guesses) {
+  const uses = {};
+  for (const symbol in guesses) {
+    const letter = guesses[symbol];
+    uses[letter] = (uses[letter] || 0) + 1;
+  }
+  return Object.keys(uses)
+    .filter((letter) => uses[letter] >= 2)
+    .sort();
+}
+
+// How often each symbol appears, most common first. Ties keep the order of first appearance.
+export function countSymbols(symbols) {
+  const counts = [];
+  for (const symbol of symbols) {
+    const found = counts.find((entry) => entry.symbol === symbol);
+    if (found) {
+      found.count = found.count + 1;
+    } else {
+      counts.push({ symbol: symbol, count: 1 });
+    }
+  }
+  // sort() keeps the old order for equal counts, so ties stay in first-appearance order.
+  return counts.sort((a, b) => b.count - a.count);
+}
+
+// The first cell after fromIndex (wrapping round to the start) whose symbol has no guess.
+// If every symbol has a guess, the answer is fromIndex itself.
+export function nextBlankIndex(symbols, guesses, fromIndex) {
+  for (let step = 1; step <= symbols.length; step++) {
+    const index = (fromIndex + step) % symbols.length;
+    if (!guesses[symbols[index]]) {
+      return index;
+    }
+  }
+  return fromIndex;
+}
