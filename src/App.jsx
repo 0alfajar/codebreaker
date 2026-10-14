@@ -24,11 +24,12 @@ export default function App() {
   // When Play is pressed or the screen changes, the button that was clicked disappears. Move focus to
   // the main area so keyboard and screen reader users start at the top of the new screen.
   // There is no main area on the title screen, and the how-to dialog moves focus by itself.
+  // preventScroll stops the browser scrolling the page down past the top bar to reach the main area.
   useEffect(() => {
     if (!mainRef.current || showHowTo) {
       return;
     }
-    mainRef.current.focus();
+    mainRef.current.focus({ preventScroll: true });
   }, [screen, started]);
 
   function handleSolved() {

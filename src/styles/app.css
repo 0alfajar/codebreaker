@@ -101,6 +101,12 @@
   cursor: pointer;
 }
 
+/* Every button is at least 44px tall, so it is easy to tap on a phone or tablet. */
+.button,
+.link-button {
+  min-height: 44px;
+}
+
 /* A red pencil circle drawn around an element. It is positioned, so it never moves the layout. */
 .red-circle {
   position: relative;
@@ -148,10 +154,11 @@
 
 /* ---------- World map ---------- */
 
-/* Each world is a row: the name on the left, the level boxes on the right. */
+/* Each world is a row: the name on the left, the level boxes on the right.
+   240px fits the longest name, "10 Final Transmission", on one line. */
 .world {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-3) var(--space-4);
   padding: var(--space-4) 0;
@@ -244,10 +251,6 @@
 
 /* ---------- Level screen ---------- */
 
-.level-back {
-  min-height: 44px;
-}
-
 /* "Level 1" with the category beside it. */
 .level-title {
   display: flex;
@@ -276,19 +279,20 @@
   align-items: start;
 }
 
-/* Narrow screens: the margin moves under the worksheet. */
-@media (max-width: 640px) {
+/* Narrow screens (phones and tablets held upright, up to 860px): the margin moves under the worksheet,
+   and the on-screen letters show, because there may be no keyboard. The letter count margin below
+   uses the same 860px breakpoint, so the two always change together. */
+@media (max-width: 860px) {
   .level-body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* The on-screen letters only show on narrow screens, where there may be no keyboard. */
 .letter-pad {
   display: none;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 860px) {
   .letter-pad {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -322,14 +326,6 @@
   align-items: center;
   gap: var(--space-3) var(--space-5);
   margin-top: var(--space-5);
-}
-
-.level-tools .button {
-  min-height: 44px;
-}
-
-.level-tools .link-button {
-  min-height: 44px;
 }
 
 .button:disabled {
@@ -380,11 +376,16 @@
 }
 
 /* Under the worksheet the rule goes along the top instead. */
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .letter-count {
     padding: var(--space-4) 0 0;
     border-left: 0;
     border-top: 2px solid var(--red);
+  }
+
+  /* Keep the guesses close to their tally marks instead of at the far edge of a wide screen. */
+  .letter-count-list {
+    max-width: 18rem;
   }
 }
 
@@ -407,10 +408,12 @@
   list-style: none;
 }
 
-/* One row: the coded symbol, its tally marks, then the player's guess. */
+/* One row: the coded symbol, its tally marks, then the player's guess.
+   The symbol column is just wide enough for a two-digit number, which leaves room for three tally groups. */
 .letter-count-row {
   display: grid;
-  grid-template-columns: 2.2em minmax(0, 1fr) 1.5em;
+  grid-template-columns: 1.4em minmax(0, 1fr) 1.5em;
+  column-gap: var(--space-1);
   align-items: center;
   min-height: 22px;
 }
@@ -419,12 +422,12 @@
 .tally {
   font-size: 1.4rem;
   line-height: 1;
-  letter-spacing: 1px;
+  letter-spacing: 0;
 }
 
 .tally > span {
   display: inline-block;
-  margin-right: 0.35em;
+  margin-right: 0.25em;
 }
 
 /* Four strokes crossed by a fifth. The cross is drawn, so it never moves the layout. */
@@ -550,11 +553,6 @@
   gap: var(--space-3) var(--space-5);
 }
 
-.win-actions .button,
-.win-actions .link-button {
-  min-height: 44px;
-}
-
 /* ---------- How to play ---------- */
 
 /* The page behind the dialog is dimmed, and the grid still shows through. */
@@ -628,10 +626,6 @@
   font-weight: 700;
 }
 
-.dialog .link-button {
-  min-height: 44px;
-}
-
 .reset-confirm {
   display: flex;
   flex-wrap: wrap;
@@ -670,7 +664,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4) var(--space-4);
-  justify-content: center;
 }
 
 /* A word never breaks inside; words wrap between each other. */

@@ -137,7 +137,7 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
 
   return (
     <section className="level">
-      <button type="button" className="link-button level-back" onClick={onBack}>
+      <button type="button" className="link-button" onClick={onBack}>
         Back to map
       </button>
 
