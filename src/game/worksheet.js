@@ -30,18 +30,19 @@ function letterWordToTokens(word) {
   return tokens;
 }
 
-// A1Z26 text looks like "11-15-1 / 3-1-20". Each number is one symbol,
-// and the "/" between words is a mark word of its own.
+// A1Z26 text looks like "11-15-1 / 3-1-20". Each number is one symbol.
+// The "/" between words is added as a mark at the end of the word before it,
+// so it always stays on that word's line and never starts a new line.
 function numberTextToWords(text) {
-  const words = [];
   const codedWords = text.split(' / ');
-  codedWords.forEach((codedWord, index) => {
-    if (index > 0) {
-      words.push([{ type: 'mark', text: '/' }]);
+  const lastIndex = codedWords.length - 1;
+  return codedWords.map((codedWord, index) => {
+    const word = codedWord.split('-').map((number) => ({ type: 'symbol', symbol: number }));
+    if (index < lastIndex) {
+      word.push({ type: 'mark', text: '/' });
     }
-    words.push(codedWord.split('-').map((number) => ({ type: 'symbol', symbol: number })));
+    return word;
   });
-  return words;
 }
 
 /**

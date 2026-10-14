@@ -1,6 +1,6 @@
 // The screen after a level is solved: a "Solved" stamp, the stars, the message and the cipher's name.
 import { Star } from './Icons.jsx';
-import { CIPHER_NAMES, encrypt } from '../game/ciphers.js';
+import { CIPHER_NAMES, CIPHER_ARTICLES, encrypt } from '../game/ciphers.js';
 
 const STARS_PER_LEVEL = 3;
 
@@ -28,8 +28,9 @@ export function WinScreen({ level, earned, isLast, onNext, onMap }) {
         <Stars earned={earned} />
       </div>
       <p className="win-message pencil">{level.plaintext}</p>
-      <p className="win-coded">{encrypt(level)}</p>
-      <p className="win-cipher">{`You cracked a ${CIPHER_NAMES[level.cipher]}.`}</p>
+      {/* Uppercase, the same as the coded letters on the worksheet. */}
+      <p className="win-coded">{encrypt(level).toUpperCase()}</p>
+      <p className="win-cipher">{`You cracked ${CIPHER_ARTICLES[level.cipher]} ${CIPHER_NAMES[level.cipher]}.`}</p>
       {isLast && <p className="win-more">More worlds coming soon.</p>}
       <div className="win-actions">
         {isLast ? (

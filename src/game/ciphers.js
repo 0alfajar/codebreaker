@@ -91,3 +91,5 @@ export function encrypt(level) {
 
 // The player-facing name of each cipher, shown on the win screen only.
 export const CIPHER_NAMES = { caesar: "Caesar shift", atbash: "Atbash", a1z26: "A1Z26" };
+// "a" or "an" before each name, as it is said out loud: "an Atbash", "an A1Z26" (ay-one), "a Caesar shift".
+export const CIPHER_ARTICLES = { caesar: "a", atbash: "an", a1z26: "an" };

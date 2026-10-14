@@ -25,10 +25,12 @@ export default function App() {
   // the main area so keyboard and screen reader users start at the top of the new screen.
   // There is no main area on the title screen, and the how-to dialog moves focus by itself.
   // preventScroll stops the browser scrolling the page down past the top bar to reach the main area.
+  // Instead, the page goes back to the very top, so every new screen starts with the top bar in view.
   useEffect(() => {
     if (!mainRef.current || showHowTo) {
       return;
     }
+    window.scrollTo(0, 0);
     mainRef.current.focus({ preventScroll: true });
   }, [screen, started]);
 

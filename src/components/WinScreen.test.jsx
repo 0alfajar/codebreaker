@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WinScreen } from './WinScreen.jsx';
-import { getLevel } from '../game/levels.js';
+import { getLevel, LEVELS } from '../game/levels.js';
 import { encrypt } from '../game/ciphers.js';
 
 function showWinScreen(overrides) {
@@ -28,9 +28,19 @@ describe('WinScreen', () => {
     expect(screen.getByText('You cracked a Caesar shift.')).toBeInTheDocument();
   });
 
-  it('shows the coded message under the decoded one', () => {
+  it('shows the coded message under the decoded one, in uppercase like the worksheet', () => {
     showWinScreen();
-    expect(screen.getByText(encrypt(getLevel(1)))).toBeInTheDocument();
+    expect(screen.getByText(encrypt(getLevel(1)).toUpperCase())).toBeInTheDocument();
+  });
+
+  it('says "an Atbash" and "an A1Z26", with "an" before a vowel sound', () => {
+    const atbash = LEVELS.find((level) => level.cipher === 'atbash');
+    const { unmount } = showWinScreen({ level: atbash });
+    expect(screen.getByText('You cracked an Atbash.')).toBeInTheDocument();
+    unmount();
+    const numbers = LEVELS.find((level) => level.cipher === 'a1z26');
+    showWinScreen({ level: numbers });
+    expect(screen.getByText('You cracked an A1Z26.')).toBeInTheDocument();
   });
 
   it('describes the stars earned for screen readers', () => {

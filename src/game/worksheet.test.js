@@ -21,10 +21,18 @@ describe('worksheet', () => {
     expect(words[0]).toEqual(['W', 'F', 'O', 'V', 'T'].map((symbol) => ({ type: 'symbol', symbol })));
     expect(words[2].at(-1)).toEqual({ type: 'mark', text: ',' });
   });
-  it('makes each A1Z26 number one symbol and keeps the slash between words as a mark', () => {
+  it('makes each A1Z26 number one symbol and puts the slash at the end of the word before it', () => {
     const words = buildWords(numbers);
-    expect(words[0]).toEqual(['11', '15', '1', '12', '1'].map((symbol) => ({ type: 'symbol', symbol })));
-    expect(words[1]).toEqual([{ type: 'mark', text: '/' }]);
+    const koala = ['11', '15', '1', '12', '1'].map((symbol) => ({ type: 'symbol', symbol }));
+    expect(words[0]).toEqual([...koala, { type: 'mark', text: '/' }]);
+    // The second word starts with a number, not a slash, and the last word has no slash.
+    expect(words[1][0]).toEqual({ type: 'symbol', symbol: '6' });
+    expect(words.at(-1).at(-1).type).toBe('symbol');
+  });
+  it('solves an A1Z26 level when every number has its letter', () => {
+    const right = {};
+    listSymbols(buildWords(numbers)).forEach((n) => { right[n] = String.fromCharCode(64 + Number(n)); });
+    expect(isSolvedBy(numbers, right)).toBe(true);
   });
   it('is solved only when every symbol has the right guess', () => {
     const symbols = listSymbols(buildWords(level1));
