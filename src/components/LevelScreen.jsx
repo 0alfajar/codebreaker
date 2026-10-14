@@ -72,6 +72,8 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
 
   function handleWrite(letter) {
     const newGuesses = { ...guesses, [selectedSymbol]: letter };
+    // This save must happen before onSolved below: solving clears the level's saved guesses,
+    // and a save after it would bring them back.
     changeGuesses(newGuesses);
     setSelected(nextBlankIndex(symbols, newGuesses, selected));
 
@@ -80,7 +82,7 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
       if (sound) {
         playTick();
       }
-      onSolved();
+      onSolved(); // must come after the save above, see the comment there
       return;
     }
     if (isComplete(symbols, newGuesses)) {

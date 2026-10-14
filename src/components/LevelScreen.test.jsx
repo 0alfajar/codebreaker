@@ -69,6 +69,15 @@ describe('LevelScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent('F is E now.');
   });
 
+  it('moves to the next blank cell after a guess', async () => {
+    showLevelOne();
+    await clickCell('W');
+    await userEvent.keyboard('v');
+    // The next cell is an F with no guess, so typing again fills every F.
+    await userEvent.keyboard('e');
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
+  });
+
   it('warns when one letter is used for two coded letters', async () => {
     showLevelOne();
     await clickCell('F');
