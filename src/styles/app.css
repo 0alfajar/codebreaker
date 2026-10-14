@@ -13,6 +13,11 @@
   padding-top: var(--space-5);
 }
 
+/* The main area gets focus when the screen changes; it needs no ring because it is not a control. */
+.screen:focus {
+  outline: none;
+}
+
 /* ---------- Title screen ---------- */
 
 /* Fills the window. The column is about 46 characters wide, left-aligned and centred up and down. */
@@ -28,7 +33,7 @@
   padding: var(--space-6) var(--space-4);
 }
 
-/* The eleven letters sit in a row, about 13.4em wide. The size follows the window width
+/* The eleven letters sit in a row, about 14.2em wide. The size follows the window width
    (minus the side padding) but stops at 1.7rem, so the row always fits inside the column. */
 .title-name {
   display: flex;
@@ -367,6 +372,75 @@
   border: 0;
 }
 
+/* ---------- Worksheet ---------- */
+
+/* The worksheet: coded words with a pencil guess above each symbol. */
+.worksheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-4);
+}
+
+/* A word never breaks inside; words wrap between each other. */
+.word {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 26px;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--font-typed);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.cell-guess {
+  min-height: 1.4em;
+  font-size: 1.4em;
+  line-height: 1;
+}
+
+.cell-rule {
+  align-self: stretch;
+  border-top: 1.5px solid var(--ink);
+}
+
+.cell-symbol {
+  line-height: 1.4;
+}
+
+/* A clash: a small red pencil mark under the guess. */
+.cell-clash .cell-guess {
+  text-decoration: underline wavy var(--red);
+}
+
+.mark {
+  align-self: flex-end;
+  padding: 0 1px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+/* The circle stays inside the cell's own space, so it never covers a neighbour. */
+.cell.red-circle::after {
+  inset: 0;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
 /* ---------- Letter count margin ---------- */
 
 /* On wide screens a red pencil rule separates the margin from the worksheet. */
@@ -652,79 +726,4 @@
   width: 100%;
   min-height: 48px;
   margin-top: var(--space-4);
-}
-
-/* The main area gets focus when the screen changes; it needs no ring because it is not a control. */
-.screen:focus {
-  outline: none;
-}
-
-/* The worksheet: coded words with a pencil guess above each symbol. */
-.worksheet {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-4);
-}
-
-/* A word never breaks inside; words wrap between each other. */
-.word {
-  display: inline-flex;
-  align-items: flex-end;
-  white-space: nowrap;
-}
-
-.cell {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 26px;
-  padding: 0 2px;
-  background: none;
-  border: none;
-  border-radius: 2px;
-  color: var(--ink);
-  font-family: var(--font-typed);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.cell-guess {
-  min-height: 1.4em;
-  font-size: 1.4em;
-  line-height: 1;
-}
-
-.cell-rule {
-  align-self: stretch;
-  border-top: 1.5px solid var(--ink);
-}
-
-.cell-symbol {
-  line-height: 1.4;
-}
-
-/* A clash: a small red pencil mark under the guess. */
-.cell-clash .cell-guess {
-  text-decoration: underline wavy var(--red);
-}
-
-.mark {
-  align-self: flex-end;
-  padding: 0 1px;
-  color: var(--ink);
-  line-height: 1.4;
-}
-
-/* The circle stays inside the cell's own space, so it never covers a neighbour. */
-.cell.red-circle::after {
-  inset: 0;
-}
-
-.word {
-  gap: 2px;
-}
-
-.cell:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
 }
