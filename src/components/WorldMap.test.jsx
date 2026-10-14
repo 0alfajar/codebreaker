@@ -1,4 +1,4 @@
-// Tests that the world map shows the right tile states, opens levels, and lists coming-soon worlds.
+// Tests that the world map shows the right tile states, opens levels, and lists worlds that are not written yet.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -45,11 +45,11 @@ describe('WorldMap', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('shows world 3 as coming soon with no level tiles', () => {
+  it('shows world 3 as not written yet with no level tiles', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
-    expect(screen.getByText('03 · Night Watch')).toBeInTheDocument();
-    const worldThree = screen.getByText('03 · Night Watch').closest('section');
-    expect(within(worldThree).getByText('Coming soon')).toBeInTheDocument();
+    expect(screen.getByText('3 Night Watch')).toBeInTheDocument();
+    const worldThree = screen.getByText('3 Night Watch').closest('section');
+    expect(within(worldThree).getByText('Not written yet')).toBeInTheDocument();
     expect(within(worldThree).queryAllByRole('button')).toHaveLength(0);
     expect(screen.getAllByRole('button')).toHaveLength(20);
   });

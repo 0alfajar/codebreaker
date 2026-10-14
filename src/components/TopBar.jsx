@@ -1,28 +1,20 @@
-// The bar at the top of every screen: the name, the player's numbers, and the help button.
-import { Help } from './Icons.jsx';
+// The bar at the top of every screen: the name on the left, the player's numbers and a help link on the right.
 
-// One small label with its number underneath.
-function Stat({ label, value }) {
-  return (
-    <div className="stat">
-      <span className="stat-label">{label}</span>
-      <span className="stat-value">{value}</span>
-    </div>
-  );
+// "1 star" or "7 stars".
+function starsText(stars) {
+  return stars === 1 ? '1 star' : `${stars} stars`;
 }
 
 export function TopBar({ stars, solved, total, streak, onHelp, inert }) {
   return (
     <header className="top-bar" inert={inert}>
-      <h1 className="wordmark">CODEBREAKER</h1>
+      <h1 className="wordmark">Codebreaker</h1>
       <div className="stats">
-        <Stat label="Stars" value={stars} />
-        <Stat label="Solved" value={`${solved}/${total}`} />
-        <Stat label="Streak" value={streak} />
+        <span>{starsText(stars)}</span>
+        <span>{`${solved} of ${total} solved`}</span>
+        <span>{`Streak ${streak}`}</span>
+        <button type="button" className="link-button" onClick={onHelp}>How to play</button>
       </div>
-      <button type="button" className="icon-button" onClick={onHelp} aria-label="How to play">
-        <Help />
-      </button>
     </header>
   );
 }

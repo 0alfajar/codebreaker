@@ -1,8 +1,8 @@
-// The home screen: one section per world, with a grid of level tiles for each available world.
+// The home screen, laid out like a contents page: one row per world, with a box for each level.
 import { LEVELS, WORLDS } from '../game/levels.js';
 import { isUnlocked, nextLevelId } from '../game/progress.js';
 import { padNumber } from '../game/format.js';
-import { Lock, Star } from './Icons.jsx';
+import { Star } from './Icons.jsx';
 
 const MAX_STARS = 3;
 
@@ -48,27 +48,26 @@ function LevelTile({ progress, id, onOpen }) {
   return (
     <button
       type="button"
-      className={`tile tile-${state}`}
+      className={`tile tile-${state}${isCurrent ? ' red-circle' : ''}`}
       aria-label={tileLabel(progress, id, state)}
       aria-current={isCurrent ? 'step' : undefined}
       disabled={state === 'locked'}
       onClick={() => onOpen(id)}
     >
       <span className="tile-number">{padNumber(id)}</span>
-      {state === 'locked' && <Lock />}
       {state === 'solved' && <StarRow count={Math.min(progress.stars[id], MAX_STARS)} />}
     </button>
   );
 }
 
 function WorldSection({ world, progress, onOpen }) {
-  const heading = `${padNumber(world.id)} · ${world.name}`;
+  const heading = `${world.id} ${world.name}`;
 
   if (!world.available) {
     return (
       <section className="world world-soon">
         <h2 className="world-heading">{heading}</h2>
-        <span className="world-soon-text">Coming soon</span>
+        <span className="world-soon-text">Not written yet</span>
       </section>
     );
   }
@@ -77,7 +76,7 @@ function WorldSection({ world, progress, onOpen }) {
   return (
     <section className="world">
       <h2 className="world-heading">{heading}</h2>
-      <div className="tile-grid">
+      <div className="tile-row">
         {levels.map((level) => (
           <LevelTile key={level.id} progress={progress} id={level.id} onOpen={onOpen} />
         ))}
