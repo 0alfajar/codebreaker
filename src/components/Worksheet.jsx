@@ -83,7 +83,10 @@ export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite
                 className={classes.join(' ')}
                 tabIndex={index === selected ? 0 : -1}
                 aria-label={`Coded ${token.symbol}, ${guess ? `guess ${guess}` : 'no guess'}`}
-                onClick={() => onSelect(index)}
+                onClick={(event) => {
+                  event.currentTarget.focus(); // Safari does not focus buttons on click
+                  onSelect(index);
+                }}
               >
                 <span className="cell-guess pencil">{guess || ''}</span>
                 <span className="cell-rule" />

@@ -695,3 +695,17 @@
   color: var(--ink);
   line-height: 1.4;
 }
+
+/* The circle stays inside the cell's own space, so it never covers a neighbour. */
+.cell.red-circle::after {
+  inset: 0;
+}
+
+.word {
+  gap: 2px;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}

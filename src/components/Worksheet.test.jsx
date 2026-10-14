@@ -29,6 +29,13 @@ describe('Worksheet', () => {
     expect(screen.getAllByRole('button', { name: 'Coded F, guess E' }).length).toBeGreaterThan(0);
   });
 
+  it('focuses a cell when it is clicked', async () => {
+    showWorksheet();
+    const cell = screen.getAllByRole('button')[2];
+    await userEvent.click(cell);
+    expect(cell).toHaveFocus();
+  });
+
   it('circles every copy of the selected symbol', () => {
     showWorksheet({ selected: 0 });
     const circled = screen.getAllByRole('button').filter((b) => b.classList.contains('red-circle'));
