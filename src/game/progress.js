@@ -12,6 +12,7 @@ export function defaultProgress() {
     streak: 0,
     seenHowTo: false,
     sound: false,
+    guesses: {},
   };
 }
 
@@ -38,6 +39,14 @@ export function addHint(progress, id) {
   };
 }
 
+// Remembers a level's half-finished guesses ({ symbol: letter }) until it is solved.
+export function setGuesses(progress, id, guesses) {
+  return {
+    ...progress,
+    guesses: { ...progress.guesses, [id]: guesses },
+  };
+}
+
 // Saves the best star count, updates the streak, and clears the level's hints.
 export function recordSolve(progress, id) {
   const hintsUsed = progress.hintsUsed[id] || 0;
@@ -54,8 +63,13 @@ export function recordSolve(progress, id) {
     streak = progress.streak + 1;
   }
 
+  // The level is done, so its saved guesses are removed.
+  const guesses = { ...progress.guesses };
+  delete guesses[id];
+
   const newProgress = {
     ...progress,
+    guesses: guesses,
     stars: { ...progress.stars, [id]: bestStars },
     hintsUsed: { ...progress.hintsUsed, [id]: 0 },
     streak: streak,
@@ -127,6 +141,10 @@ export function loadProgress(storage) {
     }
     const saved = JSON.parse(text);
     if (isValidProgress(saved)) {
+      // Older saves have no guesses field, so fill it in and keep everything else.
+      if (!isPlainObject(saved.guesses)) {
+        return { ...saved, guesses: {} };
+      }
       return saved;
     }
     return defaultProgress();

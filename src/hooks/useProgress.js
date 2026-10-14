@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   defaultProgress,
   addHint,
+  setGuesses,
   recordSolve,
   loadProgress,
   saveProgress,
@@ -37,6 +38,11 @@ export function useProgress() {
     return result.earned;
   }
 
+  // Remembers the letters typed so far on a level.
+  function saveGuesses(id, guesses) {
+    setProgress((current) => setGuesses(current, id, guesses));
+  }
+
   function setSound(isOn) {
     setProgress((current) => ({ ...current, sound: isOn }));
   }
@@ -49,5 +55,5 @@ export function useProgress() {
     setProgress(defaultProgress());
   }
 
-  return { progress, takeHint, solve, setSound, markHowToSeen, reset };
+  return { progress, takeHint, solve, saveGuesses, setSound, markHowToSeen, reset };
 }

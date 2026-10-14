@@ -5,6 +5,7 @@ import {
   starsFor,
   addHint,
   recordSolve,
+  setGuesses,
   isUnlocked,
   totalStars,
   solvedCount,
@@ -157,5 +158,44 @@ describe('saving and loading', () => {
     expect(loadProgress(undefined)).toEqual(defaultProgress());
     expect(() => saveProgress(brokenStorage, defaultProgress())).not.toThrow();
     expect(() => saveProgress(undefined, defaultProgress())).not.toThrow();
+  });
+});
+
+describe('saved guesses', () => {
+  it('keeps stars from an older save that has no guesses field', () => {
+    const { memory, storage } = makeMemoryStorage();
+    const old = { version: 1, stars: { 1: 3 }, hintsUsed: {}, streak: 1, seenHowTo: true, sound: false };
+    memory.set(STORAGE_KEY, JSON.stringify(old));
+    const loaded = loadProgress(storage);
+    expect(loaded.stars).toEqual({ 1: 3 });
+    expect(loaded.guesses).toEqual({});
+  });
+
+  it('replaces a guesses field that is not an object', () => {
+    const { memory, storage } = makeMemoryStorage();
+    memory.set(STORAGE_KEY, JSON.stringify({ ...defaultProgress(), stars: { 1: 2 }, guesses: 'oops' }));
+    const loaded = loadProgress(storage);
+    expect(loaded.stars).toEqual({ 1: 2 });
+    expect(loaded.guesses).toEqual({});
+  });
+
+  it('saves guesses per level without changing the old progress', () => {
+    const before = defaultProgress();
+    const after = setGuesses(before, 1, { F: 'E' });
+    expect(after.guesses[1]).toEqual({ F: 'E' });
+    expect(before.guesses).toEqual({});
+  });
+
+  it('clears the guesses when the level is solved', () => {
+    const withGuesses = setGuesses(setGuesses(defaultProgress(), 1, { F: 'E' }), 2, { Q: 'A' });
+    const solved = recordSolve(withGuesses, 1).progress;
+    expect(solved.guesses[1]).toBeUndefined();
+    expect(solved.guesses[2]).toEqual({ Q: 'A' });
+  });
+
+  it('guesses are still there after a reload', () => {
+    const { storage } = makeMemoryStorage();
+    saveProgress(storage, setGuesses(defaultProgress(), 3, { F: 'E', K: 'T' }));
+    expect(loadProgress(storage).guesses[3]).toEqual({ F: 'E', K: 'T' });
   });
 });
