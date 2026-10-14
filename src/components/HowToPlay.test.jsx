@@ -33,6 +33,15 @@ describe('HowToPlay', () => {
     opener.remove();
   });
 
+  it('explains letter-by-letter play', () => {
+    showHowToPlay();
+    expect(
+      screen.getByText(
+        'Every level is a hidden message. Click a coded letter and type what you think it really is. Every copy of it fills in. Fill in every letter to crack it. Stuck? Three hints per level, each one stronger. Fewer hints, more stars.'
+      )
+    ).toBeInTheDocument();
+  });
+
   it('closes with the Escape key and with the close button', async () => {
     const onClose = vi.fn();
     showHowToPlay({ onClose: onClose });

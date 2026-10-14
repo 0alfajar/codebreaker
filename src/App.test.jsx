@@ -66,7 +66,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
     await solveLevel1();
 
-    expect(screen.getByRole('heading', { name: 'Decoded' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Solved' })).toBeInTheDocument();
     // Solving clears the level's saved guesses.
     expect(JSON.parse(window.localStorage.getItem('codebreaker.progress.v1')).guesses[1]).toBeUndefined();
     expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeInTheDocument();

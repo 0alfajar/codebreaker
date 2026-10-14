@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WinScreen } from './WinScreen.jsx';
 import { getLevel } from '../game/levels.js';
+import { encrypt } from '../game/ciphers.js';
 
 function showWinScreen(overrides) {
   const props = {
@@ -20,11 +21,16 @@ function showWinScreen(overrides) {
 describe('WinScreen', () => {
   it('shows the heading, the message exactly as stored and the cipher name', () => {
     showWinScreen();
-    expect(screen.getByRole('heading', { name: 'Decoded' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Solved' })).toBeInTheDocument();
     expect(
       screen.getByText('Venus spins backward, so on Venus the Sun rises in the west.')
     ).toBeInTheDocument();
     expect(screen.getByText('You cracked a Caesar shift.')).toBeInTheDocument();
+  });
+
+  it('shows the coded message under the decoded one', () => {
+    showWinScreen();
+    expect(screen.getByText(encrypt(getLevel(1)))).toBeInTheDocument();
   });
 
   it('describes the stars earned for screen readers', () => {

@@ -46,10 +46,11 @@ export function HowToPlay({ sound, onSound, onReset, onClose }) {
         <h2 id="how-to-title" className="dialog-heading" tabIndex={-1} ref={headingRef}>
           How to play
         </h2>
-        <p>Every level is a hidden message. Nobody tells you how it was scrambled. That's the puzzle.</p>
-        <p>Type what you think it says and press Check. Wrong guesses cost nothing.</p>
-        <p>Stuck? You get three hints per level, each one stronger. Fewer hints, more stars.</p>
-        <p>Solve a level to unlock the next.</p>
+        <p>
+          Every level is a hidden message. Click a coded letter and type what you think it really is. Every copy of it
+          fills in. Fill in every letter to crack it. Stuck? Three hints per level, each one stronger. Fewer hints, more
+          stars.
+        </p>
 
         <div className="setting">
           <span id="sound-label">Sound</span>
@@ -70,17 +71,17 @@ export function HowToPlay({ sound, onSound, onReset, onClose }) {
             <button type="button" className="button-danger" onClick={onReset}>
               Yes, erase everything
             </button>
-            <button type="button" className="button-secondary" autoFocus onClick={handleCancelReset}>
+            <button type="button" className="link-button" autoFocus onClick={handleCancelReset}>
               Cancel
             </button>
           </div>
         ) : (
-          <button type="button" className="reset-link" onClick={() => setConfirmingReset(true)}>
+          <button type="button" className="link-button" onClick={() => setConfirmingReset(true)}>
             Reset progress
           </button>
         )}
 
-        <button type="button" className="button-primary dialog-close" onClick={onClose}>
+        <button type="button" className="button dialog-close" onClick={onClose}>
           Got it
         </button>
       </div>

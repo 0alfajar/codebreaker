@@ -13,18 +13,6 @@
   --font-typed: 'Courier Prime', 'Courier New', monospace;
   --font-pencil: 'Nanum Pen Script', cursive;
 
-  /* Old names, pointed at the nearest new colour until the other screens are restyled. */
-  --bg: var(--paper);
-  --surface: var(--paper);
-  --line: var(--ink-soft);
-  --text: var(--ink);
-  --muted: var(--ink-soft);
-  --accent: var(--red);
-  --ok: var(--ink);
-  --err: var(--red);
-  --font-mono: var(--font-typed);
-  --font-sans: var(--font-typed);
-
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
