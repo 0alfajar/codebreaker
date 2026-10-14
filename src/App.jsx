@@ -1,4 +1,4 @@
-// The app shell: the top bar, a main area where the screens appear, and the how-to-play dialog.
+// The app shell: the title screen first, then the top bar, a main area where the screens appear, and the how-to-play dialog.
 import { useState, useEffect, useRef } from 'react';
 import { useProgress } from './hooks/useProgress.js';
 import { totalStars, solvedCount } from './game/progress.js';
@@ -8,26 +8,28 @@ import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
 import { WinScreen } from './components/WinScreen.jsx';
 import { HowToPlay } from './components/HowToPlay.jsx';
+import { TitleScreen } from './components/TitleScreen.jsx';
 
 export default function App() {
   const { progress, takeHint, solve, setSound, markHowToSeen, reset } = useProgress();
-  // The how-to-play modal opens by itself the first time the game is played.
+  // Every visit starts on the title screen. Pressing Play lets the player in.
+  const [started, setStarted] = useState(false);
+  // The how-to-play modal opens by itself the first time the game is played (after Play is pressed).
   const [showHowTo, setShowHowTo] = useState(!progress.seenHowTo);
   // Which screen is showing: the map, one level, or the win screen.
   const [screen, setScreen] = useState({ name: 'map' });
 
   const mainRef = useRef(null);
-  const isFirstRender = useRef(true);
 
-  // When the screen changes, the button that was clicked disappears. Move focus to the
-  // main area so keyboard and screen reader users start at the top of the new screen.
+  // When Play is pressed or the screen changes, the button that was clicked disappears. Move focus to
+  // the main area so keyboard and screen reader users start at the top of the new screen.
+  // There is no main area on the title screen, and the how-to dialog moves focus by itself.
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (!mainRef.current || showHowTo) {
       return;
     }
     mainRef.current.focus();
-  }, [screen]);
+  }, [screen, started]);
 
   function handleSolved() {
     const earned = solve(screen.id);
@@ -84,6 +86,11 @@ export default function App() {
       );
     }
     return <WorldMap progress={progress} onOpen={handleOpenLevel} />;
+  }
+
+  // The title screen fills the whole window, so it sits outside the narrow game column.
+  if (!started) {
+    return <TitleScreen onPlay={() => setStarted(true)} />;
   }
 
   // While the dialog is open the rest of the page must not be reachable by Tab or a screen reader.
