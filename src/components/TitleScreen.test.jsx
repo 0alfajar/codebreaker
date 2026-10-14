@@ -13,18 +13,19 @@ describe('TitleScreen', () => {
     expect(screen.getByRole('heading', { name: 'Codebreaker' })).toBeInTheDocument();
   });
 
-  it('starts scrambled and decodes into CODEBREAKER', () => {
+  it('types the coded name and pencils the real name in above it, one letter at a time', () => {
     vi.useFakeTimers();
-    render(<TitleScreen onPlay={() => {}} />);
-    const title = screen.getByRole('heading', { name: 'Codebreaker' });
-    expect(title).toHaveTextContent('PBQROERNXRE');
-    // Each letter waits for the one before it, so let the clock run one letter at a time.
-    for (let letter = 1; letter <= 'CODEBREAKER'.length; letter++) {
+    const { container } = render(<TitleScreen onPlay={() => {}} />);
+    const typed = () => [...container.querySelectorAll('.title-typed')].map((el) => el.textContent).join('');
+    const pencil = () => [...container.querySelectorAll('.title-pencil')].map((el) => el.textContent).join('');
+    expect(typed()).toBe('PBQROERNXRE');
+    expect(pencil()).toBe('');
+    for (let letter = 1; letter <= 11; letter++) {
       act(() => {
         vi.advanceTimersByTime(200);
       });
     }
-    expect(title).toHaveTextContent('CODEBREAKER');
+    expect(pencil()).toBe('CODEBREAKER');
   });
 
   it('lets the player press Play before the title has finished decoding', () => {

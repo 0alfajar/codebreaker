@@ -15,173 +15,103 @@
 
 /* ---------- Title screen ---------- */
 
-/* Fills the window and keeps everything in the middle. Thin dark lines across it
-   look like an old monitor screen. */
+/* Fills the window. The column is about 46 characters wide, left-aligned and centred up and down. */
 .title-screen {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: var(--space-5);
+  max-width: 46ch;
   min-height: 100vh;
+  margin: 0 auto;
   padding: var(--space-6) var(--space-4);
-  overflow: hidden;
-  text-align: center;
-  background-color: var(--bg);
 }
 
-.title-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
-  pointer-events: none;
+/* The eleven letters sit in a row. The size shrinks on narrow phones so they all fit. */
+.title-name {
+  display: flex;
+  gap: 0.1em;
+  margin: 0;
+  font-size: clamp(1.25rem, 6.2vw, 2.5rem);
+  font-weight: 700;
 }
 
-/* Everything except the code wall sits above it. */
-.title-screen > :not(.title-code-wall) {
-  position: relative;
-  z-index: 1;
-}
-
-/* A faint page of code behind everything, fading out towards the edges. */
-.title-code-wall {
-  position: absolute;
-  inset: -2rem;
+/* One letter: the pencilled real letter on top, a ruled line, then the typed coded letter. */
+.title-cell {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 1.125rem;
-  letter-spacing: 0.6em;
-  line-height: 2;
-  white-space: nowrap;
-  color: var(--ok);
-  opacity: 0.07;
-  -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
-  mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
-}
-
-.title-code-wall p {
-  margin: 0;
-}
-
-/* "Incoming transmission" with a red light that blinks. */
-.title-signal {
-  display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--muted);
+  width: 1.1em;
 }
 
-.title-signal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--err);
-  box-shadow: 0 0 8px var(--err);
-  animation: signal-blink 1.2s steps(2, start) infinite;
+/* The pencilled letter. It keeps its height when empty so nothing jumps as letters appear. */
+.title-pencil {
+  min-height: 1.2em;
+  line-height: 1.2;
 }
 
-@keyframes signal-blink {
-  to {
-    visibility: hidden;
-  }
+.title-line {
+  width: 100%;
+  border-top: 1.5px solid var(--ink);
 }
 
-/* The split-flap board: one dark tile per letter, like an old train station sign.
-   The size shrinks on narrow phones so all eleven tiles fit on one line. */
-.title-board {
-  display: flex;
-  gap: 0.12em;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: clamp(1.25rem, 6.2vw, 2.75rem);
-  font-weight: 600;
-  perspective: 400px;
-}
-
-.flap {
-  position: relative;
-  display: inline-block;
-  width: 1.15em;
-  padding: 0.18em 0;
-  border-radius: 4px;
-  background: linear-gradient(#1f2520 50%, #181d19 50%);
-  box-shadow: inset 0 0 0 1px var(--line), 0 4px 10px rgba(0, 0, 0, 0.5);
-  color: var(--muted);
-}
-
-/* The thin dark gap across the middle of each tile, where it would fold. */
-.flap::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: var(--bg);
-}
-
-.flap-decoded {
-  color: var(--accent);
-  text-shadow: 0 0 14px rgba(242, 177, 52, 0.45);
-}
-
-/* Each new letter flips down from the top half of the tile. */
-.flap-letter {
-  display: inline-block;
-  animation: flap-flip 220ms ease-out;
-}
-
-@keyframes flap-flip {
-  from {
-    transform: rotateX(90deg);
-  }
+.title-typed {
+  line-height: 1.3;
 }
 
 .title-tagline {
   margin: 0;
-  max-width: 46ch;
-  color: var(--muted);
 }
 
-/* A solid amber button that glows a little when pointed at. */
-.title-play {
-  min-height: 52px;
-  min-width: 200px;
-  padding: 0 var(--space-6);
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--bg);
-  font-family: var(--font-mono);
+/* ---------- Notebook basics ---------- */
+
+/* The pencil font and colour, used for everything the player "writes". */
+.pencil {
+  font-family: var(--font-pencil);
+  font-weight: 400;
+  color: var(--graphite);
+}
+
+/* The main button: an ink outline on paper. */
+.button {
+  padding: var(--space-2) var(--space-5);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-typed);
   font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
+  font-weight: 700;
   cursor: pointer;
-  transition: box-shadow 150ms;
 }
 
-.title-play:hover {
-  box-shadow: 0 0 24px rgba(242, 177, 52, 0.45);
+/* A secondary action: underlined text that is still a real button. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-typed);
+  font-size: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-.title-footer {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.6;
+/* A red pencil circle drawn around an element. It is positioned, so it never moves the layout. */
+.red-circle {
+  position: relative;
+  display: inline-block;
+}
+
+.red-circle::after {
+  content: '';
+  position: absolute;
+  inset: -8px -14px;
+  border: 2px solid var(--red);
+  border-radius: 50% 46% 52% 48%;
+  transform: rotate(-3deg);
+  pointer-events: none;
 }
 
 /* ---------- Top bar ---------- */
