@@ -1,38 +1,24 @@
-// The level screen: the coded message, the answer box, the Check button and up to 3 hints.
+// The level screen: the worksheet, the letter count margin, the hints, undo and a status line.
+// The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
 import { useState, useEffect, useRef } from 'react';
-import { encrypt } from '../game/ciphers.js';
-import { isCorrect } from '../game/answer.js';
+import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes, nextBlankIndex } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
-import { padNumber } from '../game/format.js';
 import { playTick } from '../game/sound.js';
-import { ArrowLeft } from './Icons.jsx';
+import { Worksheet } from './Worksheet.jsx';
+import { LetterCount } from './LetterCount.jsx';
+import { LetterPad } from './LetterPad.jsx';
 
 // Must match the length of the shake animation in app.css.
 const SHAKE_MS = 200;
-const MIN_ROWS = 3;
-// About how many characters fit on one line of the answer box.
-const CHARACTERS_PER_ROW = 32;
 const HINT_NAMES = ['Think', 'Method', 'Foothold'];
 
-// Long answers get more rows so the player can always see what they typed.
-function rowsFor(text) {
-  return Math.max(MIN_ROWS, Math.ceil(text.length / CHARACTERS_PER_ROW));
-}
-
-// Each word group is its own span so a line break never lands in the middle of one.
-function renderCipherWords(words) {
-  const pieces = [];
-  words.forEach((word, index) => {
-    if (index > 0) {
-      pieces.push(' ');
-    }
-    pieces.push(
-      <span key={index} className="cipher-word">
-        {word}
-      </span>
-    );
-  });
-  return pieces;
+// Saved guesses can be missing, or broken in an old or damaged save. Anything that is not
+// a plain { symbol: letter } object counts as "no guesses yet".
+function startingGuesses(saved) {
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    return saved;
+  }
+  return {};
 }
 
 function HintList({ hints, hintsUsed }) {
@@ -44,7 +30,7 @@ function HintList({ hints, hintsUsed }) {
     <ol className="hint-list">
       {shown.map((text, index) => (
         <li key={index} className="hint">
-          <span className="hint-name">{`${index + 1} · ${HINT_NAMES[index]}`}</span>
+          <span className="hint-name">{`Hint ${index + 1}: ${HINT_NAMES[index]}`}</span>
           <span className="hint-text">{text}</span>
         </li>
       ))}
@@ -52,16 +38,21 @@ function HintList({ hints, hintsUsed }) {
   );
 }
 
-export function LevelScreen({ level, hintsUsed, sound, onHint, onSolved, onBack }) {
-  const [guess, setGuess] = useState('');
+export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onGuessesChange, onSolved, onBack }) {
+  const [guesses, setGuesses] = useState(() => startingGuesses(savedGuesses));
+  // The first cell is selected when the level opens.
+  const [selected, setSelected] = useState(0);
+  // Earlier guesses, newest last, so Undo can step back. Only kept for this visit.
+  const [history, setHistory] = useState([]);
   const [message, setMessage] = useState('');
   const [shaking, setShaking] = useState(false);
-  const answerRef = useRef(null);
+  const worksheetRef = useRef(null);
 
+  const words = buildWords(level);
+  const symbols = listSymbols(words);
+  const selectedSymbol = symbols[selected];
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
-  const fieldClass = shaking ? 'answer-field shake' : 'answer-field';
-  const cipherWords = encrypt(level).toUpperCase().split(' ');
 
   // Switch the shake off again after it has played. The cleanup stops the timer if we leave early.
   useEffect(() => {
@@ -72,37 +63,59 @@ export function LevelScreen({ level, hintsUsed, sound, onHint, onSolved, onBack 
     return () => clearTimeout(timer);
   }, [shaking]);
 
-  function handleChange(event) {
-    setGuess(event.target.value);
-    setMessage('');
+  // Every change goes through here: remember the old guesses for Undo, then save the new ones.
+  function changeGuesses(newGuesses) {
+    setHistory([...history, guesses]);
+    setGuesses(newGuesses);
+    onGuessesChange(newGuesses);
   }
 
-  function handleCheck() {
-    // An empty guess is ignored: no message, no shake.
-    if (guess.trim() === '') {
-      return;
-    }
-    if (isCorrect(guess, level.plaintext)) {
+  function handleWrite(letter) {
+    const newGuesses = { ...guesses, [selectedSymbol]: letter };
+    changeGuesses(newGuesses);
+    setSelected(nextBlankIndex(symbols, newGuesses, selected));
+
+    // The check happens right here (not in an effect), so a solve is reported exactly once.
+    if (isSolvedBy(level, newGuesses)) {
       if (sound) {
         playTick();
       }
       onSolved();
-    } else {
-      setMessage('Not yet. Keep going.');
+      return;
+    }
+    if (isComplete(symbols, newGuesses)) {
+      setMessage('Not quite. Some letters are wrong.');
       setShaking(true);
+      return;
+    }
+    const clashes = findClashes(newGuesses);
+    if (clashes.length > 0) {
+      setMessage(`You've used ${clashes[0]} for two different coded letters.`);
+    } else {
+      setMessage(`${selectedSymbol} is ${letter} now.`);
     }
   }
 
-  function handleKeyDown(event) {
-    // While an input method (IME) is composing text, Enter confirms the composition, not the answer.
-    if (event.nativeEvent.isComposing) {
+  function handleErase() {
+    if (!guesses[selectedSymbol]) {
       return;
     }
-    // Enter checks the answer. Shift+Enter is left alone.
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      handleCheck();
+    // The key is removed completely. An empty '' entry would count as a clash.
+    const newGuesses = { ...guesses };
+    delete newGuesses[selectedSymbol];
+    changeGuesses(newGuesses);
+    setMessage(`${selectedSymbol} is blank again.`);
+  }
+
+  function handleUndo() {
+    if (history.length === 0) {
+      return;
     }
+    const previous = history[history.length - 1];
+    setHistory(history.slice(0, -1));
+    setGuesses(previous);
+    onGuessesChange(previous);
+    setMessage('Undone.');
   }
 
   function handleHint() {
@@ -110,58 +123,64 @@ export function LevelScreen({ level, hintsUsed, sound, onHint, onSolved, onBack 
       playTick();
     }
     // The Hint button is about to be disabled. A disabled button cannot keep focus,
-    // so we move focus to the answer box before that happens.
+    // so we move focus to the selected cell before that happens.
     if (hintsLeft - 1 <= 0) {
-      answerRef.current.focus();
+      const cell = worksheetRef.current.querySelectorAll('button.cell')[selected];
+      if (cell) {
+        cell.focus();
+      }
     }
     onHint();
   }
 
   return (
     <section className="level">
-      <button type="button" className="back-button" onClick={onBack}>
-        <ArrowLeft />
-        Map
+      <button type="button" className="link-button level-back" onClick={onBack}>
+        Back to map
       </button>
 
-      <p className="level-meta">{`Level ${padNumber(level.id)} · ${level.category}`}</p>
-
-      <div className="cipher-card">
-        <p className="cipher">{renderCipherWords(cipherWords)}</p>
+      <div className="level-title">
+        <h2 className="level-heading">{`Level ${level.id}`}</h2>
+        <span className="level-category">{level.category}</span>
       </div>
 
-      <label className="answer-label" htmlFor="answer">
-        Your decode
-      </label>
-      <textarea
-        id="answer"
-        ref={answerRef}
-        aria-describedby="answer-status"
-        className={fieldClass}
-        rows={rowsFor(guess)}
-        value={guess}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck="false"
-      />
-      <p id="answer-status" className="status" role="status">
-        {message}
-      </p>
+      <div className="level-body">
+        <div className="level-main">
+          <div ref={worksheetRef}>
+            <Worksheet
+              words={words}
+              guesses={guesses}
+              selected={selected}
+              shaking={shaking}
+              onSelect={setSelected}
+              onWrite={handleWrite}
+              onErase={handleErase}
+              onUndo={handleUndo}
+            />
+          </div>
 
-      <div className="level-actions">
-        <button type="button" className="button-primary" onClick={handleCheck}>
-          Check
-        </button>
-        <button type="button" className="button-secondary" disabled={hintsLeft <= 0} onClick={handleHint}>
-          {hintLabel}
-        </button>
-      </div>
+          <LetterPad onWrite={handleWrite} onErase={handleErase} />
 
-      {/* The wrapper stays on the page so screen readers announce each hint when it appears. */}
-      <div aria-live="polite">
-        <HintList hints={level.hints} hintsUsed={hintsUsed} />
+          <div className="level-tools">
+            <button type="button" className="button" disabled={hintsLeft <= 0} onClick={handleHint}>
+              {hintLabel}
+            </button>
+            <button type="button" className="link-button" onClick={handleUndo}>
+              Undo
+            </button>
+          </div>
+
+          <p className="status" role="status">
+            {message}
+          </p>
+
+          {/* The wrapper stays on the page so screen readers announce each hint when it appears. */}
+          <div aria-live="polite">
+            <HintList hints={level.hints} hintsUsed={hintsUsed} />
+          </div>
+        </div>
+
+        <LetterCount symbols={symbols} guesses={guesses} />
       </div>
     </section>
   );

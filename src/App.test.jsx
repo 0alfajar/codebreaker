@@ -4,8 +4,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
 import { defaultProgress } from './game/progress.js';
-
-const LEVEL_ONE_ANSWER = 'venus spins backward so on venus the sun rises in the west';
+import { clickCell, solveLevel1 } from './test/solveLevel1.js';
 
 // Every visit starts on the title screen, so most tests press Play first.
 async function openAndPlay() {
@@ -65,18 +64,31 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
-    await userEvent.type(screen.getByLabelText('Your decode'), LEVEL_ONE_ANSWER + '{Enter}');
+    await solveLevel1();
 
     expect(screen.getByRole('heading', { name: 'Decoded' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Next level' }));
-    expect(screen.getByText(/Level 02/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Level 2' })).toBeInTheDocument();
 
     // Opening the app again starts on the title screen. After Play the dialog stays away and level 2 is open.
     firstVisit.unmount();
     await openAndPlay();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Level 2, open' })).toBeEnabled();
+  });
+
+  it('keeps half-finished guesses after a reload', async () => {
+    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true }));
+    const firstVisit = await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
+    await clickCell('F');
+    await userEvent.keyboard('e');
+
+    firstVisit.unmount();
+    await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
   });
 });

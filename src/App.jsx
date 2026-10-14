@@ -11,7 +11,7 @@ import { HowToPlay } from './components/HowToPlay.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
 export default function App() {
-  const { progress, takeHint, solve, setSound, markHowToSeen, reset } = useProgress();
+  const { progress, takeHint, solve, saveGuesses, setSound, markHowToSeen, reset } = useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
   const [started, setStarted] = useState(false);
   // The how-to-play modal opens by itself the first time the game is played (after Play is pressed).
@@ -63,12 +63,14 @@ export default function App() {
     if (screen.name === 'level') {
       return (
         <LevelScreen
-          // The key makes React start a fresh LevelScreen for each level, so the answer box is empty.
+          // The key makes React start a fresh LevelScreen for each level, with that level's saved guesses.
           key={screen.id}
           level={getLevel(screen.id)}
           hintsUsed={progress.hintsUsed[screen.id] || 0}
+          savedGuesses={progress.guesses[screen.id]}
           sound={progress.sound}
           onHint={handleHint}
+          onGuessesChange={(guesses) => saveGuesses(screen.id, guesses)}
           onSolved={handleSolved}
           onBack={handleBack}
         />

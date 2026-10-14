@@ -20,15 +20,6 @@ export function Star({ filled }) {
   );
 }
 
-export function ArrowLeft() {
-  return (
-    <svg aria-hidden="true" width={ICON_SIZE} height={ICON_SIZE} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 10H4" />
-      <path d="M9 5l-5 5 5 5" />
-    </svg>
-  );
-}
-
 export function Help() {
   return (
     <svg aria-hidden="true" width={ICON_SIZE} height={ICON_SIZE} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
