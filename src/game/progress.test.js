@@ -9,6 +9,7 @@ import {
   recordLessonDone,
   markTourSeen,
   forgetTours,
+  skipLessonSet,
   totalStars,
   solvedCount,
   loadProgress,
@@ -24,6 +25,13 @@ function makeMemoryStorage() {
     setItem: (key, value) => memory.set(key, value),
   };
   return { memory, storage };
+}
+
+// A memory storage that already holds the given progress.
+function storageWith(progress) {
+  const { storage } = makeMemoryStorage();
+  saveProgress(storage, progress);
+  return storage;
 }
 
 const brokenStorage = {
@@ -173,14 +181,28 @@ describe('saved guesses', () => {
   });
 
   it('starts new players with sound on and no lessons or tours', () => {
-    expect(defaultProgress()).toMatchObject({ sound: true, lessonsDone: {}, toursSeen: {} });
+    expect(defaultProgress()).toMatchObject({ sound: true, lessonsDone: {}, toursSeen: {}, skippedSets: {} });
   });
 
-  it('fills in lessonsDone and toursSeen for an old save and keeps its stars', () => {
+  it('fills in lessonsDone, toursSeen and skippedSets for an old save and keeps its stars', () => {
     const { storage } = makeMemoryStorage();
     storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, stars: { 1: 3 }, hintsUsed: {}, streak: 1, seenHowTo: true, sound: false }));
     const loaded = loadProgress(storage);
-    expect(loaded).toMatchObject({ stars: { 1: 3 }, lessonsDone: {}, toursSeen: {}, guesses: {}, sound: false });
+    expect(loaded).toMatchObject({ stars: { 1: 3 }, lessonsDone: {}, toursSeen: {}, skippedSets: {}, guesses: {}, sound: false });
+  });
+
+  it('replaces a skippedSets field that is not an object', () => {
+    const { storage } = makeMemoryStorage();
+    saveProgress(storage, { ...defaultProgress(), skippedSets: ['shift'] });
+    expect(loadProgress(storage).skippedSets).toEqual({});
+  });
+
+  it('skipLessonSet marks the set skipped without changing the old progress', () => {
+    const before = defaultProgress();
+    const after = skipLessonSet(before, 'shift');
+    expect(after.skippedSets).toEqual({ shift: true });
+    expect(before.skippedSets).toEqual({});
+    expect(loadProgress(storageWith(after)).skippedSets).toEqual({ shift: true });
   });
 
   it('returns the new no-hint run from recordSolve', () => {

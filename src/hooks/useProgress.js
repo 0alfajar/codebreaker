@@ -8,6 +8,7 @@ import {
   recordLessonDone,
   markTourSeen,
   forgetTours,
+  skipLessonSet,
   loadProgress,
   saveProgress,
 } from '../game/progress.js';
@@ -47,6 +48,11 @@ export function useProgress() {
     setProgress((current) => recordLessonDone(current, lessonId));
   }
 
+  // set is a lesson set name, for example 'shift'.
+  function skipLessons(set) {
+    setProgress((current) => skipLessonSet(current, set));
+  }
+
   function seeTour(tourId) {
     setProgress((current) => markTourSeen(current, tourId));
   }
@@ -73,6 +79,7 @@ export function useProgress() {
     takeHint,
     solve,
     finishLesson,
+    skipLessons,
     saveGuesses,
     setSound,
     seeTour,

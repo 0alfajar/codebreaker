@@ -23,6 +23,7 @@ function showLevelOne(overrides) {
     onBack: vi.fn(),
     tourSteps: null,
     onTourDone: vi.fn(),
+    onSkipLessons: vi.fn(),
     ...overrides,
   };
   const result = render(<LevelScreen {...props} />);
@@ -207,6 +208,17 @@ describe('LevelScreen', () => {
     showLevelOne({ level: getLesson('lesson-3') });
     expect(screen.getByRole('button', { name: 'Hint (3 left)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Letter count' })).toBeInTheDocument();
+  });
+
+  it('offers a lesson the skip link, which calls onSkipLessons', async () => {
+    const { props } = showLevelOne({ level: getLesson('lesson-2') });
+    await userEvent.click(screen.getByRole('button', { name: 'I already know this. Skip to the levels' }));
+    expect(props.onSkipLessons).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no skip link on a level', () => {
+    showLevelOne();
+    expect(screen.queryByRole('button', { name: 'I already know this. Skip to the levels' })).not.toBeInTheDocument();
   });
 
   it('shows no strip on a level', () => {

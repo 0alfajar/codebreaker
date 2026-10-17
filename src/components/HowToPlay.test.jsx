@@ -31,7 +31,7 @@ describe('HowToPlay', () => {
     showHowToPlay();
     expect(
       screen.getByText(
-        'Every level is a hidden message. Click a coded letter and type the real letter you think it stands for. Every copy of that coded letter fills in. Fill in every letter to crack the message.'
+        'Every level is a hidden message. Click a coded letter and type the real letter you think it stands for. Every copy of that coded letter fills in. Fill in every letter to crack the message. Each new code starts with short lessons. Skip them if you already know it.'
       )
     ).toBeInTheDocument();
   });

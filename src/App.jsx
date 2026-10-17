@@ -4,7 +4,7 @@ import { useProgress } from './hooks/useProgress.js';
 import { totalStars, solvedCount } from './game/progress.js';
 import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
-import { getPuzzle, entryAfter, startingEntry } from './game/path.js';
+import { getPuzzle, nextEntry, startingEntry } from './game/path.js';
 import { TOURS } from './game/tours.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
@@ -16,7 +16,8 @@ import { Settings } from './components/Settings.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
 export default function App() {
-  const { progress, takeHint, solve, finishLesson, saveGuesses, setSound, seeTour, replayTours, reset } = useProgress();
+  const { progress, takeHint, solve, finishLesson, skipLessons, saveGuesses, setSound, seeTour, replayTours, reset } =
+    useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
   const [started, setStarted] = useState(false);
   // Whether the how-to-play dialog is open. It only opens when the player asks for it.
@@ -82,12 +83,19 @@ export default function App() {
 
   // Next on a win screen opens whatever comes after in the play order, or the map after the very last one.
   function handleNext() {
-    const next = entryAfter(screen.entry);
+    const next = nextEntry(progress, screen.entry);
     if (next) {
       handleOpenEntry(next);
     } else {
       handleBack();
     }
+  }
+
+  // The player already knows this lesson's code: remember that, then open the level the lessons lead to.
+  function handleSkipLessons() {
+    const lesson = getLesson(screen.entry.id);
+    skipLessons(lesson.set);
+    handleOpenEntry({ kind: 'level', id: lesson.beforeLevel });
   }
 
   // Forgets which tours were seen, then opens lesson 1, which shows its tour again.
@@ -143,6 +151,7 @@ export default function App() {
           onSolved={handleSolved}
           onBack={handleBack}
           onTourDone={() => seeTour(tourIdFor(screen.entry))}
+          onSkipLessons={handleSkipLessons}
         />
       );
     }
@@ -156,7 +165,7 @@ export default function App() {
           earned={screen.earned}
           hintsUsed={screen.hintsUsed}
           run={screen.run}
-          isLast={entryAfter(screen.entry) === null}
+          isLast={nextEntry(progress, screen.entry) === null}
           onNext={handleNext}
           onMap={handleBack}
         />

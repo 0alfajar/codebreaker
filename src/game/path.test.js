@@ -1,7 +1,19 @@
-// Tests the play order: where lessons sit among the levels, what is open or done, and where a new player starts.
+// Tests the play order: where lessons sit among the levels, what is open or done, what comes next, and where a new player starts.
 import { describe, it, expect } from 'vitest';
-import { PATH, isDone, isOpen, currentEntry, entryAfter, startingEntry } from './path.js';
-import { defaultProgress } from './progress.js';
+import { PATH, isDone, isOpen, currentEntry, nextEntry, startingEntry } from './path.js';
+import { defaultProgress, skipLessonSet, loadProgress, STORAGE_KEY } from './progress.js';
+
+const LESSON_1 = { kind: 'lesson', id: 'lesson-1' };
+const LEVEL_1 = { kind: 'level', id: 1 };
+
+// Stars on levels 1 to the given number, as if the player solved them in order.
+function solvedUpTo(lastLevel) {
+  const stars = {};
+  for (let id = 1; id <= lastLevel; id++) {
+    stars[id] = 3;
+  }
+  return { ...defaultProgress(), stars: stars };
+}
 
 describe('path', () => {
   it('puts the shift lessons before level 1, the mirror lessons before 11 and the number lessons before 17', () => {
@@ -12,17 +24,70 @@ describe('path', () => {
     expect(PATH).toHaveLength(27);
   });
 
-  it('opens only lesson 1 for a new player and starts them there', () => {
+  it('gives a new player level 1 open, with lesson 1 as the current entry', () => {
     const progress = defaultProgress();
-    expect(isOpen(progress, { kind: 'lesson', id: 'lesson-1' })).toBe(true);
+    expect(isOpen(progress, LEVEL_1)).toBe(true);
+    expect(isOpen(progress, LESSON_1)).toBe(true);
     expect(isOpen(progress, { kind: 'lesson', id: 'lesson-2' })).toBe(false);
-    expect(isOpen(progress, { kind: 'level', id: 1 })).toBe(false);
-    expect(startingEntry(progress)).toEqual({ kind: 'lesson', id: 'lesson-1' });
+    expect(isOpen(progress, { kind: 'level', id: 2 })).toBe(false);
+    expect(currentEntry(progress)).toEqual(LESSON_1);
+  });
+
+  it('starts a new player in lesson 1, and on the map once the shift lessons are skipped', () => {
+    expect(startingEntry(defaultProgress())).toEqual(LESSON_1);
+    expect(startingEntry(skipLessonSet(defaultProgress(), 'shift'))).toBeNull();
   });
 
   it('sends a player who left after lesson 1 to lesson 2', () => {
     const progress = { ...defaultProgress(), lessonsDone: { 'lesson-1': true } };
     expect(startingEntry(progress)).toEqual({ kind: 'lesson', id: 'lesson-2' });
+  });
+
+  it('makes level 1 the current entry when the shift lessons are skipped', () => {
+    expect(currentEntry(skipLessonSet(defaultProgress(), 'shift'))).toEqual(LEVEL_1);
+  });
+
+  it('points at level 1 once the shift lessons are done', () => {
+    const progress = { ...defaultProgress(), lessonsDone: { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true } };
+    expect(currentEntry(progress)).toEqual(LEVEL_1);
+  });
+
+  it('goes from level 10 to lesson 4, or to level 11 when the mirror lessons are skipped or done', () => {
+    const level10 = { kind: 'level', id: 10 };
+    const fresh = solvedUpTo(10);
+    expect(nextEntry(fresh, level10)).toEqual({ kind: 'lesson', id: 'lesson-4' });
+    expect(nextEntry(skipLessonSet(fresh, 'mirror'), level10)).toEqual({ kind: 'level', id: 11 });
+    const mirrorDone = { ...fresh, lessonsDone: { 'lesson-4': true, 'lesson-5': true } };
+    expect(nextEntry(mirrorDone, level10)).toEqual({ kind: 'level', id: 11 });
+  });
+
+  it('walks through a set on review, and leaves the set for the level after it', () => {
+    const progress = { ...defaultProgress(), lessonsDone: { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true } };
+    expect(nextEntry(progress, LESSON_1)).toEqual({ kind: 'lesson', id: 'lesson-2' });
+    expect(nextEntry(progress, { kind: 'lesson', id: 'lesson-3' })).toEqual(LEVEL_1);
+  });
+
+  it('returns null after the last level', () => {
+    expect(nextEntry(solvedUpTo(20), { kind: 'level', id: 20 })).toBeNull();
+  });
+
+  it('opens level 11 once level 10 is solved, even with lessons 4 and 5 not done', () => {
+    expect(isOpen(solvedUpTo(10), { kind: 'level', id: 11 })).toBe(true);
+  });
+
+  it('keeps lesson 4 locked until level 10 is solved', () => {
+    const lesson4 = { kind: 'lesson', id: 'lesson-4' };
+    expect(isOpen(solvedUpTo(9), lesson4)).toBe(false);
+    expect(isOpen(solvedUpTo(10), lesson4)).toBe(true);
+  });
+
+  it('loads an old save with no skipped sets and keeps level 2 open', () => {
+    const memory = new Map();
+    const storage = { getItem: (key) => (memory.has(key) ? memory.get(key) : null), setItem: () => {} };
+    memory.set(STORAGE_KEY, JSON.stringify({ version: 1, stars: { 1: 3 }, hintsUsed: {}, streak: 1, seenHowTo: true, sound: true }));
+    const progress = loadProgress(storage);
+    expect(isOpen(progress, { kind: 'level', id: 2 })).toBe(true);
+    expect(currentEntry(progress)).toEqual({ kind: 'level', id: 2 });
   });
 
   it('never blocks an old save: lessons before solved levels count as done', () => {
@@ -31,17 +96,5 @@ describe('path', () => {
     expect(isDone(progress, { kind: 'lesson', id: 'lesson-4' })).toBe(true);
     expect(isOpen(progress, { kind: 'level', id: 3 })).toBe(true);
     expect(startingEntry(progress)).toBeNull();
-  });
-
-  it('goes from level 10 to the first mirror lesson, and from lesson 7 to level 17', () => {
-    expect(entryAfter({ kind: 'level', id: 10 })).toEqual({ kind: 'lesson', id: 'lesson-4' });
-    expect(entryAfter({ kind: 'lesson', id: 'lesson-7' })).toEqual({ kind: 'level', id: 17 });
-    expect(entryAfter({ kind: 'level', id: 20 })).toBeNull();
-  });
-
-  it('points at the first open entry that is not done', () => {
-    expect(currentEntry(defaultProgress())).toEqual({ kind: 'lesson', id: 'lesson-1' });
-    const progress = { ...defaultProgress(), lessonsDone: { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true } };
-    expect(currentEntry(progress)).toEqual({ kind: 'level', id: 1 });
   });
 });

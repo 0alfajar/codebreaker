@@ -1,9 +1,10 @@
-// Tests that the world map shows the right tile states, opens levels, and lists worlds that are not written yet.
+// Tests that the world map shows the right tile states, opens levels, splits lessons from levels,
+// folds away finished lessons, and lists worlds that are not written yet.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WorldMap } from './WorldMap.jsx';
-import { defaultProgress } from '../game/progress.js';
+import { defaultProgress, skipLessonSet } from '../game/progress.js';
 
 function progressWithStars(stars) {
   return { ...defaultProgress(), stars: stars };
@@ -11,18 +12,54 @@ function progressWithStars(stars) {
 
 const ALL_SHIFT_LESSONS_DONE = { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true };
 
+// The section of the map for one world, found by its heading.
+function worldSection(heading) {
+  return screen.getByRole('heading', { name: heading }).closest('section');
+}
+
 describe('WorldMap', () => {
-  it('shows lesson 1 circled and level 1 locked on a fresh game', () => {
+  it('shows lesson 1 circled and level 1 open on a fresh game', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
     expect(screen.getByRole('button', { name: 'Lesson 1, open' })).toHaveAttribute('aria-current', 'step');
-    expect(screen.getByRole('button', { name: 'Level 1, locked' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Level 1, open' })).toBeEnabled();
   });
 
-  it('shows done lessons and opens level 1 once lessons 1 to 3 are done', () => {
+  it('splits world 1 into a Learn row and a Levels row', () => {
+    render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
+    const world = worldSection('1 First Contact');
+    expect(within(world).getByText('Learn')).toBeInTheDocument();
+    expect(within(world).getByText('Levels')).toBeInTheDocument();
+    const learn = within(world).getByRole('group', { name: 'Learn' });
+    expect(within(learn).getByRole('button', { name: 'Lesson 1, open' })).toBeInTheDocument();
+    const levels = within(world).getByRole('group', { name: 'Levels' });
+    expect(within(levels).getByRole('button', { name: 'Level 1, open' })).toBeInTheDocument();
+  });
+
+  it('splits world 2 into rows too', () => {
+    render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
+    const world = worldSection('2 Static');
+    expect(within(world).getByText('Learn')).toBeInTheDocument();
+    expect(within(world).getByText('Levels')).toBeInTheDocument();
+  });
+
+  it('folds the Learn row away once lessons 1 to 3 are done, and Show lessons opens it again', async () => {
     const progress = { ...defaultProgress(), lessonsDone: ALL_SHIFT_LESSONS_DONE };
     render(<WorldMap progress={progress} onOpen={() => {}} />);
+    expect(screen.getByText('Lessons done')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lesson 1, done' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Level 1, open' })).toHaveAttribute('aria-current', 'step');
+    await userEvent.click(screen.getByRole('button', { name: 'Show lessons' }));
     expect(screen.getByRole('button', { name: 'Lesson 1, done' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Level 1, open' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Hide lessons' }));
+    expect(screen.queryByRole('button', { name: 'Lesson 1, done' })).not.toBeInTheDocument();
+  });
+
+  it('says Lessons skipped when the shift lessons are skipped, and never circles a skipped lesson', async () => {
+    render(<WorldMap progress={skipLessonSet(defaultProgress(), 'shift')} onOpen={() => {}} />);
+    expect(screen.getByText('Lessons skipped')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Level 1, open' })).toHaveAttribute('aria-current', 'step');
+    await userEvent.click(screen.getByRole('button', { name: 'Show lessons' }));
+    expect(screen.getByRole('button', { name: 'Lesson 1, open' })).not.toHaveAttribute('aria-current');
   });
 
   it('shows level 2 as locked and disabled on a fresh game', () => {

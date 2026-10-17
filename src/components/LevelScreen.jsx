@@ -2,6 +2,7 @@
 // The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
 // A lesson (kind: 'lesson') may show the alphabet strip instead of the letter count, and may have no hints.
 // A first visit may also run a spotlight tour over the screen (tourSteps).
+// Every lesson has a link to skip its whole set and go straight to the levels (onSkipLessons).
 import { useState, useEffect, useRef } from 'react';
 import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
@@ -53,6 +54,7 @@ export function LevelScreen({
   onSolved,
   onBack,
   onTourDone,
+  onSkipLessons,
 }) {
   const [guesses, setGuesses] = useState(() => startingGuesses(savedGuesses));
   // The first cell is selected when the level opens.
@@ -205,6 +207,12 @@ export function LevelScreen({
         <h2 className="level-heading">{heading}</h2>
         <span className="level-category">{level.category}</span>
       </div>
+
+      {level.kind === 'lesson' && (
+        <button type="button" className="link-button level-skip" onClick={onSkipLessons}>
+          I already know this. Skip to the levels
+        </button>
+      )}
 
       {/* With the strip there is no letter count margin, so the worksheet gets the full width. */}
       <div className={level.showStrip ? 'level-body level-body-single' : 'level-body'}>

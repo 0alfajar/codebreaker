@@ -50,6 +50,20 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Lesson 2' })).toBeInTheDocument();
   });
 
+  it('skips the shift lessons from lesson 1 straight into level 1 with its short tour, and Play goes to the map after a reload', async () => {
+    const firstVisit = await openAndPlay();
+    expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
+    await userEvent.click(screen.getByRole('button', { name: 'I already know this. Skip to the levels' }));
+    expect(screen.getByRole('heading', { name: 'Level 1' })).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument();
+
+    firstVisit.unmount();
+    await openAndPlay();
+    expect(screen.getByText('Lessons skipped')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Level 1, open' })).toBeInTheDocument();
+  });
+
   it('gives no stars for lessons', async () => {
     seedProgress({ lessonsDone: { 'lesson-1': true, 'lesson-2': true } });
     await openAndPlay();

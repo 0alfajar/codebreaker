@@ -2,6 +2,7 @@
 // A lesson looks like a level, so it has a cipher, key and plaintext too (buildWords reads them).
 // showStrip: whether the answer strip is shown. hints: 3 strings, or null for no hint button.
 // beforeLevel: the lesson is played just before the level with this id.
+// set: the group of lessons that teach one code ('shift', 'mirror' or 'numbers'). A player can skip a whole set.
 // tourId: the spotlight tour that runs on this lesson, or null.
 // learned: the text on the win screen, where the cipher may finally be named.
 import { caesarHints, ATBASH_HINTS, A1Z26_HINTS } from './levels.js';
@@ -11,6 +12,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-1',
     number: 1,
+    set: 'shift',
     world: 1,
     beforeLevel: 1,
     category: 'Learn the shift',
@@ -27,6 +29,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-2',
     number: 2,
+    set: 'shift',
     world: 1,
     beforeLevel: 1,
     category: 'Learn the shift',
@@ -42,6 +45,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-3',
     number: 3,
+    set: 'shift',
     world: 1,
     beforeLevel: 1,
     category: 'Learn the shift',
@@ -57,6 +61,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-4',
     number: 4,
+    set: 'mirror',
     world: 2,
     beforeLevel: 11,
     category: 'Learn the mirror',
@@ -72,6 +77,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-5',
     number: 5,
+    set: 'mirror',
     world: 2,
     beforeLevel: 11,
     category: 'Learn the mirror',
@@ -87,6 +93,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-6',
     number: 6,
+    set: 'numbers',
     world: 2,
     beforeLevel: 17,
     category: 'Learn the numbers',
@@ -102,6 +109,7 @@ export const LESSONS = [
     kind: 'lesson',
     id: 'lesson-7',
     number: 7,
+    set: 'numbers',
     world: 2,
     beforeLevel: 17,
     category: 'Learn the numbers',

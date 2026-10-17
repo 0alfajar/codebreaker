@@ -43,6 +43,12 @@ describe('useProgress', () => {
     expect(result.current.progress.lessonsDone).toEqual({ 'lesson-1': true });
   });
 
+  it('skipLessons marks the set skipped', () => {
+    const { result } = renderHook(() => useProgress());
+    act(() => result.current.skipLessons('mirror'));
+    expect(result.current.progress.skippedSets).toEqual({ mirror: true });
+  });
+
   it('seeTour and replayTours remember and forget tours', () => {
     const { result } = renderHook(() => useProgress());
     act(() => result.current.seeTour('caesar1'));

@@ -4,6 +4,8 @@ Codebreaker is an offline puzzle game for college students. Every level shows a
 hidden message. Nobody tells you how it was scrambled, so you have to work it
 out and type the real message. You get up to three hints per level, and fewer
 hints means more stars (3, 2 or 1). Solving a level unlocks the next one.
+Each new code starts with a few short lessons. They are optional: a lesson has
+a link to skip its whole set and go straight to the levels.
 
 The game never uses the network. Progress is saved in your browser only.
 
@@ -25,10 +27,10 @@ npm run build    # make the finished game in the dist/ folder
 Everything you will edit is in `src/`.
 
 - `src/main.jsx` - starts the app: loads fonts and styles, then draws `App`.
-- `src/App.jsx` - the shell. Shows the title screen, then decides which screen shows (map, lesson or level, win) and holds the dialogs. A brand new player goes straight into the first lesson.
+- `src/App.jsx` - the shell. Shows the title screen, then decides which screen shows (map, lesson or level, win) and holds the dialogs. A brand new player goes straight into the first lesson, unless they skipped those lessons.
 - `src/components/TitleScreen.jsx` - the title screen with the Play button, shown every time the game opens.
 - `src/components/TopBar.jsx` - the top bar with stars, solved count, the no-hint run, and the How to play and Settings buttons.
-- `src/components/WorldMap.jsx` - the home screen with one grid of level tiles per world.
+- `src/components/WorldMap.jsx` - the home screen. Each world has a Learn row of lesson tiles and a Levels row of level tiles. The Learn row folds away once its lessons are done or skipped.
 - `src/components/LevelScreen.jsx` - one level: the coded message, answer box, Check and Hint buttons.
 - `src/components/WinScreen.jsx` - shown after a solve: the message, the cipher name and your stars.
 - `src/components/LessonWin.jsx` - shown after a lesson: the message and what the lesson taught.
@@ -40,7 +42,7 @@ Everything you will edit is in `src/`.
 - `src/game/answer.js` - decides if a typed answer matches the real message.
 - `src/game/levels.js` - the 20 levels and 10 worlds. This is the data file.
 - `src/game/lessons.js` - the 7 short lessons that teach each cipher before its levels.
-- `src/game/path.js` - the play order of lessons and levels, and what is open or done.
+- `src/game/path.js` - the play order of lessons and levels, what is open or done, and what Next opens. Levels never wait for lessons.
 - `src/game/tours.js` - the steps of each spotlight tour.
 - `src/game/progress.js` - the rules: stars, hints, the no-hint run (saved as `streak`), saving and loading.
 - `src/game/format.js` - small text helpers, such as `padNumber` (1 becomes 01).

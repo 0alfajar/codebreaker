@@ -1,4 +1,4 @@
-// The rule book: stars, hints, the no-hint run, lessons done, tours seen, and safe saving to storage.
+// The rule book: stars, hints, the no-hint run, lessons done, lesson sets skipped, tours seen, and safe saving to storage.
 // Every function here is plain: it never changes what it is given, it returns a new object.
 
 export const STORAGE_KEY = 'codebreaker.progress.v1';
@@ -15,6 +15,8 @@ export function defaultProgress() {
     guesses: {},
     lessonsDone: {},
     toursSeen: {},
+    // Lesson sets the player chose to skip, for example { shift: true }.
+    skippedSets: {},
   };
 }
 
@@ -91,6 +93,11 @@ export function recordLessonDone(progress, lessonId) {
   };
 }
 
+// The player already knows this code, so its lessons are no longer pointed at.
+export function skipLessonSet(progress, set) {
+  return { ...progress, skippedSets: { ...progress.skippedSets, [set]: true } };
+}
+
 export function markTourSeen(progress, tourId) {
   return { ...progress, toursSeen: { ...progress.toursSeen, [tourId]: true } };
 }
@@ -151,6 +158,7 @@ export function loadProgress(storage) {
         guesses: isPlainObject(saved.guesses) ? saved.guesses : {},
         lessonsDone: isPlainObject(saved.lessonsDone) ? saved.lessonsDone : {},
         toursSeen: isPlainObject(saved.toursSeen) ? saved.toursSeen : {},
+        skippedSets: isPlainObject(saved.skippedSets) ? saved.skippedSets : {},
       };
     }
     return defaultProgress();

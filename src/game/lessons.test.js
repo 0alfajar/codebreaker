@@ -8,6 +8,10 @@ describe('lessons', () => {
     expect(LESSONS.map((lesson) => lesson.id)).toEqual(['lesson-1', 'lesson-2', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6', 'lesson-7']);
   });
 
+  it('puts lessons 1-3 in the shift set, 4-5 in the mirror set and 6-7 in the numbers set', () => {
+    expect(LESSONS.map((lesson) => lesson.set)).toEqual(['shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers']);
+  });
+
   it('gives lessons with a strip no hints, and the last lesson of each set 3 hints and no strip', () => {
     LESSONS.forEach((lesson) => {
       if (lesson.showStrip) {
