@@ -1,19 +1,30 @@
-// The bar at the top of every screen: the name on the left, the player's numbers and a help link on the right.
+// The bar at the top of every screen: the name, the player's labelled numbers, and the help and settings buttons.
+import { Star } from './Icons.jsx';
 
-// "1 star" or "7 stars".
-function starsText(stars) {
-  return stars === 1 ? '1 star' : `${stars} stars`;
-}
-
-export function TopBar({ stars, solved, total, streak, onHelp, inert }) {
+export function TopBar({ stars, maxStars, solved, total, run, onHelp, onSettings, inert }) {
   return (
     <header className="top-bar" inert={inert}>
       <h1 className="wordmark">Codebreaker</h1>
-      <div className="stats">
-        <span>{starsText(stars)}</span>
-        <span>{`${solved} of ${total} solved`}</span>
-        <span>{`Streak ${streak}`}</span>
-        <button type="button" className="link-button" onClick={onHelp}>How to play</button>
+      <dl className="stats" data-tour="stats">
+        <div className="stat">
+          <dt>
+            <Star filled />
+            <span className="visually-hidden">Stars</span>
+          </dt>
+          <dd>{`${stars} / ${maxStars}`}</dd>
+        </div>
+        <div className="stat">
+          <dt>Solved</dt>
+          <dd>{`${solved} / ${total}`}</dd>
+        </div>
+        <div className="stat">
+          <dt>No-hint run</dt>
+          <dd>{run}</dd>
+        </div>
+      </dl>
+      <div className="top-bar-buttons">
+        <button type="button" className="button button-small" onClick={onHelp}>How to play</button>
+        <button type="button" className="button button-small" onClick={onSettings}>Settings</button>
       </div>
     </header>
   );

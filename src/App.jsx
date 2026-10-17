@@ -17,6 +17,8 @@ export default function App() {
   const [started, setStarted] = useState(false);
   // The how-to-play modal opens by itself the first time the game is played (after Play is pressed).
   const [showHowTo, setShowHowTo] = useState(!progress.seenHowTo);
+  // Whether the settings dialog is open (the dialog itself comes in a later task).
+  const [showSettings, setShowSettings] = useState(false);
   // Which screen is showing: the map, a puzzle, or the win screen.
   // A puzzle is a lesson or a level, so the screen holds an entry: { kind: 'lesson' | 'level', id }.
   const [screen, setScreen] = useState({ name: 'map' });
@@ -119,9 +121,11 @@ export default function App() {
       <TopBar
         stars={totalStars(progress)}
         solved={solvedCount(progress)}
+        maxStars={LEVELS.length * 3}
         total={LEVELS.length}
-        streak={progress.streak}
+        run={progress.streak}
         onHelp={() => setShowHowTo(true)}
+        onSettings={() => setShowSettings(true)}
         inert={inertValue}
       />
       <main className="screen" ref={mainRef} tabIndex={-1} inert={inertValue}>{renderScreen()}</main>
