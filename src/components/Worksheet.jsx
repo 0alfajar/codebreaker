@@ -82,6 +82,7 @@ export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite
                 key={tokenIndex}
                 className={classes.join(' ')}
                 tabIndex={index === selected ? 0 : -1}
+                data-index={index}
                 aria-label={`Coded ${token.symbol}, ${guess ? `guess ${guess}` : 'no guess'}`}
                 onClick={(event) => {
                   event.currentTarget.focus(); // Safari does not focus buttons on click

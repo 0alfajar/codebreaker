@@ -489,6 +489,63 @@
   outline-offset: 1px;
 }
 
+/* A lesson with the strip has no letter count margin, so the worksheet column takes the full width. */
+.level-body-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Alphabet strip ---------- */
+
+/* Real letters in pencil on top, the typed coded letters underneath, with an arrow between. */
+.strip {
+  margin-top: var(--space-5);
+}
+
+.strip-label {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+}
+
+/* The two halves (A-M and N-Z) sit side by side when they fit, and stack on narrow screens. */
+.strip-halves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.strip-half {
+  display: flex;
+  gap: 2px;
+}
+
+/* 22px per column keeps one half (13 columns) inside a 360px phone screen. */
+.strip-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 22px;
+}
+
+/* Pencil above an ink rule, the same as a worksheet cell. */
+.strip-real {
+  align-self: stretch;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 1.4rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.strip-arrow {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.strip-coded {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
 /* ---------- Letter count margin ---------- */
 
 /* On wide screens a red pencil rule separates the margin from the worksheet. */

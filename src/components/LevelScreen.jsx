@@ -1,5 +1,6 @@
-// The level screen: the worksheet, the letter count margin, the hints, undo and a status line.
+// The puzzle screen for a level or a lesson: the worksheet, the letter count margin, the hints, undo and a status line.
 // The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
+// A lesson (kind: 'lesson') may show the alphabet strip instead of the letter count, and may have no hints.
 import { useState, useEffect, useRef } from 'react';
 import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
@@ -7,6 +8,7 @@ import { playSound } from '../game/sound.js';
 import { Worksheet } from './Worksheet.jsx';
 import { LetterCount } from './LetterCount.jsx';
 import { LetterPad } from './LetterPad.jsx';
+import { AlphabetStrip } from './AlphabetStrip.jsx';
 
 // Must match the length of the shake animation in app.css.
 const SHAKE_MS = 200;
@@ -53,6 +55,11 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
   const selectedSymbol = symbols[selected];
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
+  const heading = level.kind === 'lesson' ? `Lesson ${level.number}` : `Level ${level.id}`;
+  // When the strip is on screen, a wrong answer can always be checked against it.
+  const wrongMessage = level.showStrip
+    ? 'Not quite. Check each letter against the strip.'
+    : 'Not quite. Some letters are wrong.';
 
   // Switch the shake off again after it has played. The cleanup stops the timer if we leave early.
   useEffect(() => {
@@ -88,7 +95,7 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
       if (sound) {
         playSound('wrong');
       }
-      setMessage('Not quite. Some letters are wrong.');
+      setMessage(wrongMessage);
       setShaking(true);
       return;
     }
@@ -147,13 +154,14 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
       </button>
 
       <div className="level-title">
-        <h2 className="level-heading">{`Level ${level.id}`}</h2>
+        <h2 className="level-heading">{heading}</h2>
         <span className="level-category">{level.category}</span>
       </div>
 
-      <div className="level-body">
+      {/* With the strip there is no letter count margin, so the worksheet gets the full width. */}
+      <div className={level.showStrip ? 'level-body level-body-single' : 'level-body'}>
         <div className="level-main">
-          <div ref={worksheetRef}>
+          <div ref={worksheetRef} data-tour="worksheet">
             <Worksheet
               words={words}
               guesses={guesses}
@@ -166,12 +174,20 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
             />
           </div>
 
+          {level.showStrip && <AlphabetStrip cipher={level.cipher} shift={level.key} />}
+
           <LetterPad onWrite={handleWrite} onErase={handleErase} />
 
           <div className="level-tools">
             {/* A lesson with no hints (hints: null) has no Hint button at all. */}
             {level.hints && (
-              <button type="button" className="button" disabled={hintsLeft <= 0} onClick={handleHint}>
+              <button
+                type="button"
+                className="button"
+                data-tour="hints"
+                disabled={hintsLeft <= 0}
+                onClick={handleHint}
+              >
                 {hintLabel}
               </button>
             )}
@@ -192,7 +208,7 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
           )}
         </div>
 
-        <LetterCount symbols={symbols} guesses={guesses} />
+        {!level.showStrip && <LetterCount symbols={symbols} guesses={guesses} />}
       </div>
     </section>
   );

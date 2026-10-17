@@ -5,8 +5,9 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LevelScreen } from './LevelScreen.jsx';
 import { getLevel, LEVELS } from '../game/levels.js';
-import { getLesson } from '../game/lessons.js';
+import { getLesson, LESSONS } from '../game/lessons.js';
 import { clickCell, solveLevel1 } from '../test/solveLevel1.js';
+import { solvePuzzle } from '../test/solvePuzzle.js';
 
 // Shows level 1 with sensible defaults; each test overrides only what it cares about.
 function showLevelOne(overrides) {
@@ -36,7 +37,7 @@ describe('LevelScreen', () => {
   });
 
   it('never shows the cipher name, even with every hint open', () => {
-    for (const level of LEVELS) {
+    for (const level of [...LEVELS, ...LESSONS]) {
       const { container, unmount } = showLevelOne({ level: level, hintsUsed: 3 });
       expect(container.textContent.toLowerCase()).not.toContain(level.cipher);
       unmount();
@@ -185,8 +186,28 @@ describe('LevelScreen', () => {
     expect(props.onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('shows no hint button for a lesson that has no hints', () => {
+  it('shows a lesson with its strip, no hints and no letter count', () => {
     showLevelOne({ level: getLesson('lesson-1') });
+    expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    expect(screen.getByText('Every real letter moved 1 step to make the code:')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /hint/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Letter count' })).not.toBeInTheDocument();
+  });
+
+  it('points a wrong lesson answer at the strip', async () => {
+    showLevelOne({ level: getLesson('lesson-1') });
+    await solvePuzzle(getLesson('lesson-1'), { I: 'Z' });
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. Check each letter against the strip.');
+  });
+
+  it('shows hints and the letter count in the last lesson of a set', () => {
+    showLevelOne({ level: getLesson('lesson-3') });
+    expect(screen.getByRole('button', { name: 'Hint (3 left)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Letter count' })).toBeInTheDocument();
+  });
+
+  it('shows no strip on a level', () => {
+    showLevelOne();
+    expect(screen.queryByText(/to make the code:/)).not.toBeInTheDocument();
   });
 });

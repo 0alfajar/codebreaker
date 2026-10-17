@@ -4,7 +4,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
 import { defaultProgress } from './game/progress.js';
+import { getLesson } from './game/lessons.js';
 import { clickCell, solveLevel1 } from './test/solveLevel1.js';
+import { solvePuzzle } from './test/solvePuzzle.js';
 
 // Every visit starts on the title screen, so most tests press Play first.
 async function openAndPlay() {
@@ -16,18 +18,64 @@ async function openAndPlay() {
 // The lessons come before level 1, so tests that play level 1 start with all three done.
 const LESSONS_DONE = { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true };
 
+function seedProgress(changes) {
+  window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), ...changes }));
+}
+
+// The number shown beside a label in the top bar, for example 'No-hint run' -> '0'.
+function topBarNumber(label) {
+  return screen.getByText(label).closest('.stat').querySelector('dd').textContent;
+}
+
 describe('App', () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
-  it('opens on the title screen with no top bar, and Play goes to the map', async () => {
+  it('opens on the title screen with no top bar, and Play lets the player in', async () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Codebreaker' })).toBeInTheDocument();
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(screen.getByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lesson 1, open' })).toBeInTheDocument();
+  });
+
+  it('sends a first-time player from Play straight into lesson 1, then lesson 2 after the lesson win', async () => {
+    await openAndPlay();
+    expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    await solvePuzzle(getLesson('lesson-1'));
+    expect(screen.getByText(getLesson('lesson-1').learned)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: 'Lesson 2' })).toBeInTheDocument();
+  });
+
+  it('gives no stars for lessons', async () => {
+    seedProgress({ lessonsDone: { 'lesson-1': true, 'lesson-2': true } });
+    await openAndPlay();
+    expect(screen.getByRole('heading', { name: 'Lesson 3' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Hint (3 left)' }));
+    await solvePuzzle(getLesson('lesson-3'));
+    expect(screen.getByText(getLesson('lesson-3').learned)).toBeInTheDocument();
+    expect(topBarNumber('Stars')).toBe('0 / 60');
+    expect(topBarNumber('No-hint run')).toBe('0');
+  });
+
+  it('sends a returning player to the map', async () => {
+    seedProgress({ stars: { 1: 3 } });
+    await openAndPlay();
+    expect(screen.getByRole('button', { name: 'Level 2, open' })).toBeInTheDocument();
+  });
+
+  it('replays a done lesson from Settings and its Next still works', async () => {
+    seedProgress({ lessonsDone: LESSONS_DONE, stars: { 1: 3 } });
+    await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Replay the tour' }));
+    expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    await solvePuzzle(getLesson('lesson-1'));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: 'Lesson 2' })).toBeInTheDocument();
+    expect(topBarNumber('Stars')).toBe('3 / 60');
   });
 
   it('does not show the how-to dialog on top of the title screen', () => {

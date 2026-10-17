@@ -3,11 +3,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useProgress } from './hooks/useProgress.js';
 import { totalStars, solvedCount } from './game/progress.js';
 import { LEVELS, getLevel } from './game/levels.js';
-import { getPuzzle } from './game/path.js';
+import { getLesson } from './game/lessons.js';
+import { getPuzzle, entryAfter, startingEntry } from './game/path.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
 import { WinScreen } from './components/WinScreen.jsx';
+import { LessonWin } from './components/LessonWin.jsx';
 import { HowToPlay } from './components/HowToPlay.jsx';
 import { Settings } from './components/Settings.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
@@ -20,7 +22,7 @@ export default function App() {
   const [showHowTo, setShowHowTo] = useState(false);
   // Whether the settings dialog is open.
   const [showSettings, setShowSettings] = useState(false);
-  // Which screen is showing: the map, a puzzle, or the win screen.
+  // Which screen is showing: the map, a puzzle, or a win screen (for a lesson or a level).
   // A puzzle is a lesson or a level, so the screen holds an entry: { kind: 'lesson' | 'level', id }.
   const [screen, setScreen] = useState({ name: 'map' });
 
@@ -39,11 +41,20 @@ export default function App() {
     mainRef.current.focus({ preventScroll: true });
   }, [screen, started]);
 
+  // A brand new player goes straight into the first lesson. Anyone else starts on the map.
+  function handlePlay() {
+    const entry = startingEntry(progress);
+    if (entry) {
+      setScreen({ name: 'puzzle', entry: entry });
+    }
+    setStarted(true);
+  }
+
   function handleSolved() {
-    // A lesson is practice with no stars, so finishing one goes straight back to the map.
+    // A lesson is practice with no stars, so it gets its own win screen.
     if (screen.entry.kind === 'lesson') {
       finishLesson(screen.entry.id);
-      setScreen({ name: 'map' });
+      setScreen({ name: 'win', entry: screen.entry });
       return;
     }
     // Read the hints before solve(), because solve() clears them.
@@ -62,6 +73,16 @@ export default function App() {
 
   function handleOpenEntry(entry) {
     setScreen({ name: 'puzzle', entry: entry });
+  }
+
+  // Next on a win screen opens whatever comes after in the play order, or the map after the very last one.
+  function handleNext() {
+    const next = entryAfter(screen.entry);
+    if (next) {
+      handleOpenEntry(next);
+    } else {
+      handleBack();
+    }
   }
 
   // Forgets which tours were seen, then opens lesson 1, which shows its tour again.
@@ -94,6 +115,9 @@ export default function App() {
         />
       );
     }
+    if (screen.name === 'win' && screen.entry.kind === 'lesson') {
+      return <LessonWin lesson={getLesson(screen.entry.id)} onNext={handleNext} onMap={handleBack} />;
+    }
     if (screen.name === 'win') {
       return (
         <WinScreen
@@ -101,8 +125,8 @@ export default function App() {
           earned={screen.earned}
           hintsUsed={screen.hintsUsed}
           run={screen.run}
-          isLast={screen.entry.id === LEVELS.length}
-          onNext={() => handleOpenEntry({ kind: 'level', id: screen.entry.id + 1 })}
+          isLast={entryAfter(screen.entry) === null}
+          onNext={handleNext}
           onMap={handleBack}
         />
       );
@@ -112,7 +136,7 @@ export default function App() {
 
   // The title screen fills the whole window, so it sits outside the narrow game column.
   if (!started) {
-    return <TitleScreen onPlay={() => setStarted(true)} />;
+    return <TitleScreen onPlay={handlePlay} />;
   }
 
   // While the dialog is open the rest of the page must not be reachable by Tab or a screen reader.
