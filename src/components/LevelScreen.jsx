@@ -4,7 +4,7 @@
 // A first visit may also run a spotlight tour over the screen (tourSteps).
 // Every lesson has a link to skip its whole set and go straight to the levels (onSkipLessons).
 import { useState, useEffect, useRef } from 'react';
-import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes } from '../game/worksheet.js';
+import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes, nextBlankIndex } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
 import { playSound } from '../game/sound.js';
 import { Worksheet } from './Worksheet.jsx';
@@ -124,10 +124,16 @@ export function LevelScreen({
     if (showTour && currentTourStep.waitForTyping) {
       setTourStep(tourStep + 1);
     }
+    // A new guess moves on to the next empty cell, so filling in stays quick.
+    // Fixing a letter that was already there stays put, so the player can try again without clicking back.
+    const isNewGuess = !guesses[selectedSymbol];
     const newGuesses = { ...guesses, [selectedSymbol]: letter };
     // This save must happen before onSolved below: solving clears the level's saved guesses,
     // and a save after it would bring them back.
     changeGuesses(newGuesses);
+    if (isNewGuess) {
+      setSelected(nextBlankIndex(symbols, newGuesses, selected));
+    }
 
     // The check happens right here (not in an effect), so a solve is reported exactly once.
     if (isSolvedBy(level, newGuesses)) {

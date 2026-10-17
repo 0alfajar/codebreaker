@@ -8,6 +8,7 @@ import {
   isSolvedBy,
   findClashes,
   countSymbols,
+  nextBlankIndex,
 } from './worksheet.js';
 import { getLevel, LEVELS } from './levels.js';
 
@@ -53,5 +54,11 @@ describe('worksheet', () => {
   });
   it('decodes with guesses in place and blanks as underscores', () => {
     expect(decode([[{ type: 'symbol', symbol: 'U' }, { type: 'symbol', symbol: 'I' }, { type: 'mark', text: '.' }]], { U: 'T' })).toBe('T_.');
+  });
+
+  it('finds the next cell whose symbol has no guess, wrapping round, or stays put when all are filled', () => {
+    expect(nextBlankIndex(['A', 'B', 'A', 'C'], { B: 'X' }, 0)).toBe(2);
+    expect(nextBlankIndex(['A', 'B', 'C'], { B: 'X', C: 'Y' }, 1)).toBe(0);
+    expect(nextBlankIndex(['A', 'B'], { A: 'X', B: 'Y' }, 1)).toBe(1);
   });
 });

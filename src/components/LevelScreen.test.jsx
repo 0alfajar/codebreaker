@@ -75,13 +75,29 @@ describe('LevelScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent('F is E now.');
   });
 
-  it('keeps the same cell selected after typing, so typing again replaces the letter', async () => {
+  // The selected cell is the only one reachable with Tab, so it is the cell with tabindex 0.
+  function selectedCellLabel() {
+    return document.querySelector('button.cell[tabindex="0"]').getAttribute('aria-label');
+  }
+
+  it('moves to the next empty cell after a new guess', async () => {
+    showLevelOne();
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    // Level 1 starts "BO PDUPQVT", so the next empty cell after B is O.
+    expect(selectedCellLabel()).toMatch(/^Coded O,/);
+  });
+
+  it('stays on a filled cell while fixing it, so typing again replaces the letter', async () => {
     showLevelOne();
     await clickCell('B');
     await userEvent.keyboard('x');
+    await clickCell('B');
+    await userEvent.keyboard('y');
+    expect(selectedCellLabel()).toMatch(/^Coded B,/);
     await userEvent.keyboard('a');
-    expect(screen.getAllByRole('button', { name: 'Coded B, guess A' }).length).toBeGreaterThan(0);
-    expect(screen.queryByRole('button', { name: /guess X/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Coded B, guess A' })).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: /guess [XY]/ })).not.toBeInTheDocument();
   });
 
   it('warns when one letter is used for two coded letters', async () => {
