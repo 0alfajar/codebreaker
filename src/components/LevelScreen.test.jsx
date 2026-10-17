@@ -129,6 +129,27 @@ describe('LevelScreen', () => {
     expect(props.onGuessesChange).toHaveBeenLastCalledWith({});
   });
 
+  it('undo moves the cursor back to the letter it took back', async () => {
+    showLevelOne();
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    expect(selectedCellLabel()).toMatch(/^Coded O,/);
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(selectedCellLabel()).toMatch(/^Coded B, no guess/);
+  });
+
+  it('greys out Undo when there is nothing to undo', async () => {
+    showLevelOne();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+    // The button that was clicked is now disabled, so focus goes to the cursor's cell instead of being lost.
+    expect(document.activeElement.getAttribute('aria-label')).toMatch(/^Coded B,/);
+  });
+
   it('starts from saved guesses and reports every change', async () => {
     const { props } = showLevelOne({ savedGuesses: { F: 'E' } });
     expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);

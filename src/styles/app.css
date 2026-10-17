@@ -444,6 +444,13 @@
   cursor: not-allowed;
 }
 
+/* Undo with nothing to undo: greyed out, and no underline so it no longer looks clickable. */
+.link-button:disabled {
+  color: var(--ink-soft);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
 .shake {
   animation: shake 200ms ease-in-out;
 }

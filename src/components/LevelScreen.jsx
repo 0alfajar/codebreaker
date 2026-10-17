@@ -59,7 +59,8 @@ export function LevelScreen({
   const [guesses, setGuesses] = useState(() => startingGuesses(savedGuesses));
   // The first cell is selected when the level opens.
   const [selected, setSelected] = useState(0);
-  // Earlier guesses, newest last, so Undo can step back. Only kept for this visit.
+  // Earlier steps, newest last, so Undo can step back. Each step is { guesses, selected }:
+  // the guesses before a change and the cell that was selected then. Only kept for this visit.
   const [history, setHistory] = useState([]);
   const [message, setMessage] = useState('');
   const [shaking, setShaking] = useState(false);
@@ -97,9 +98,9 @@ export function LevelScreen({
     }
   }, [currentTourStep]);
 
-  // Every change goes through here: remember the old guesses for Undo, then save the new ones.
+  // Every change goes through here: remember the old guesses and cursor for Undo, then save the new ones.
   function changeGuesses(newGuesses) {
-    setHistory([...history, guesses]);
+    setHistory([...history, { guesses: guesses, selected: selected }]);
     setGuesses(newGuesses);
     onGuessesChange(newGuesses);
   }
@@ -181,10 +182,20 @@ export function LevelScreen({
     if (history.length === 0) {
       return;
     }
+    // Undoing the last step disables the Undo button, and a disabled button cannot keep focus.
+    // Focusing a worksheet cell first lets the worksheet move focus on to the restored cell.
+    if (history.length === 1) {
+      const cell = worksheetRef.current.querySelectorAll('button.cell')[selected];
+      if (cell) {
+        cell.focus();
+      }
+    }
     const previous = history[history.length - 1];
     setHistory(history.slice(0, -1));
-    setGuesses(previous);
-    onGuessesChange(previous);
+    setGuesses(previous.guesses);
+    // The cursor goes back to where it was, so the player sees which letter was taken back.
+    setSelected(previous.selected);
+    onGuessesChange(previous.guesses);
     setMessage('Undone.');
   }
 
@@ -253,7 +264,7 @@ export function LevelScreen({
                 {hintLabel}
               </button>
             )}
-            <button type="button" className="link-button" onClick={handleUndo}>
+            <button type="button" className="link-button" disabled={history.length === 0} onClick={handleUndo}>
               Undo
             </button>
           </div>
