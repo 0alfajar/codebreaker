@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
-import { playTick } from '../game/sound.js';
+import { playSound } from '../game/sound.js';
 import { Worksheet } from './Worksheet.jsx';
 import { LetterCount } from './LetterCount.jsx';
 import { LetterPad } from './LetterPad.jsx';
@@ -79,15 +79,21 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
     // The check happens right here (not in an effect), so a solve is reported exactly once.
     if (isSolvedBy(level, newGuesses)) {
       if (sound) {
-        playTick();
+        playSound('solve');
       }
       onSolved(); // must come after the save above, see the comment there
       return;
     }
     if (isComplete(symbols, newGuesses)) {
+      if (sound) {
+        playSound('wrong');
+      }
       setMessage('Not quite. Some letters are wrong.');
       setShaking(true);
       return;
+    }
+    if (sound) {
+      playSound('write');
     }
     const clashes = findClashes(newGuesses);
     if (clashes.length > 0) {
@@ -121,7 +127,7 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
 
   function handleHint() {
     if (sound) {
-      playTick();
+      playSound('hint');
     }
     // The Hint button is about to be disabled. A disabled button cannot keep focus,
     // so we move focus to the selected cell before that happens.
