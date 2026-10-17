@@ -59,7 +59,7 @@ export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap
         ) : (
           <>
             <button type="button" className="button" onClick={onNext}>
-              Next level
+              Next
             </button>
             <button type="button" className="link-button" onClick={onMap}>
               Back to map

@@ -72,7 +72,7 @@ describe('WinScreen', () => {
     const onNext = vi.fn();
     const onMap = vi.fn();
     showWinScreen({ onNext: onNext, onMap: onMap });
-    await userEvent.click(screen.getByRole('button', { name: 'Next level' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onMap).toHaveBeenCalledTimes(1);

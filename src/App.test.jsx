@@ -132,7 +132,7 @@ describe('App', () => {
     expect(JSON.parse(window.localStorage.getItem('codebreaker.progress.v1')).guesses[1]).toBeUndefined();
     expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Next level' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Level 2' })).toBeInTheDocument();
 
     // Opening the app again starts on the title screen. After Play the dialog stays away and level 2 is open.

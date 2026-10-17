@@ -34,10 +34,12 @@ export function useProgress() {
   }
 
   // Returns { earned, run }: the stars earned and the new no-hint run. Works out the result from the current state first,
-  // then stores it, so the caller gets the number straight away.
+  // so the caller gets the number straight away.
   function solve(id) {
     const result = recordSolve(progress, id);
-    setProgress(result.progress);
+    // Stored with a function of the latest state, not with result.progress: a change queued just
+    // before this in the same click (like seeTour when a tour is still open) would otherwise be lost.
+    setProgress((current) => recordSolve(current, id).progress);
     return { earned: result.earned, run: result.run };
   }
 

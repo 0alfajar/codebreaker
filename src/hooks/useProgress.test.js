@@ -50,4 +50,14 @@ describe('useProgress', () => {
     act(() => result.current.replayTours());
     expect(result.current.progress.toursSeen).toEqual({});
   });
+
+  it('keeps a tour marked seen when a level is solved in the same moment', () => {
+    const { result } = renderHook(() => useProgress());
+    act(() => {
+      result.current.seeTour('level1');
+      result.current.solve(1);
+    });
+    expect(result.current.progress.toursSeen.level1).toBe(true);
+    expect(result.current.progress.stars[1]).toBe(3);
+  });
 });

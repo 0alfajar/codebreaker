@@ -76,6 +76,7 @@ export function LevelScreen({
     ? 'Not quite. Check each letter against the strip.'
     : 'Not quite. Some letters are wrong.';
   const showTour = Boolean(tourSteps) && tourStep < tourSteps.length;
+  const currentTourStep = showTour ? tourSteps[tourStep] : null;
 
   // Switch the shake off again after it has played. The cleanup stops the timer if we leave early.
   useEffect(() => {
@@ -85,6 +86,14 @@ export function LevelScreen({
     const timer = setTimeout(() => setShaking(false), SHAKE_MS);
     return () => clearTimeout(timer);
   }, [shaking]);
+
+  // A tour step can light one cell and ask the player to type. Selecting that cell too means a
+  // letter pad key (or Tab on a keyboard) goes to the lit cell, not to the first cell.
+  useEffect(() => {
+    if (currentTourStep && currentTourStep.selectCell !== undefined) {
+      setSelected(currentTourStep.selectCell);
+    }
+  }, [currentTourStep]);
 
   // Every change goes through here: remember the old guesses for Undo, then save the new ones.
   function changeGuesses(newGuesses) {
@@ -110,7 +119,7 @@ export function LevelScreen({
 
   function handleWrite(letter) {
     // A tour step that asks the player to type moves on as soon as they do.
-    if (showTour && tourSteps[tourStep].waitForTyping) {
+    if (showTour && currentTourStep.waitForTyping) {
       setTourStep(tourStep + 1);
     }
     const newGuesses = { ...guesses, [selectedSymbol]: letter };

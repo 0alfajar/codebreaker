@@ -25,7 +25,8 @@ function getContext() {
   }
   // Browsers start the context suspended until the player does something, so wake it up.
   if (sharedContext.state === 'suspended') {
-    sharedContext.resume();
+    // Some browsers refuse to wake it. The catch keeps that quiet: sound is optional.
+    sharedContext.resume().catch(() => {});
   }
   return sharedContext;
 }

@@ -1,6 +1,7 @@
 // The spotlight tours: short steps that dim the page and light up one part of it.
 // Each step lights everything its CSS selectors match (hidden matches are skipped).
 // waitForTyping: the step moves on by itself when the player types a letter.
+// selectCell: the step selects this worksheet cell, so typing fills the lit cell.
 export const TOURS = {
   caesar1: [
     {
@@ -16,6 +17,7 @@ export const TOURS = {
       targets: ['button.cell[data-index="2"]', '.letter-pad'],
       text: 'Click a coded letter and type the real one.',
       waitForTyping: true,
+      selectCell: 2,
     },
     {
       targets: ['button.cell[aria-label^="Coded M,"]'],

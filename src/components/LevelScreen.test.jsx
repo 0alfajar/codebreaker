@@ -227,6 +227,17 @@ describe('LevelScreen', () => {
     expect(screen.getAllByRole('button', { name: 'Coded M, guess L' })).toHaveLength(2);
   });
 
+  it('selects the lit cell on the typing step, so a letter pad key fills the coded M', async () => {
+    showLevelOne({ level: getLesson('lesson-1'), tourSteps: TOURS.caesar1 });
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    // No cell is clicked first: the step itself selects cell 2.
+    const pad = screen.getByRole('group', { name: 'Letters' });
+    await userEvent.click(within(pad).getByRole('button', { name: 'L' }));
+    expect(screen.getAllByRole('button', { name: 'Coded M, guess L' })).toHaveLength(2);
+    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
+  });
+
   it('marks the tour done when the puzzle is solved with the tour still open', async () => {
     const { props } = showLevelOne({ level: getLesson('lesson-1'), tourSteps: TOURS.caesar1 });
     await solvePuzzle(getLesson('lesson-1'));
