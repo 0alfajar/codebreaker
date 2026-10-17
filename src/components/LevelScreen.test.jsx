@@ -119,6 +119,48 @@ describe('LevelScreen', () => {
     expect(props.onGuessesChange).toHaveBeenLastCalledWith({});
   });
 
+  it('start over clears every letter, and one Undo brings them all back', async () => {
+    const { props } = showLevelOne();
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    await clickCell('F');
+    await userEvent.keyboard('e');
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, start over' }));
+    expect(screen.queryByRole('button', { name: /guess [AE]/ })).not.toBeInTheDocument();
+    expect(props.onGuessesChange).toHaveBeenLastCalledWith({});
+    expect(screen.getByRole('status')).toHaveTextContent('Started over. Undo brings your letters back.');
+    expect(selectedCellLabel()).toMatch(/^Coded B,/);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getAllByRole('button', { name: 'Coded B, guess A' })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);
+  });
+
+  it('greys out Start over when the level is empty, and keeps focus in the worksheet after using it', async () => {
+    showLevelOne();
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeDisabled();
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, start over' }));
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeDisabled();
+    expect(document.activeElement.getAttribute('aria-label')).toMatch(/^Coded B,/);
+  });
+
+  it('asks before starting over, and Cancel keeps every letter', async () => {
+    showLevelOne();
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText('Clear every letter?')).toBeInTheDocument();
+    // The safe choice has focus, so pressing Enter by accident clears nothing.
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getAllByRole('button', { name: 'Coded B, guess A' })).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'Start over' })).toHaveFocus();
+  });
+
   it('undo takes back the last guess', async () => {
     const { props } = showLevelOne();
     await clickCell('F');

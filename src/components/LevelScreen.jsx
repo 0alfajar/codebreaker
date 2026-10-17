@@ -67,6 +67,11 @@ export function LevelScreen({
   // Which step of the tour is showing. The tour shows while there are steps left.
   const [tourStep, setTourStep] = useState(0);
   const worksheetRef = useRef(null);
+  // Start over asks first: while this is true, "Clear every letter?" shows instead of the Start over link.
+  const [confirmingStartOver, setConfirmingStartOver] = useState(false);
+  const startOverRef = useRef(null);
+  // Set when the player presses Cancel, so focus can go back to the Start over link once it is back on the page.
+  const cancelledStartOverRef = useRef(false);
 
   const words = buildWords(level);
   const symbols = listSymbols(words);
@@ -167,6 +172,15 @@ export function LevelScreen({
     }
   }
 
+  // A button that is about to be disabled cannot keep focus, so focus moves to the selected cell first.
+  // From there the worksheet moves focus on with the selection.
+  function focusSelectedCell() {
+    const cell = worksheetRef.current.querySelectorAll('button.cell')[selected];
+    if (cell) {
+      cell.focus();
+    }
+  }
+
   function handleErase() {
     if (!guesses[selectedSymbol]) {
       return;
@@ -178,17 +192,39 @@ export function LevelScreen({
     setMessage(`${selectedSymbol} is blank again.`);
   }
 
+  // The Start over link comes back after Cancel. It is only on the page after this render, so focus moves here.
+  useEffect(() => {
+    if (!confirmingStartOver && cancelledStartOverRef.current) {
+      cancelledStartOverRef.current = false;
+      startOverRef.current.focus();
+    }
+  }, [confirmingStartOver]);
+
+  function handleCancelStartOver() {
+    cancelledStartOverRef.current = true;
+    setConfirmingStartOver(false);
+  }
+
+  // Clears every letter in one step, so a single Undo brings them all back.
+  // Hints already used stay used, so starting over cannot win back stars.
+  function handleStartOver() {
+    setConfirmingStartOver(false);
+    if (Object.keys(guesses).length === 0) {
+      return;
+    }
+    focusSelectedCell(); // the confirm buttons are about to disappear
+    changeGuesses({});
+    setSelected(0);
+    setMessage('Started over. Undo brings your letters back.');
+  }
+
   function handleUndo() {
     if (history.length === 0) {
       return;
     }
-    // Undoing the last step disables the Undo button, and a disabled button cannot keep focus.
-    // Focusing a worksheet cell first lets the worksheet move focus on to the restored cell.
+    // Undoing the last step disables the Undo button.
     if (history.length === 1) {
-      const cell = worksheetRef.current.querySelectorAll('button.cell')[selected];
-      if (cell) {
-        cell.focus();
-      }
+      focusSelectedCell();
     }
     const previous = history[history.length - 1];
     setHistory(history.slice(0, -1));
@@ -203,13 +239,9 @@ export function LevelScreen({
     if (sound) {
       playSound('hint');
     }
-    // The Hint button is about to be disabled. A disabled button cannot keep focus,
-    // so we move focus to the selected cell before that happens.
+    // Taking the last hint disables the Hint button.
     if (hintsLeft - 1 <= 0) {
-      const cell = worksheetRef.current.querySelectorAll('button.cell')[selected];
-      if (cell) {
-        cell.focus();
-      }
+      focusSelectedCell();
     }
     onHint();
   }
@@ -267,6 +299,28 @@ export function LevelScreen({
             <button type="button" className="link-button" disabled={history.length === 0} onClick={handleUndo}>
               Undo
             </button>
+            {confirmingStartOver ? (
+              <span className="start-over-confirm">
+                <span>Clear every letter?</span>
+                <button type="button" className="link-button" onClick={handleStartOver}>
+                  Yes, start over
+                </button>
+                {/* The safe choice gets focus, so pressing Enter by accident clears nothing. */}
+                <button type="button" className="link-button" autoFocus onClick={handleCancelStartOver}>
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="link-button"
+                ref={startOverRef}
+                disabled={Object.keys(guesses).length === 0}
+                onClick={() => setConfirmingStartOver(true)}
+              >
+                Start over
+              </button>
+            )}
           </div>
 
           <p className="status" role="status">

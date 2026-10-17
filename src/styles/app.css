@@ -968,3 +968,11 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
+
+/* "Clear every letter? Yes, start over / Cancel" sits where the Start over link was, and wraps on narrow screens. */
+.start-over-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
