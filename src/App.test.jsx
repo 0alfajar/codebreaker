@@ -1,4 +1,4 @@
-// Tests the whole game from a first visit: title screen, the dialogs, solving level 1, the win screen, and saved progress.
+// Tests the whole game from a first visit: title screen, the dialogs, the tours, solving level 1, the win screen, and saved progress.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -43,6 +43,7 @@ describe('App', () => {
   it('sends a first-time player from Play straight into lesson 1, then lesson 2 after the lesson win', async () => {
     await openAndPlay();
     expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
     await solvePuzzle(getLesson('lesson-1'));
     expect(screen.getByText(getLesson('lesson-1').learned)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -72,6 +73,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
     await userEvent.click(screen.getByRole('button', { name: 'Replay the tour' }));
     expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
     await solvePuzzle(getLesson('lesson-1'));
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Lesson 2' })).toBeInTheDocument();
@@ -85,7 +87,7 @@ describe('App', () => {
 
   it('does not open How to play by itself on a first visit', async () => {
     await openAndPlay();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'How to play' })).not.toBeInTheDocument();
   });
 
   it('makes the top bar and the main area inert only while How to play is open', async () => {
@@ -105,12 +107,13 @@ describe('App', () => {
     expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveAttribute('inert');
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).not.toBeInTheDocument();
     expect(screen.getByRole('main')).not.toHaveAttribute('inert');
   });
 
   it('moves focus to the main area when the screen changes', async () => {
-    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), lessonsDone: LESSONS_DONE }));
+    // The level 1 tour would take focus, so it counts as seen here.
+    seedProgress({ lessonsDone: LESSONS_DONE, toursSeen: { level1: true } });
     await openAndPlay();
     expect(screen.getByRole('main')).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
@@ -150,5 +153,32 @@ describe('App', () => {
     await openAndPlay();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
     expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);
+  });
+
+  it('shows the tour once on lesson 1 and not again after a reload', async () => {
+    const firstVisit = await openAndPlay();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
+    expect(screen.queryByText('Step 1 of 5')).not.toBeInTheDocument();
+
+    firstVisit.unmount();
+    await openAndPlay();
+    expect(screen.getByRole('heading', { name: 'Lesson 1' })).toBeInTheDocument();
+    expect(screen.queryByText('Step 1 of 5')).not.toBeInTheDocument();
+  });
+
+  it('shows the short tour the first time level 1 opens', async () => {
+    seedProgress({ lessonsDone: LESSONS_DONE });
+    await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
+    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument();
+  });
+
+  it('Escape closes How to play without skipping the tour', async () => {
+    await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'How to play' }));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'How to play' })).not.toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { totalStars, solvedCount } from './game/progress.js';
 import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
 import { getPuzzle, entryAfter, startingEntry } from './game/path.js';
+import { TOURS } from './game/tours.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
@@ -15,7 +16,7 @@ import { Settings } from './components/Settings.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
 export default function App() {
-  const { progress, takeHint, solve, finishLesson, saveGuesses, setSound, replayTours, reset } = useProgress();
+  const { progress, takeHint, solve, finishLesson, saveGuesses, setSound, seeTour, replayTours, reset } = useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
   const [started, setStarted] = useState(false);
   // Whether the how-to-play dialog is open. It only opens when the player asks for it.
@@ -33,11 +34,15 @@ export default function App() {
   // There is no main area on the title screen, and the dialogs move focus by themselves.
   // preventScroll stops the browser scrolling the page down past the top bar to reach the main area.
   // Instead, the page goes back to the very top, so every new screen starts with the top bar in view.
+  // A tour card on the new screen takes focus by itself, so focus is left there.
   useEffect(() => {
     if (!mainRef.current || showHowTo || showSettings) {
       return;
     }
     window.scrollTo(0, 0);
+    if (mainRef.current.querySelector('.tour-card') === document.activeElement) {
+      return;
+    }
     mainRef.current.focus({ preventScroll: true });
   }, [screen, started]);
 
@@ -92,6 +97,30 @@ export default function App() {
     handleOpenEntry({ kind: 'lesson', id: 'lesson-1' });
   }
 
+  // Which tour belongs to a puzzle: a lesson's own tour, or the short one on level 1. Null for the rest.
+  function tourIdFor(entry) {
+    if (entry.kind === 'lesson') {
+      return getLesson(entry.id).tourId;
+    }
+    if (entry.id === 1) {
+      return 'level1';
+    }
+    return null;
+  }
+
+  // The steps to show on a puzzle, or null when it has no tour or the player has seen it.
+  // The level 1 tour is also skipped once level 1 is solved.
+  function tourStepsFor(entry) {
+    const tourId = tourIdFor(entry);
+    if (tourId === null || progress.toursSeen[tourId]) {
+      return null;
+    }
+    if (tourId === 'level1' && progress.stars[1]) {
+      return null;
+    }
+    return TOURS[tourId];
+  }
+
   function handleReset() {
     reset();
     setScreen({ name: 'map' });
@@ -108,10 +137,12 @@ export default function App() {
           hintsUsed={progress.hintsUsed[screen.entry.id] || 0}
           savedGuesses={progress.guesses[screen.entry.id]}
           sound={progress.sound}
+          tourSteps={tourStepsFor(screen.entry)}
           onHint={handleHint}
           onGuessesChange={(guesses) => saveGuesses(screen.entry.id, guesses)}
           onSolved={handleSolved}
           onBack={handleBack}
+          onTourDone={() => seeTour(tourIdFor(screen.entry))}
         />
       );
     }

@@ -832,3 +832,59 @@
   min-height: 48px;
   margin-top: var(--space-4);
 }
+
+/* ---------- Spotlight tour ---------- */
+
+/* The four panels around the lit part: ink, thin enough that the page still shows through.
+   They stay below the dialog backdrop (z-index 10), so How to play and Settings open on top. */
+.tour-dim {
+  position: fixed;
+  z-index: 5;
+  background: rgba(31, 42, 68, 0.55);
+}
+
+/* An ink outline round the lit part. Clicks go straight through it to what is inside. */
+.tour-hole {
+  position: fixed;
+  z-index: 5;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* A plain paper card. left, right and auto margins keep it inside the window and centred;
+   its top is set by the tour so it never covers the lit part. */
+.tour-card {
+  position: fixed;
+  z-index: 6;
+  left: var(--space-4);
+  right: var(--space-4);
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+
+/* The card gets focus so its text is read out; like the dialog headings, it needs no ring. */
+.tour-card:focus,
+.tour-card:focus-visible {
+  outline: none;
+}
+
+.tour-count {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+}
+
+.tour-text {
+  margin: 0 0 var(--space-3);
+}
+
+.tour-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}

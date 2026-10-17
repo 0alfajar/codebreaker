@@ -1,6 +1,7 @@
 // The puzzle screen for a level or a lesson: the worksheet, the letter count margin, the hints, undo and a status line.
 // The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
 // A lesson (kind: 'lesson') may show the alphabet strip instead of the letter count, and may have no hints.
+// A first visit may also run a spotlight tour over the screen (tourSteps).
 import { useState, useEffect, useRef } from 'react';
 import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
@@ -9,6 +10,7 @@ import { Worksheet } from './Worksheet.jsx';
 import { LetterCount } from './LetterCount.jsx';
 import { LetterPad } from './LetterPad.jsx';
 import { AlphabetStrip } from './AlphabetStrip.jsx';
+import { Tour } from './Tour.jsx';
 
 // Must match the length of the shake animation in app.css.
 const SHAKE_MS = 200;
@@ -40,7 +42,18 @@ function HintList({ hints, hintsUsed }) {
   );
 }
 
-export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onGuessesChange, onSolved, onBack }) {
+export function LevelScreen({
+  level,
+  hintsUsed,
+  savedGuesses,
+  sound,
+  tourSteps,
+  onHint,
+  onGuessesChange,
+  onSolved,
+  onBack,
+  onTourDone,
+}) {
   const [guesses, setGuesses] = useState(() => startingGuesses(savedGuesses));
   // The first cell is selected when the level opens.
   const [selected, setSelected] = useState(0);
@@ -48,6 +61,8 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
   const [history, setHistory] = useState([]);
   const [message, setMessage] = useState('');
   const [shaking, setShaking] = useState(false);
+  // Which step of the tour is showing. The tour shows while there are steps left.
+  const [tourStep, setTourStep] = useState(0);
   const worksheetRef = useRef(null);
 
   const words = buildWords(level);
@@ -60,6 +75,7 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
   const wrongMessage = level.showStrip
     ? 'Not quite. Check each letter against the strip.'
     : 'Not quite. Some letters are wrong.';
+  const showTour = Boolean(tourSteps) && tourStep < tourSteps.length;
 
   // Switch the shake off again after it has played. The cleanup stops the timer if we leave early.
   useEffect(() => {
@@ -77,7 +93,26 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
     onGuessesChange(newGuesses);
   }
 
+  // Next on the last step and Skip both end the tour. Going back to step 1 means a replayed tour
+  // (from Settings) starts at the beginning, even if this screen stays open.
+  function finishTour() {
+    setTourStep(0);
+    onTourDone();
+  }
+
+  function handleTourNext() {
+    if (tourStep === tourSteps.length - 1) {
+      finishTour();
+    } else {
+      setTourStep(tourStep + 1);
+    }
+  }
+
   function handleWrite(letter) {
+    // A tour step that asks the player to type moves on as soon as they do.
+    if (showTour && tourSteps[tourStep].waitForTyping) {
+      setTourStep(tourStep + 1);
+    }
     const newGuesses = { ...guesses, [selectedSymbol]: letter };
     // This save must happen before onSolved below: solving clears the level's saved guesses,
     // and a save after it would bring them back.
@@ -210,6 +245,8 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
 
         {!level.showStrip && <LetterCount symbols={symbols} guesses={guesses} />}
       </div>
+
+      {showTour && <Tour steps={tourSteps} stepIndex={tourStep} onNext={handleTourNext} onSkip={finishTour} />}
     </section>
   );
 }

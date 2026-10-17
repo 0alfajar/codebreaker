@@ -1,11 +1,12 @@
 // Tests the level screen: filling in the worksheet, the automatic check, undo, the letter count,
-// the on-screen letters, saved guesses and the hints.
+// the on-screen letters, saved guesses, the hints and the spotlight tour.
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LevelScreen } from './LevelScreen.jsx';
 import { getLevel, LEVELS } from '../game/levels.js';
 import { getLesson, LESSONS } from '../game/lessons.js';
+import { TOURS } from '../game/tours.js';
 import { clickCell, solveLevel1 } from '../test/solveLevel1.js';
 import { solvePuzzle } from '../test/solvePuzzle.js';
 
@@ -20,6 +21,8 @@ function showLevelOne(overrides) {
     onGuessesChange: vi.fn(),
     onSolved: vi.fn(),
     onBack: vi.fn(),
+    tourSteps: null,
+    onTourDone: vi.fn(),
     ...overrides,
   };
   const result = render(<LevelScreen {...props} />);
@@ -209,5 +212,22 @@ describe('LevelScreen', () => {
   it('shows no strip on a level', () => {
     showLevelOne();
     expect(screen.queryByText(/to make the code:/)).not.toBeInTheDocument();
+  });
+
+  it('runs the lesson 1 tour and moves past the typing step when a letter is typed', async () => {
+    showLevelOne({ level: getLesson('lesson-1'), tourSteps: TOURS.caesar1 });
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Step 3 of 5')).toBeInTheDocument();
+    await userEvent.click(document.querySelector('button.cell[data-index="0"]'));
+    await userEvent.keyboard('h');
+    expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
+  });
+
+  it('calls onTourDone when the tour is skipped', async () => {
+    const { props } = showLevelOne({ level: getLesson('lesson-1'), tourSteps: TOURS.caesar1 });
+    await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
+    expect(props.onTourDone).toHaveBeenCalledTimes(1);
   });
 });
