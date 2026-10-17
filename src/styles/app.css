@@ -141,7 +141,10 @@
   border-bottom: 1.5px solid var(--ink);
 }
 
+/* The name gets a row of its own. The numbers and the buttons do not all fit beside it even on a wide
+   screen, so without this they wrap in an untidy way. The full width makes the second row the same everywhere. */
 .wordmark {
+  flex-basis: 100%;
   margin: 0;
   font-family: var(--font-typed);
   font-size: 1.25rem;
@@ -700,6 +703,16 @@
   height: 32px;
 }
 
+/* Why these stars, and what happened to the no-hint run: two short typed notes kept together. */
+.win-reason {
+  margin: 0 0 var(--space-1);
+}
+
+/* Room between the notes and the message, like a blank line on the page. */
+.win-reason + .win-message {
+  margin-top: var(--space-5);
+}
+
 /* The whole message in pencil. It wraps, and long words break instead of running off screen. */
 .win-message {
   margin: 0 0 var(--space-4);
@@ -803,6 +816,12 @@
   background: var(--ink);
   color: var(--paper);
   font-weight: 700;
+}
+
+/* "Replay the tour" and "Reset progress" each get a line of their own. Buttons sit side by side
+   by default, so on a wide screen they would run together like one long link. */
+.dialog > .link-button {
+  display: block;
 }
 
 .reset-confirm {

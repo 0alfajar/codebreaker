@@ -25,17 +25,24 @@ npm run build    # make the finished game in the dist/ folder
 Everything you will edit is in `src/`.
 
 - `src/main.jsx` - starts the app: loads fonts and styles, then draws `App`.
-- `src/App.jsx` - the shell. Decides which screen shows (map, level, win) and holds the how-to dialog.
-- `src/components/TopBar.jsx` - the top bar with stars, solved count, streak and the help button.
+- `src/App.jsx` - the shell. Shows the title screen, then decides which screen shows (map, lesson or level, win) and holds the dialogs. A brand new player goes straight into the first lesson.
+- `src/components/TitleScreen.jsx` - the title screen with the Play button, shown every time the game opens.
+- `src/components/TopBar.jsx` - the top bar with stars, solved count, the no-hint run, and the How to play and Settings buttons.
 - `src/components/WorldMap.jsx` - the home screen with one grid of level tiles per world.
 - `src/components/LevelScreen.jsx` - one level: the coded message, answer box, Check and Hint buttons.
 - `src/components/WinScreen.jsx` - shown after a solve: the message, the cipher name and your stars.
-- `src/components/HowToPlay.jsx` - the how-to-play dialog, with the sound switch and reset progress.
+- `src/components/LessonWin.jsx` - shown after a lesson: the message and what the lesson taught.
+- `src/components/Tour.jsx` - the spotlight tour that dims the page and points at one part of it.
+- `src/components/HowToPlay.jsx` - the how-to-play dialog: how to play, stars and the no-hint run.
+- `src/components/Settings.jsx` - the settings dialog: the sound switch, replay the tour, and reset progress.
 - `src/components/Icons.jsx` - the small inline SVG icons.
 - `src/game/ciphers.js` - the Caesar, Atbash and A1Z26 ciphers, plus `encrypt()` and the cipher names.
 - `src/game/answer.js` - decides if a typed answer matches the real message.
 - `src/game/levels.js` - the 20 levels and 10 worlds. This is the data file.
-- `src/game/progress.js` - the rules: stars, hints, unlocking, streak, saving and loading.
+- `src/game/lessons.js` - the 7 short lessons that teach each cipher before its levels.
+- `src/game/path.js` - the play order of lessons and levels, and what is open or done.
+- `src/game/tours.js` - the steps of each spotlight tour.
+- `src/game/progress.js` - the rules: stars, hints, the no-hint run (saved as `streak`), saving and loading.
 - `src/game/format.js` - small text helpers, such as `padNumber` (1 becomes 01).
 - `src/game/sound.js` - the tiny tick sound (sound is off by default).
 - `src/hooks/useProgress.js` - keeps the progress in React state and saves it to the browser.
