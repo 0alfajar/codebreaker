@@ -1,6 +1,6 @@
 // The home screen, laid out like a contents page: one row per world, with a box for each lesson and level.
 import { WORLDS } from '../game/levels.js';
-import { LESSONS } from '../game/lessons.js';
+import { getLesson } from '../game/lessons.js';
 import { PATH, getPuzzle, isOpen, isDone, currentEntry, sameEntry } from '../game/path.js';
 import { padNumber } from '../game/format.js';
 import { Star, PencilTick } from './Icons.jsx';
@@ -22,15 +22,15 @@ function tileState(progress, entry) {
 }
 
 // The accessible name read out by screen readers, since the tile only shows a short number.
-function tileLabel(progress, entry, state) {
+function tileLabel(progress, entry, state, lessonNumber) {
   if (entry.kind === 'lesson') {
     if (state === 'solved') {
-      return `Lesson ${lessonNumber(entry)}, done`;
+      return `Lesson ${lessonNumber}, done`;
     }
     if (state === 'locked') {
-      return `Lesson ${lessonNumber(entry)}, locked`;
+      return `Lesson ${lessonNumber}, locked`;
     }
-    return `Lesson ${lessonNumber(entry)}, open`;
+    return `Lesson ${lessonNumber}, open`;
   }
   const id = entry.id;
   if (state === 'solved') {
@@ -42,10 +42,6 @@ function tileLabel(progress, entry, state) {
     return `Level ${id}, locked`;
   }
   return `Level ${id}, open`;
-}
-
-function lessonNumber(entry) {
-  return LESSONS.find((lesson) => lesson.id === entry.id).number;
 }
 
 function StarRow({ count }) {
@@ -60,13 +56,14 @@ function Tile({ progress, entry, onOpen }) {
   const state = tileState(progress, entry);
   const isCurrent = state === 'current';
   const isLesson = entry.kind === 'lesson';
-  const text = isLesson ? `L${lessonNumber(entry)}` : padNumber(entry.id);
+  const lessonNumber = isLesson ? getLesson(entry.id).number : null;
+  const text = isLesson ? `L${lessonNumber}` : padNumber(entry.id);
 
   return (
     <button
       type="button"
       className={`tile tile-${state}${isLesson ? ' tile-lesson' : ''}${isCurrent ? ' red-circle' : ''}`}
-      aria-label={tileLabel(progress, entry, state)}
+      aria-label={tileLabel(progress, entry, state, lessonNumber)}
       aria-current={isCurrent ? 'step' : undefined}
       disabled={state === 'locked'}
       onClick={() => onOpen(entry)}

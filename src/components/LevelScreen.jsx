@@ -169,9 +169,12 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
           <LetterPad onWrite={handleWrite} onErase={handleErase} />
 
           <div className="level-tools">
-            <button type="button" className="button" disabled={hintsLeft <= 0} onClick={handleHint}>
-              {hintLabel}
-            </button>
+            {/* A lesson with no hints (hints: null) has no Hint button at all. */}
+            {level.hints && (
+              <button type="button" className="button" disabled={hintsLeft <= 0} onClick={handleHint}>
+                {hintLabel}
+              </button>
+            )}
             <button type="button" className="link-button" onClick={handleUndo}>
               Undo
             </button>
@@ -182,9 +185,11 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
           </p>
 
           {/* The wrapper stays on the page so screen readers announce each hint when it appears. */}
-          <div aria-live="polite">
-            <HintList hints={level.hints} hintsUsed={hintsUsed} />
-          </div>
+          {level.hints && (
+            <div aria-live="polite">
+              <HintList hints={level.hints} hintsUsed={hintsUsed} />
+            </div>
+          )}
         </div>
 
         <LetterCount symbols={symbols} guesses={guesses} />

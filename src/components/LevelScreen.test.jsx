@@ -5,6 +5,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LevelScreen } from './LevelScreen.jsx';
 import { getLevel, LEVELS } from '../game/levels.js';
+import { getLesson } from '../game/lessons.js';
 import { clickCell, solveLevel1 } from '../test/solveLevel1.js';
 
 // Shows level 1 with sensible defaults; each test overrides only what it cares about.
@@ -182,5 +183,10 @@ describe('LevelScreen', () => {
     const { props } = showLevelOne();
     await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
     expect(props.onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no hint button for a lesson that has no hints', () => {
+    showLevelOne({ level: getLesson('lesson-1') });
+    expect(screen.queryByRole('button', { name: /hint/i })).not.toBeInTheDocument();
   });
 });
