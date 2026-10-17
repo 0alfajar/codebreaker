@@ -26,14 +26,14 @@ function caesarHints(shift) {
 }
 
 export const LEVELS = [
-  // World 1: Shift (Caesar)
+  // World 1: levels 1-10 use a shifted alphabet, with the shift growing
   {
     id: 1,
     world: 1,
     cipher: "caesar",
     key: 1,
-    plaintext: "Venus spins backward, so on Venus the Sun rises in the west.",
-    category: "Space",
+    plaintext: "An octopus has three hearts and blue blood.",
+    category: "Animals",
     hints: caesarHints(1),
   },
   {
@@ -41,21 +41,12 @@ export const LEVELS = [
     world: 1,
     cipher: "caesar",
     key: 1,
-    plaintext: "Bananas count as berries, but strawberries are not true berries at all.",
-    category: "Nature",
+    plaintext: "The official national animal of Scotland is the mythical unicorn.",
+    category: "Culture",
     hints: caesarHints(1),
   },
   {
     id: 3,
-    world: 1,
-    cipher: "caesar",
-    key: 2,
-    plaintext: "An octopus has three hearts and blue blood.",
-    category: "Animals",
-    hints: caesarHints(2),
-  },
-  {
-    id: 4,
     world: 1,
     cipher: "caesar",
     key: 2,
@@ -64,26 +55,44 @@ export const LEVELS = [
     hints: caesarHints(2),
   },
   {
+    id: 4,
+    world: 1,
+    cipher: "caesar",
+    key: 2,
+    plaintext: "Honeybees communicate the location of flowers by performing a waggle dance.",
+    category: "Animals",
+    hints: caesarHints(2),
+  },
+  {
     id: 5,
     world: 1,
     cipher: "caesar",
     key: 3,
-    plaintext: "Honeybees communicate the location of flowers by performing a waggle dance.",
-    category: "Animals",
+    plaintext: "Venus spins backward, so on Venus the Sun rises in the west.",
+    category: "Space",
     hints: caesarHints(3),
   },
   {
     id: 6,
     world: 1,
     cipher: "caesar",
-    key: 4,
-    plaintext:
-      "Wombats produce cube-shaped droppings, and the shape may stop them rolling off the rocks where they mark territory.",
-    category: "Animals",
-    hints: caesarHints(4),
+    key: 3,
+    plaintext: "Bananas count as berries, but strawberries are not true berries at all.",
+    category: "Nature",
+    hints: caesarHints(3),
   },
   {
     id: 7,
+    world: 1,
+    cipher: "caesar",
+    key: 4,
+    plaintext:
+      "Teaching at Oxford began more than two centuries before the Aztecs founded their capital city, Tenochtitlan.",
+    category: "History",
+    hints: caesarHints(4),
+  },
+  {
+    id: 8,
     world: 1,
     cipher: "caesar",
     key: 5,
@@ -93,36 +102,27 @@ export const LEVELS = [
     hints: caesarHints(5),
   },
   {
-    id: 8,
+    id: 9,
     world: 1,
     cipher: "caesar",
     key: 6,
     plaintext:
-      "Teaching at Oxford began more than two centuries before the Aztecs founded their capital city, Tenochtitlan.",
-    category: "History",
+      "Wombats produce cube-shaped droppings, and the shape may stop them rolling off the rocks where they mark territory.",
+    category: "Animals",
     hints: caesarHints(6),
-  },
-  {
-    id: 9,
-    world: 1,
-    cipher: "caesar",
-    key: 9,
-    plaintext:
-      "Cleopatra lived closer in time to the first Moon landing than to the building of the Great Pyramid of Giza.",
-    category: "History",
-    hints: caesarHints(9),
   },
   {
     id: 10,
     world: 1,
     cipher: "caesar",
-    key: 3,
-    plaintext: "The official national animal of Scotland is the mythical unicorn.",
-    category: "Culture",
-    hints: caesarHints(3),
+    key: 8,
+    plaintext:
+      "Cleopatra lived closer in time to the first Moon landing than to the building of the Great Pyramid of Giza.",
+    category: "History",
+    hints: caesarHints(8),
   },
 
-  // World 2: Mirror & Number (Atbash and A1Z26)
+  // World 2: levels 11-16 use a mirrored alphabet, 17-20 use numbers
   {
     id: 11,
     world: 2,
@@ -138,22 +138,12 @@ export const LEVELS = [
     cipher: "atbash",
     key: null,
     plaintext:
-      "Saturn is so light for its size that it is less dense than water, so in a bathtub big enough it would float.",
-    category: "Space",
-    hints: ATBASH_HINTS,
-  },
-  {
-    id: 13,
-    world: 2,
-    cipher: "atbash",
-    key: null,
-    plaintext:
       "The immortal jellyfish can turn its adult body back into a young polyp, starting its life cycle all over again.",
     category: "Animals",
     hints: ATBASH_HINTS,
   },
   {
-    id: 14,
+    id: 13,
     world: 2,
     cipher: "atbash",
     key: null,
@@ -163,36 +153,27 @@ export const LEVELS = [
     hints: ATBASH_HINTS,
   },
   {
+    id: 14,
+    world: 2,
+    cipher: "atbash",
+    key: null,
+    plaintext:
+      "In fifteen eighty-six, codebreakers deciphered the secret letters of Mary, Queen of Scots, and the evidence they uncovered led to her execution.",
+    category: "Cryptography",
+    hints: ATBASH_HINTS,
+  },
+  {
     id: 15,
     world: 2,
-    cipher: "a1z26",
+    cipher: "atbash",
     key: null,
-    plaintext: "Koala fingerprints look so human they could fool a detective.",
-    category: "Animals",
-    hints: A1Z26_HINTS,
+    plaintext:
+      "Saturn is so light for its size that it is less dense than water, so in a bathtub big enough it would float.",
+    category: "Space",
+    hints: ATBASH_HINTS,
   },
   {
     id: 16,
-    world: 2,
-    cipher: "a1z26",
-    key: null,
-    plaintext:
-      "The Roman historian Suetonius wrote that Julius Caesar protected his private letters by shifting every letter three places along the alphabet.",
-    category: "Cryptography",
-    hints: A1Z26_HINTS,
-  },
-  {
-    id: 17,
-    world: 2,
-    cipher: "a1z26",
-    key: null,
-    plaintext:
-      "A neutron star packs more mass than our Sun into a ball about the size of a city, and some spin hundreds of times every second.",
-    category: "Space",
-    hints: A1Z26_HINTS,
-  },
-  {
-    id: 18,
     world: 2,
     cipher: "atbash",
     key: null,
@@ -202,7 +183,16 @@ export const LEVELS = [
     hints: ATBASH_HINTS,
   },
   {
-    id: 19,
+    id: 17,
+    world: 2,
+    cipher: "a1z26",
+    key: null,
+    plaintext: "Koala fingerprints look so human they could fool a detective.",
+    category: "Animals",
+    hints: A1Z26_HINTS,
+  },
+  {
+    id: 18,
     world: 2,
     cipher: "a1z26",
     key: null,
@@ -211,14 +201,24 @@ export const LEVELS = [
     hints: A1Z26_HINTS,
   },
   {
-    id: 20,
+    id: 19,
     world: 2,
-    cipher: "atbash",
+    cipher: "a1z26",
     key: null,
     plaintext:
-      "In fifteen eighty-six, codebreakers deciphered the secret letters of Mary, Queen of Scots, and the evidence they uncovered led to her execution.",
+      "The Roman historian Suetonius wrote that Julius Caesar protected his private letters by shifting every letter three places along the alphabet.",
     category: "Cryptography",
-    hints: ATBASH_HINTS,
+    hints: A1Z26_HINTS,
+  },
+  {
+    id: 20,
+    world: 2,
+    cipher: "a1z26",
+    key: null,
+    plaintext:
+      "A neutron star packs more mass than our Sun into a ball about the size of a city, and some spin hundreds of times every second.",
+    category: "Space",
+    hints: A1Z26_HINTS,
   },
 ];
 

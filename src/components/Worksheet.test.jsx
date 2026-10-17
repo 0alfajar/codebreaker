@@ -25,7 +25,7 @@ function showWorksheet(overrides) {
 describe('Worksheet', () => {
   it('draws every coded symbol as a cell with its guess in its name', () => {
     showWorksheet({ guesses: { F: 'E' } });
-    expect(screen.getAllByRole('button', { name: 'Coded W, no guess' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Coded B, no guess' })).toHaveLength(4);
     expect(screen.getAllByRole('button', { name: 'Coded F, guess E' }).length).toBeGreaterThan(0);
   });
 
@@ -39,7 +39,7 @@ describe('Worksheet', () => {
   it('circles every copy of the selected symbol', () => {
     showWorksheet({ selected: 0 });
     const circled = screen.getAllByRole('button').filter((b) => b.classList.contains('red-circle'));
-    expect(circled).toHaveLength(2);
+    expect(circled).toHaveLength(4);
   });
 
   it('writes uppercase letters, including typed lowercase', async () => {
@@ -83,6 +83,6 @@ describe('Worksheet', () => {
     showWorksheet({ guesses: { F: 'E', O: 'E' } });
     const cells = screen.getAllByRole('button');
     const clashing = cells.filter((b) => b.classList.contains('cell-clash'));
-    expect(clashing).toHaveLength(6 + 6);
+    expect(clashing).toHaveLength(4 + 2);
   });
 });

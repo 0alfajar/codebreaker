@@ -23,7 +23,7 @@ describe('WinScreen', () => {
     showWinScreen();
     expect(screen.getByRole('heading', { name: 'Solved' })).toBeInTheDocument();
     expect(
-      screen.getByText('Venus spins backward, so on Venus the Sun rises in the west.')
+      screen.getByText('An octopus has three hearts and blue blood.')
     ).toBeInTheDocument();
     expect(screen.getByText('You cracked a Caesar shift.')).toBeInTheDocument();
   });

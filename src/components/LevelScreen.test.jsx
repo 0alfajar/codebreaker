@@ -28,10 +28,10 @@ describe('LevelScreen', () => {
   it('shows the level number, the category and the coded message', () => {
     showLevelOne();
     expect(screen.getByRole('heading', { name: 'Level 1' })).toBeInTheDocument();
-    expect(screen.getByText('Space')).toBeInTheDocument();
+    expect(screen.getByText('Animals')).toBeInTheDocument();
     // The worksheet shows each coded symbol, so its text (without spaces) is the coded message.
     const worksheet = screen.getByRole('group', { name: 'Coded message' });
-    expect(worksheet.textContent).toBe('WFOVTTQJOTCBDLXBSE,TPPOWFOVTUIFTVOSJTFTJOUIFXFTU.');
+    expect(worksheet.textContent).toBe('BOPDUPQVTIBTUISFFIFBSUTBOECMVFCMPPE.');
   });
 
   it('never shows the cipher name, even with every hint open', () => {
@@ -50,12 +50,12 @@ describe('LevelScreen', () => {
 
   it('says "Not quite. Some letters are wrong." when the grid is full but wrong, then solves once fixed', async () => {
     const { props } = showLevelOne();
-    await solveLevel1({ W: 'X' });
+    await solveLevel1({ B: 'X' });
     expect(screen.getByRole('status')).toHaveTextContent('Not quite. Some letters are wrong.');
     expect(props.onSolved).not.toHaveBeenCalled();
 
-    await clickCell('W');
-    await userEvent.keyboard('V');
+    await clickCell('B');
+    await userEvent.keyboard('A');
     expect(props.onSolved).toHaveBeenCalledTimes(1);
   });
 
@@ -63,19 +63,19 @@ describe('LevelScreen', () => {
     showLevelOne();
     await clickCell('F');
     await userEvent.keyboard('e');
-    // F appears 6 times in level 1, and every copy now has the guess.
-    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
+    // F appears 4 times in level 1, and every copy now has the guess.
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);
     expect(screen.queryByRole('button', { name: 'Coded F, no guess' })).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('F is E now.');
   });
 
   it('moves to the next blank cell after a guess', async () => {
     showLevelOne();
-    await clickCell('W');
-    await userEvent.keyboard('v');
-    // The next cell is an F with no guess, so typing again fills every F.
-    await userEvent.keyboard('e');
-    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    // The next cell is an O with no guess, so typing again fills every O.
+    await userEvent.keyboard('n');
+    expect(screen.getAllByRole('button', { name: 'Coded O, guess N' })).toHaveLength(2);
   });
 
   it('warns when one letter is used for two coded letters', async () => {
@@ -109,38 +109,38 @@ describe('LevelScreen', () => {
 
   it('starts from saved guesses and reports every change', async () => {
     const { props } = showLevelOne({ savedGuesses: { F: 'E' } });
-    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
-    await clickCell('W');
-    await userEvent.keyboard('v');
-    expect(props.onGuessesChange).toHaveBeenLastCalledWith({ F: 'E', W: 'V' });
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);
+    await clickCell('B');
+    await userEvent.keyboard('a');
+    expect(props.onGuessesChange).toHaveBeenLastCalledWith({ F: 'E', B: 'A' });
   });
 
   it('treats a damaged save as no guesses', () => {
     showLevelOne({ savedGuesses: null });
-    expect(screen.getAllByRole('button', { name: 'Coded F, no guess' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Coded F, no guess' })).toHaveLength(4);
   });
 
   it('shows the letter count, most common first', () => {
-    // Count the coded letters of level 1 by hand: T appears most often (9 times).
-    const coded = 'WFOVT TQJOT CBDLXBSE, TP PO WFOVT UIF TVO SJTFT JO UIF XFTU.';
-    expect(coded.split('T').length - 1).toBe(9);
+    // Count the coded letters of level 1 by hand: B, F and P tie with 4 times each, and B comes first.
+    const coded = 'BO PDUPQVT IBT UISFF IFBSUT BOE CMVF CMPPE.';
+    expect(coded.split('B').length - 1).toBe(4);
 
-    showLevelOne({ savedGuesses: { T: 'S' } });
+    showLevelOne({ savedGuesses: { B: 'A' } });
     const margin = screen.getByRole('complementary', { name: 'Letter count' });
     expect(within(margin).getByText('The most common letter in English is E.')).toBeInTheDocument();
     const rows = within(margin).getAllByRole('listitem');
     expect(rows).toHaveLength(8);
-    expect(rows[0]).toHaveTextContent(/^T/);
-    expect(rows[0]).toHaveTextContent('9 times');
+    expect(rows[0]).toHaveTextContent(/^B/);
+    expect(rows[0]).toHaveTextContent('4 times');
     // The guess for T is written beside it.
-    expect(rows[0]).toHaveTextContent(/S$/);
+    expect(rows[0]).toHaveTextContent(/A$/);
   });
 
   it('the on-screen letters write guesses too', async () => {
     showLevelOne();
     await clickCell('F');
     await userEvent.click(within(screen.getByRole('group', { name: 'Letters' })).getByRole('button', { name: 'E' }));
-    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);
   });
 
   it('shows "Hint (3 left)" at first and calls onHint when clicked', async () => {
@@ -168,8 +168,8 @@ describe('LevelScreen', () => {
   it('moves focus to the selected cell when the last hint is taken', async () => {
     showLevelOne({ hintsUsed: 2 });
     await userEvent.click(screen.getByRole('button', { name: 'Hint (1 left)' }));
-    // The first cell (a W) is selected when the level opens.
-    expect(screen.getAllByRole('button', { name: /^Coded W,/ })[0]).toHaveFocus();
+    // The first cell (a B) is selected when the level opens.
+    expect(screen.getAllByRole('button', { name: /^Coded B,/ })[0]).toHaveFocus();
   });
 
   it('has a status line and announces new hints politely', () => {

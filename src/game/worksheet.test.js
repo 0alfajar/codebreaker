@@ -12,14 +12,14 @@ import {
 } from './worksheet.js';
 import { getLevel, LEVELS } from './levels.js';
 
-const level1 = getLevel(1); // coded: WFOVT TQJOT CBDLXBSE, TP PO WFOVT UIF TVO SJTFT JO UIF XFTU.
+const level1 = getLevel(1); // coded: BO PDUPQVT IBT UISFF IFBSUT BOE CMVF CMPPE.
 const numbers = LEVELS.find((level) => level.cipher === 'a1z26'); // "Koala fingerprints ..."
 
 describe('worksheet', () => {
   it('splits a letter level into words of symbols, with punctuation as marks', () => {
     const words = buildWords(level1);
-    expect(words[0]).toEqual(['W', 'F', 'O', 'V', 'T'].map((symbol) => ({ type: 'symbol', symbol })));
-    expect(words[2].at(-1)).toEqual({ type: 'mark', text: ',' });
+    expect(words[0]).toEqual(['B', 'O'].map((symbol) => ({ type: 'symbol', symbol })));
+    expect(words.at(-1).at(-1)).toEqual({ type: 'mark', text: '.' });
   });
   it('makes each A1Z26 number one symbol and puts the slash at the end of the word before it', () => {
     const words = buildWords(numbers);
@@ -39,8 +39,8 @@ describe('worksheet', () => {
     const right = {};
     symbols.forEach((s) => { right[s] = String.fromCharCode(((s.charCodeAt(0) - 65 + 25) % 26) + 65); });
     expect(isSolvedBy(level1, right)).toBe(true);
-    expect(isSolvedBy(level1, { ...right, W: 'X' })).toBe(false);
-    const { W, ...missingOne } = right;
+    expect(isSolvedBy(level1, { ...right, B: 'X' })).toBe(false);
+    const { B, ...missingOne } = right;
     expect(isComplete(symbols, missingOne)).toBe(false);
   });
   it('finds letters given to two different symbols', () => {

@@ -91,6 +91,6 @@ describe('App', () => {
     firstVisit.unmount();
     await openAndPlay();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
-    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(6);
+    expect(screen.getAllByRole('button', { name: 'Coded F, guess E' })).toHaveLength(4);
   });
 });
