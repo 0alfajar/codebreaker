@@ -1,7 +1,7 @@
 // The level screen: the worksheet, the letter count margin, the hints, undo and a status line.
 // The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
 import { useState, useEffect, useRef } from 'react';
-import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes, nextBlankIndex } from '../game/worksheet.js';
+import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
 import { playTick } from '../game/sound.js';
 import { Worksheet } from './Worksheet.jsx';
@@ -75,7 +75,6 @@ export function LevelScreen({ level, hintsUsed, savedGuesses, sound, onHint, onG
     // This save must happen before onSolved below: solving clears the level's saved guesses,
     // and a save after it would bring them back.
     changeGuesses(newGuesses);
-    setSelected(nextBlankIndex(symbols, newGuesses, selected));
 
     // The check happens right here (not in an effect), so a solve is reported exactly once.
     if (isSolvedBy(level, newGuesses)) {

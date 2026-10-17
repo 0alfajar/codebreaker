@@ -126,15 +126,3 @@ export function countSymbols(symbols) {
   // sort() keeps the old order for equal counts, so ties stay in first-appearance order.
   return counts.sort((a, b) => b.count - a.count);
 }
-
-// The first cell after fromIndex (wrapping round to the start) whose symbol has no guess.
-// If every symbol has a guess, the answer is fromIndex itself.
-export function nextBlankIndex(symbols, guesses, fromIndex) {
-  for (let step = 1; step <= symbols.length; step++) {
-    const index = (fromIndex + step) % symbols.length;
-    if (!guesses[symbols[index]]) {
-      return index;
-    }
-  }
-  return fromIndex;
-}

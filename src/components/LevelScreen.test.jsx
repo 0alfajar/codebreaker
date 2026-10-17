@@ -69,13 +69,13 @@ describe('LevelScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent('F is E now.');
   });
 
-  it('moves to the next blank cell after a guess', async () => {
+  it('keeps the same cell selected after typing, so typing again replaces the letter', async () => {
     showLevelOne();
     await clickCell('B');
+    await userEvent.keyboard('x');
     await userEvent.keyboard('a');
-    // The next cell is an O with no guess, so typing again fills every O.
-    await userEvent.keyboard('n');
-    expect(screen.getAllByRole('button', { name: 'Coded O, guess N' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Coded B, guess A' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /guess X/ })).not.toBeInTheDocument();
   });
 
   it('warns when one letter is used for two coded letters', async () => {
@@ -132,7 +132,7 @@ describe('LevelScreen', () => {
     expect(rows).toHaveLength(8);
     expect(rows[0]).toHaveTextContent(/^B/);
     expect(rows[0]).toHaveTextContent('4 times');
-    // The guess for T is written beside it.
+    // The guess for B is written beside it.
     expect(rows[0]).toHaveTextContent(/A$/);
   });
 

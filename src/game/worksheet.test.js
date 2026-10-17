@@ -1,4 +1,4 @@
-// Tests for the worksheet rules: building the cells, checking guesses, clashes and navigation.
+// Tests for the worksheet rules: building the cells, checking guesses, clashes.
 import { describe, it, expect } from 'vitest';
 import {
   buildWords,
@@ -8,7 +8,6 @@ import {
   isSolvedBy,
   findClashes,
   countSymbols,
-  nextBlankIndex,
 } from './worksheet.js';
 import { getLevel, LEVELS } from './levels.js';
 
@@ -51,11 +50,6 @@ describe('worksheet', () => {
     expect(countSymbols(['A', 'B', 'B', 'C', 'A', 'B'])).toEqual([
       { symbol: 'B', count: 3 }, { symbol: 'A', count: 2 }, { symbol: 'C', count: 1 },
     ]);
-  });
-  it('finds the next blank cell, wrapping round, or stays put when none are blank', () => {
-    expect(nextBlankIndex(['A', 'B', 'A', 'C'], { B: 'X' }, 0)).toBe(2);
-    expect(nextBlankIndex(['A', 'B', 'C'], { B: 'X', C: 'Y' }, 1)).toBe(0);
-    expect(nextBlankIndex(['A', 'B'], { A: 'X', B: 'Y' }, 1)).toBe(1);
   });
   it('decodes with guesses in place and blanks as underscores', () => {
     expect(decode([[{ type: 'symbol', symbol: 'U' }, { type: 'symbol', symbol: 'I' }, { type: 'mark', text: '.' }]], { U: 'T' })).toBe('T_.');
