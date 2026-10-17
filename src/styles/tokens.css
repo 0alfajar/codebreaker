@@ -9,6 +9,7 @@
   --graphite: #44474a;
   --red: #b3243a;
   --faint: #8a95a5; /* borders of locked boxes only, never text */
+  --ink-dim: rgba(31, 42, 68, 0.55); /* --ink at 55%, dims the page behind dialogs and the tour */
 
   --font-typed: 'Courier Prime', 'Courier New', monospace;
   --font-pencil: 'Nanum Pen Script', cursive;

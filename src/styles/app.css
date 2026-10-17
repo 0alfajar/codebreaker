@@ -744,7 +744,7 @@
   justify-content: center;
   padding: var(--space-4);
   overflow-y: auto;
-  background: rgba(31, 42, 68, 0.55);
+  background: var(--ink-dim);
 }
 
 /* A sheet of the same graph paper, with an ink border. */
@@ -840,7 +840,7 @@
 .tour-dim {
   position: fixed;
   z-index: 5;
-  background: rgba(31, 42, 68, 0.55);
+  background: var(--ink-dim);
 }
 
 /* An ink outline round the lit part. Clicks go straight through it to what is inside. */

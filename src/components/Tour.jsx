@@ -61,12 +61,15 @@ export function Tour({ steps, stepIndex, onNext, onSkip }) {
   const [cardHeight, setCardHeight] = useState(0);
   const cardRef = useRef(null);
 
-  // Bring the step's target into view, then move focus to the card so keyboard and
-  // screen reader users hear the new step. preventScroll: the card is fixed, so it is already in view.
+  // Move focus to the card so keyboard and screen reader users hear the new step.
+  // preventScroll: the card is fixed, so it is already in view.
+  // Then bring the step's target into view. This waits a moment (setTimeout 0) because when a new
+  // screen opens, the app scrolls back to the top right after this runs, which would undo our scroll.
   useEffect(() => {
-    scrollToTarget(step.targets);
     cardRef.current.focus({ preventScroll: true });
-  }, [stepIndex]);
+    const timer = setTimeout(() => scrollToTarget(step.targets), 0);
+    return () => clearTimeout(timer);
+  }, [stepIndex, steps]);
 
   // Measure the hole and the card now, and again whenever the page scrolls or the window changes size.
   useEffect(() => {

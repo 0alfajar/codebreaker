@@ -12,7 +12,8 @@ export const TOURS = {
       text: 'Here is the secret: every real letter moved one step along. Find a coded letter on the bottom row; the real letter is just above it.',
     },
     {
-      targets: ['button.cell[data-index="0"]', '.letter-pad'],
+      // Cell 2 is the first coded M, so typing there fills both M cells for the next step.
+      targets: ['button.cell[data-index="2"]', '.letter-pad'],
       text: 'Click a coded letter and type the real one.',
       waitForTyping: true,
     },

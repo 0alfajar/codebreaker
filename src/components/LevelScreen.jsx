@@ -123,6 +123,10 @@ export function LevelScreen({
       if (sound) {
         playSound('solve');
       }
+      // The win screen is about to replace this one, so a tour still on screen counts as seen.
+      if (showTour) {
+        onTourDone();
+      }
       onSolved(); // must come after the save above, see the comment there
       return;
     }

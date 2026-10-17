@@ -220,9 +220,18 @@ describe('LevelScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText('Step 3 of 5')).toBeInTheDocument();
-    await userEvent.click(document.querySelector('button.cell[data-index="0"]'));
-    await userEvent.keyboard('h');
+    // Cell 2 is the first coded M. Typing L there fills both M cells.
+    await userEvent.click(document.querySelector('button.cell[data-index="2"]'));
+    await userEvent.keyboard('l');
     expect(screen.getByText('Step 4 of 5')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Coded M, guess L' })).toHaveLength(2);
+  });
+
+  it('marks the tour done when the puzzle is solved with the tour still open', async () => {
+    const { props } = showLevelOne({ level: getLesson('lesson-1'), tourSteps: TOURS.caesar1 });
+    await solvePuzzle(getLesson('lesson-1'));
+    expect(props.onSolved).toHaveBeenCalledTimes(1);
+    expect(props.onTourDone).toHaveBeenCalledTimes(1);
   });
 
   it('calls onTourDone when the tour is skipped', async () => {
