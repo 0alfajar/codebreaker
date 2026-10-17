@@ -12,12 +12,12 @@ Items marked **(owner)** were decided by the project owner. Items marked **(desi
 
 Two people played the game on 2026-10-17 and both got confused:
 
-- **Apridian (a friend):** the opening explanation helped, but sound didn't work, reset progress was in the wrong place, the cursor jumping to the next letter after typing was annoying, the top bar was confusing ("how is this counted?" and "it all looks joined together"), and the flow needs a spotlight tour.
-- **Basa (Veydar's CTO):** needed basic instructions. The first stages should teach cryptography assuming the player knows **zero**, then go from easier to harder problems.
+- **X (a friend):** the opening explanation helped, but sound didn't work, reset progress was in the wrong place, the cursor jumping to the next letter after typing was annoying, the top bar was confusing ("how is this counted?" and "it all looks joined together"), and the flow needs a spotlight tour.
+- **Y (CTO):** needed basic instructions. The first stages should teach cryptography assuming the player knows **zero**, then go from easier to harder problems.
 
 This work fixes what they hit and gives the game a **teaching start**: a brand-new player is taught each cipher with tiny puzzles before being tested on it **(owner)**. Basa also asked about AI costs. Codebreaker uses no AI and stays that way, so it costs Veydar nothing to run.
 
-A third job, **transitions and animation** (Apridian's other suggestion), is **out of scope here** and gets its own design afterwards **(owner agreed to the order)**.
+A third job, **transitions and animation** (X's other suggestion), is **out of scope here** and gets its own design afterwards **(owner agreed to the order)**.
 
 ## 2. Goals
 
