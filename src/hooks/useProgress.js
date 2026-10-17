@@ -62,10 +62,6 @@ export function useProgress() {
     setProgress((current) => ({ ...current, sound: isOn }));
   }
 
-  function markHowToSeen() {
-    setProgress((current) => ({ ...current, seenHowTo: true }));
-  }
-
   function reset() {
     setProgress(defaultProgress());
   }
@@ -79,7 +75,6 @@ export function useProgress() {
     setSound,
     seeTour,
     replayTours,
-    markHowToSeen,
     reset,
   };
 }

@@ -1,4 +1,4 @@
-// The app shell: the title screen first, then the top bar, a main area where the screens appear, and the how-to-play dialog.
+// The app shell: the title screen first, then the top bar, a main area where the screens appear, and the how-to-play and settings dialogs.
 import { useState, useEffect, useRef } from 'react';
 import { useProgress } from './hooks/useProgress.js';
 import { totalStars, solvedCount } from './game/progress.js';
@@ -9,15 +9,16 @@ import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
 import { WinScreen } from './components/WinScreen.jsx';
 import { HowToPlay } from './components/HowToPlay.jsx';
+import { Settings } from './components/Settings.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
 export default function App() {
-  const { progress, takeHint, solve, finishLesson, saveGuesses, setSound, markHowToSeen, reset } = useProgress();
+  const { progress, takeHint, solve, finishLesson, saveGuesses, setSound, replayTours, reset } = useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
   const [started, setStarted] = useState(false);
-  // The how-to-play modal opens by itself the first time the game is played (after Play is pressed).
-  const [showHowTo, setShowHowTo] = useState(!progress.seenHowTo);
-  // Whether the settings dialog is open (the dialog itself comes in a later task).
+  // Whether the how-to-play dialog is open. It only opens when the player asks for it.
+  const [showHowTo, setShowHowTo] = useState(false);
+  // Whether the settings dialog is open.
   const [showSettings, setShowSettings] = useState(false);
   // Which screen is showing: the map, a puzzle, or the win screen.
   // A puzzle is a lesson or a level, so the screen holds an entry: { kind: 'lesson' | 'level', id }.
@@ -27,11 +28,11 @@ export default function App() {
 
   // When Play is pressed or the screen changes, the button that was clicked disappears. Move focus to
   // the main area so keyboard and screen reader users start at the top of the new screen.
-  // There is no main area on the title screen, and the how-to dialog moves focus by itself.
+  // There is no main area on the title screen, and the dialogs move focus by themselves.
   // preventScroll stops the browser scrolling the page down past the top bar to reach the main area.
   // Instead, the page goes back to the very top, so every new screen starts with the top bar in view.
   useEffect(() => {
-    if (!mainRef.current || showHowTo) {
+    if (!mainRef.current || showHowTo || showSettings) {
       return;
     }
     window.scrollTo(0, 0);
@@ -63,15 +64,17 @@ export default function App() {
     setScreen({ name: 'puzzle', entry: entry });
   }
 
-  function handleCloseHowTo() {
-    markHowToSeen();
-    setShowHowTo(false);
+  // Forgets which tours were seen, then opens lesson 1, which shows its tour again.
+  function handleReplayTour() {
+    replayTours();
+    setShowSettings(false);
+    handleOpenEntry({ kind: 'lesson', id: 'lesson-1' });
   }
 
   function handleReset() {
     reset();
     setScreen({ name: 'map' });
-    setShowHowTo(false);
+    setShowSettings(false);
   }
 
   function renderScreen() {
@@ -114,7 +117,7 @@ export default function App() {
 
   // While the dialog is open the rest of the page must not be reachable by Tab or a screen reader.
   // React 18 does not know the `inert` attribute, so we pass it as an empty string, or leave it out.
-  const inertValue = showHowTo ? '' : undefined;
+  const inertValue = showHowTo || showSettings ? '' : undefined;
 
   return (
     <div className="app">
@@ -130,11 +133,15 @@ export default function App() {
       />
       <main className="screen" ref={mainRef} tabIndex={-1} inert={inertValue}>{renderScreen()}</main>
       {showHowTo && (
-        <HowToPlay
+        <HowToPlay onClose={() => setShowHowTo(false)} />
+      )}
+      {showSettings && (
+        <Settings
           sound={progress.sound}
           onSound={setSound}
+          onReplayTour={handleReplayTour}
           onReset={handleReset}
-          onClose={handleCloseHowTo}
+          onClose={() => setShowSettings(false)}
         />
       )}
     </div>

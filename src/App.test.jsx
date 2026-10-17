@@ -1,4 +1,4 @@
-// Tests the whole game from a first visit: title screen, how-to dialog, solving level 1, the win screen, and saved progress.
+// Tests the whole game from a first visit: title screen, the dialogs, solving level 1, the win screen, and saved progress.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -35,8 +35,15 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('makes the top bar and the main area inert only while the how-to dialog is open', async () => {
+  it('does not open How to play by itself on a first visit', async () => {
     await openAndPlay();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('makes the top bar and the main area inert only while How to play is open', async () => {
+    await openAndPlay();
+    expect(screen.getByRole('banner')).not.toHaveAttribute('inert');
+    await userEvent.click(screen.getByRole('button', { name: 'How to play' }));
     expect(screen.getByRole('banner')).toHaveAttribute('inert');
     expect(screen.getByRole('main')).toHaveAttribute('inert');
     await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
@@ -44,14 +51,18 @@ describe('App', () => {
     expect(screen.getByRole('main')).not.toHaveAttribute('inert');
   });
 
-  it('moves focus to the main area when the first-visit dialog closes', async () => {
+  it('opens Settings from the top bar and closes it with Done', async () => {
     await openAndPlay();
-    await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
-    expect(screen.getByRole('main')).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveAttribute('inert');
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('main')).not.toHaveAttribute('inert');
   });
 
   it('moves focus to the main area when the screen changes', async () => {
-    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true, lessonsDone: LESSONS_DONE }));
+    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), lessonsDone: LESSONS_DONE }));
     await openAndPlay();
     expect(screen.getByRole('main')).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
@@ -61,11 +72,6 @@ describe('App', () => {
   it('plays level 1, wins, opens level 2, and remembers it after a reload', async () => {
     window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), lessonsDone: LESSONS_DONE }));
     const firstVisit = await openAndPlay();
-
-    // The how-to dialog shows by itself on the first visit.
-    expect(screen.getByRole('dialog', { name: 'How to play' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
     await solveLevel1();
@@ -86,7 +92,7 @@ describe('App', () => {
   });
 
   it('keeps half-finished guesses after a reload', async () => {
-    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true, lessonsDone: LESSONS_DONE }));
+    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), lessonsDone: LESSONS_DONE }));
     const firstVisit = await openAndPlay();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
     await clickCell('F');
