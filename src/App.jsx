@@ -43,8 +43,10 @@ export default function App() {
       setScreen({ name: 'map' });
       return;
     }
-    const earned = solve(screen.entry.id).earned;
-    setScreen({ name: 'win', entry: screen.entry, earned: earned });
+    // Read the hints before solve(), because solve() clears them.
+    const hintsUsed = progress.hintsUsed[screen.entry.id] || 0;
+    const result = solve(screen.entry.id);
+    setScreen({ name: 'win', entry: screen.entry, earned: result.earned, hintsUsed: hintsUsed, run: result.run });
   }
 
   function handleHint() {
@@ -92,6 +94,8 @@ export default function App() {
         <WinScreen
           level={getLevel(screen.entry.id)}
           earned={screen.earned}
+          hintsUsed={screen.hintsUsed}
+          run={screen.run}
           isLast={screen.entry.id === LEVELS.length}
           onNext={() => handleOpenEntry({ kind: 'level', id: screen.entry.id + 1 })}
           onMap={handleBack}

@@ -48,6 +48,26 @@ describe('WinScreen', () => {
     expect(screen.getByRole('img', { name: '2 of 3 stars' })).toBeInTheDocument();
   });
 
+  it('explains the stars and the run after a clean solve', () => {
+    showWinScreen({ earned: 3, hintsUsed: 0, run: 4 });
+    expect(screen.getByText('3 stars: you used no hints.')).toBeInTheDocument();
+    expect(screen.getByText('No-hint run: 4')).toBeInTheDocument();
+  });
+
+  it('explains a lost star and a reset run after one hint', () => {
+    showWinScreen({ earned: 2, hintsUsed: 1, run: 0 });
+    expect(screen.getByText('2 stars: you used 1 hint.')).toBeInTheDocument();
+    expect(screen.getByText('No-hint run back to 0: you used a hint.')).toBeInTheDocument();
+  });
+
+  it('says "1 star" for two and three hints', () => {
+    const { unmount } = showWinScreen({ earned: 1, hintsUsed: 2, run: 0 });
+    expect(screen.getByText('1 star: you used 2 hints.')).toBeInTheDocument();
+    unmount();
+    showWinScreen({ earned: 1, hintsUsed: 3, run: 0 });
+    expect(screen.getByText('1 star: you used 3 hints.')).toBeInTheDocument();
+  });
+
   it('goes to the next level and back to the map from their buttons', async () => {
     const onNext = vi.fn();
     const onMap = vi.fn();
