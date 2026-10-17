@@ -113,7 +113,12 @@ function LearnRow({ world, lessonEntries, progress, onOpen }) {
 
   const allDone = lessonEntries.every((entry) => isDone(progress, entry));
   const toggle = (
-    <button type="button" className="link-button" onClick={() => setExpanded(!expanded)}>
+    <button
+      type="button"
+      className="link-button"
+      aria-expanded={expanded}
+      onClick={() => setExpanded(!expanded)}
+    >
       {expanded ? 'Hide lessons' : 'Show lessons'}
     </button>
   );
@@ -131,7 +136,8 @@ function LearnRow({ world, lessonEntries, progress, onOpen }) {
       <span className="row-label">Learn</span>
       <p className="lessons-folded">
         <span className="lessons-folded-text">
-          <PencilTick />
+          {/* The tick only means "done", so skipped lessons get no tick. */}
+          {allDone && <PencilTick />}
           {allDone ? 'Lessons done' : 'Lessons skipped'}
         </span>
         {toggle}

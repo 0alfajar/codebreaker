@@ -67,6 +67,14 @@ describe('path', () => {
     expect(nextEntry(progress, { kind: 'lesson', id: 'lesson-3' })).toEqual(LEVEL_1);
   });
 
+  it('goes from level 16 to lesson 6, or to level 17 when the number lessons are skipped', () => {
+    const level16 = { kind: 'level', id: 16 };
+    const fresh = solvedUpTo(16);
+    expect(nextEntry(fresh, level16)).toEqual({ kind: 'lesson', id: 'lesson-6' });
+    expect(nextEntry(skipLessonSet(fresh, 'numbers'), level16)).toEqual({ kind: 'level', id: 17 });
+    expect(nextEntry(fresh, { kind: 'lesson', id: 'lesson-7' })).toEqual({ kind: 'level', id: 17 });
+  });
+
   it('returns null after the last level', () => {
     expect(nextEntry(solvedUpTo(20), { kind: 'level', id: 20 })).toBeNull();
   });
