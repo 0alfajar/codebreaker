@@ -1,100 +1,153 @@
 # Codebreaker
 
-Codebreaker is an offline puzzle game for college students. Every level shows a
-hidden message. Nobody tells you how it was scrambled, so you have to work it
-out and type the real message. You get up to three hints per level, and fewer
-hints means more stars (3, 2 or 1). Solving a level unlocks the next one.
-Each new code starts with a few short lessons. They are optional: a lesson has
-a link to skip its whole set and go straight to the levels.
+A code-breaking puzzle game that teaches classic ciphers from zero, one letter at a time.
 
-The game never uses the network. Progress is saved in your browser only.
+**Play it:** [codebreaker-chi.vercel.app](https://codebreaker-chi.vercel.app)
 
-## What you need
+Every level is a secret message about a real fact. Pick a coded letter, type the letter you think it stands for, and every copy of it fills in. Short lessons teach each new code first, and the puzzles then grow from easy to hard. The whole game is drawn as a code-breaker's notebook on graph paper.
 
-- Node 18 or newer
+## Features
 
-## Commands
+- **Letter-by-letter solving.** Guess one coded letter and every copy of it fills in. A new guess moves the cursor to the next empty cell, and fixing a letter keeps it in place.
+- **Teaches from zero.** A first-time player starts with Lesson 1 and a spotlight tour. Every new code has short lessons with an alphabet strip, and players who already know a code can skip its lessons.
+- **Helpful tools.** A letter-count margin, warnings when one letter is used twice, Undo, Start over (with a confirm step) and three hints per level, each stronger than the last.
+- **Stars and a no-hint run.** Up to 3 stars a level (each hint costs a star, but you always get at least 1), and a count of levels solved in a row without hints. The win screen explains how the stars were earned.
+- **Works anywhere.** Keyboard and mouse on desktop, an on-screen letter pad on phones and tablets, and a layout checked from 360px wide to large desktop.
+- **Accessible.** Real buttons, visible keyboard focus, screen-reader labels, focus-managed dialogs, and no motion for players who ask for reduced motion.
+- **Private by design.** No accounts, no network calls and no AI. Progress is saved in the browser only.
 
-```
-npm install      # download the libraries (once)
+## Content
+
+| World | Code | Lessons | Levels |
+|---|---|---|---|
+| 1 First Contact | Caesar shift (every letter moves the same number of steps) | 3 | 1–10 |
+| 2 Static | Atbash (mirrored alphabet), then A1Z26 (letters as numbers 1–26) | 4 | 11–20 |
+| 3–10 | Coming soon | — | — |
+
+## Tech stack
+
+- [React 18](https://react.dev) and [Vite 5](https://vitejs.dev)
+- [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) for tests
+- Plain CSS with design tokens. Fonts (Courier Prime and Nanum Pen Script) are bundled through Fontsource, so nothing loads from the internet.
+- Web Audio for the small sound effects
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 18 or newer.
+
+```bash
+npm install      # install dependencies (once)
 npm run dev      # start the game at the address it prints
-npm test         # run all the tests
-npm run build    # make the finished game in the dist/ folder
 ```
 
-## Folder tour
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server with live reload |
+| `npm test` | Runs the whole test suite once |
+| `npm run build` | Builds the finished game into `dist/` |
+| `npm run preview` | Serves the built game locally to check it |
 
-Everything you will edit is in `src/`.
+## Project structure
 
-- `src/main.jsx` - starts the app: loads fonts and styles, then draws `App`.
-- `src/App.jsx` - the shell. Shows the title screen, then decides which screen shows (map, lesson or level, win) and holds the dialogs. A brand new player goes straight into the first lesson, unless they skipped those lessons.
-- `src/components/TitleScreen.jsx` - the title screen with the Play button, shown every time the game opens.
-- `src/components/TopBar.jsx` - the top bar with stars, solved count, the no-hint run, and the How to play and Settings buttons.
-- `src/components/WorldMap.jsx` - the home screen. Each world has a Learn row of lesson tiles and a Levels row of level tiles. The Learn row folds away once its lessons are done or skipped.
-- `src/components/LevelScreen.jsx` - one level: the coded message, answer box, Check and Hint buttons.
-- `src/components/WinScreen.jsx` - shown after a solve: the message, the cipher name and your stars.
-- `src/components/LessonWin.jsx` - shown after a lesson: the message and what the lesson taught.
-- `src/components/Tour.jsx` - the spotlight tour that dims the page and points at one part of it.
-- `src/components/HowToPlay.jsx` - the how-to-play dialog: how to play, stars and the no-hint run.
-- `src/components/Settings.jsx` - the settings dialog: the sound switch, replay the tour, and reset progress.
-- `src/components/Icons.jsx` - the small inline SVG icons.
-- `src/game/ciphers.js` - the Caesar, Atbash and A1Z26 ciphers, plus `encrypt()` and the cipher names.
-- `src/game/answer.js` - decides if a typed answer matches the real message.
-- `src/game/levels.js` - the 20 levels and 10 worlds. This is the data file.
-- `src/game/lessons.js` - the 7 short lessons that teach each cipher before its levels.
-- `src/game/path.js` - the play order of lessons and levels, what is open or done, and what Next opens. Levels never wait for lessons.
-- `src/game/tours.js` - the steps of each spotlight tour.
-- `src/game/progress.js` - the rules: stars, hints, the no-hint run (saved as `streak`), saving and loading.
-- `src/game/format.js` - small text helpers, such as `padNumber` (1 becomes 01).
-- `src/game/sound.js` - the tiny tick sound (sound is off by default).
-- `src/hooks/useProgress.js` - keeps the progress in React state and saves it to the browser.
-- `src/styles/tokens.css` - colours, fonts and spacing.
-- `src/styles/app.css` - the look of every screen.
-- `src/test/setup.js` - test setup. Each `*.test.js(x)` file sits next to the code it tests.
+```
+src/
+  main.jsx          Starts the app: loads fonts and styles, then draws App
+  App.jsx           Chooses the screen (title, map, lesson or level, win) and holds the dialogs
+  components/       Everything on screen
+  game/             Game rules and data, plain JavaScript with no React
+  hooks/            useProgress: keeps progress in React state and saves it
+  styles/           tokens.css (colours, fonts, spacing) and app.css (every screen)
+  test/             Test setup and helpers
+```
 
-## How to add a level
+Each `*.test.js(x)` file sits next to the code it tests.
 
-Open `src/game/levels.js` and add one more object to the end of the `LEVELS` list.
-Use the next free `id`. This example is a 21st level in world 2:
+### Components
+
+| File | Purpose |
+|---|---|
+| `TitleScreen.jsx` | Title screen with the Play button |
+| `TopBar.jsx` | Stars, solved count, no-hint run, How to play and Settings |
+| `WorldMap.jsx` | Home screen: a Learn row and a Levels row for each world |
+| `LevelScreen.jsx` | Plays one lesson or level: worksheet, hints, Undo, Start over, the tour |
+| `Worksheet.jsx` | The coded message as cells, plus keyboard input |
+| `LetterCount.jsx` | The margin that counts how often each coded letter appears |
+| `LetterPad.jsx` | On-screen A–Z keys for phones and tablets |
+| `AlphabetStrip.jsx` | The real-to-coded alphabet shown in early lessons |
+| `Tour.jsx` | Spotlight tour: dims the page and explains one part at a time |
+| `WinScreen.jsx` / `LessonWin.jsx` | Shown after solving a level or a lesson |
+| `Dialog.jsx` | Shared dialog with focus handling and Escape to close |
+| `HowToPlay.jsx` / `Settings.jsx` | The two dialogs. Settings has sound, replay the tour and reset progress. |
+| `Icons.jsx` | Small inline SVG icons |
+
+### Game logic
+
+| File | Purpose |
+|---|---|
+| `levels.js` | The 20 levels and 10 worlds |
+| `lessons.js` | The 7 lessons, grouped into sets: shift, mirror and numbers |
+| `path.js` | Play order of lessons and levels, what is open or done, and what Next opens |
+| `ciphers.js` | Caesar, Atbash and A1Z26, plus `encrypt()` |
+| `worksheet.js` | Turns a message into cells and checks guesses |
+| `answer.js` | Decides whether a finished message matches the real one |
+| `progress.js` | Stars, hints, the no-hint run, and safe saving and loading |
+| `tours.js` / `tourLayout.js` | Tour steps, and where the spotlight and card go |
+| `sound.js` | Short Web Audio sounds for typing, wrong answers, solving and hints |
+| `format.js` | Small text helpers |
+
+## How progress is saved
+
+Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses, finished and skipped lessons, tours seen, the no-hint run (saved as `streak`) and the sound setting. When older saves are missing newer fields, those fields are filled in on load. A damaged save starts fresh instead of crashing, and if the browser blocks storage the game still works, it just won't remember.
+
+## Adding content
+
+### A level
+
+Add an object to `LEVELS` in `src/game/levels.js` with the next free `id`:
 
 ```js
 {
   id: 21,
   world: 2,
-  cipher: "atbash",   // "caesar", "atbash" or "a1z26"
-  key: null,          // the shift number for caesar; null for the other two
+  cipher: "a1z26",    // "caesar", "atbash" or "a1z26"
+  key: null,          // the shift for caesar; null for the other two
   plaintext: "Octopuses have blue blood because it carries copper.",
-  category: "Computing",
-  hints: ATBASH_HINTS,
+  category: "Animals",
+  hints: A1Z26_HINTS, // caesarHints(key) for caesar, ATBASH_HINTS for atbash
 },
 ```
 
-Rules for the row:
+- `plaintext` may only use letters, spaces and `, . ' -`. Spell numbers out as words, because the ciphers only change letters.
+- `world` must be a world marked `available: true` in `WORLDS`.
+- `hints` needs exactly three entries: a gentle question, then the method, then the key.
+- `src/game/levels.test.js` checks the difficulty curve: 20 levels, Caesar shifts that never get smaller, messages that never get shorter within a code, and which code each id uses. Update it to match when you add levels.
 
-- `plaintext` may only use letters and the marks `, . ' -`. Spell numbers out as words, because ciphers only change letters.
-- `world` must be a world marked `available: true` in the `WORLDS` list in the same file. In this release world 1 uses Caesar and world 2 uses Atbash or A1Z26.
-- `hints` needs exactly three entries. For Caesar use `caesarHints(key)`. Atbash and A1Z26 have their own lists (`ATBASH_HINTS`, `A1Z26_HINTS`) at the top of the file.
+### A lesson
 
-The tests in `src/game/levels.test.js` are written for exactly 20 levels
-(the `has 20 levels` test, plus the message length rules). When you add a level,
-run `npm test` and update that file so it matches your new list.
+Add an object to `LESSONS` in `src/game/lessons.js`. A lesson has the same `cipher`, `key` and `plaintext` fields as a level, plus:
+- `set`: which group it belongs to, so it can be skipped with the rest of its set
+- `beforeLevel`: the level it comes before
+- `showStrip`: whether the alphabet strip shows
+- `tourId`: an optional tour from `tours.js`
+- `learned`: the line shown on its win screen
 
-## How the hints work
+Lesson screens must never name the cipher. Only win screens do.
 
-- Each level has three hints, shown one at a time, each stronger than the last: a gentle question, then the method, then the key or a foothold.
-- The Hint button shows how many are left. After the third it is disabled.
-- 0 hints used gives 3 stars, 1 hint gives 2 stars, and 2 or 3 hints give 1 star.
-- Stars never go down. If you replay a level with more hints, your best stars stay.
-- Hints used are saved, so leaving a level and coming back keeps them open.
+## Testing
 
-## Before release: verify facts
+```bash
+npm test
+```
 
-The messages in `src/game/levels.js` state real facts (history, space, science).
-Before you publish:
+The suite covers the cipher maths, progress rules and old saves, the play order, every screen, the tour, and full play-throughs of the app. Layout changes should also be checked by eye at 360px, 768px and 1280px wide, so that nothing overlaps.
 
-- [ ] Open `src/game/levels.js` and read the `plaintext` of every level.
-- [ ] Check each fact against a trusted source (a book, a museum or an encyclopedia).
-- [ ] Fix any wrong date, name or number in the `plaintext`, then run `npm test`.
-- [ ] Check spelling, because the answer check compares letters exactly.
-- [ ] Play every level once with `npm run dev` to make sure each is solvable.
-- [ ] Run `npm test` and `npm run build` one last time.
+## Deployment
+
+The game is a static site. `npm run build` writes everything to `dist/`, which any static host can serve. The live version is deployed on Vercel from the `main` branch.
+
+## Before a release
+
+- [ ] Check every fact in `src/game/levels.js` against a trusted source.
+- [ ] Check spelling, because answers are compared letter by letter.
+- [ ] Play every lesson and level once with `npm run dev`.
+- [ ] Run `npm test` and `npm run build`.
