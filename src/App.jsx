@@ -35,7 +35,7 @@ export default function App() {
   }, [screen, started]);
 
   function handleSolved() {
-    const earned = solve(screen.id);
+    const earned = solve(screen.id).earned;
     setScreen({ name: 'win', id: screen.id, earned: earned });
   }
 

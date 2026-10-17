@@ -5,6 +5,9 @@ import {
   addHint,
   setGuesses,
   recordSolve,
+  recordLessonDone,
+  markTourSeen,
+  forgetTours,
   loadProgress,
   saveProgress,
 } from '../game/progress.js';
@@ -30,12 +33,24 @@ export function useProgress() {
     setProgress((current) => addHint(current, id));
   }
 
-  // Returns the stars earned. Works out the result from the current state first,
+  // Returns { earned, run }: the stars earned and the new no-hint run. Works out the result from the current state first,
   // then stores it, so the caller gets the number straight away.
   function solve(id) {
     const result = recordSolve(progress, id);
     setProgress(result.progress);
-    return result.earned;
+    return { earned: result.earned, run: result.run };
+  }
+
+  function finishLesson(lessonId) {
+    setProgress((current) => recordLessonDone(current, lessonId));
+  }
+
+  function seeTour(tourId) {
+    setProgress((current) => markTourSeen(current, tourId));
+  }
+
+  function replayTours() {
+    setProgress((current) => forgetTours(current));
   }
 
   // Remembers the letters typed so far on a level.
@@ -55,5 +70,16 @@ export function useProgress() {
     setProgress(defaultProgress());
   }
 
-  return { progress, takeHint, solve, saveGuesses, setSound, markHowToSeen, reset };
+  return {
+    progress,
+    takeHint,
+    solve,
+    finishLesson,
+    saveGuesses,
+    setSound,
+    seeTour,
+    replayTours,
+    markHowToSeen,
+    reset,
+  };
 }

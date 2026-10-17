@@ -6,6 +6,9 @@ import {
   addHint,
   recordSolve,
   setGuesses,
+  recordLessonDone,
+  markTourSeen,
+  forgetTours,
   isUnlocked,
   totalStars,
   solvedCount,
@@ -197,5 +200,40 @@ describe('saved guesses', () => {
     const { storage } = makeMemoryStorage();
     saveProgress(storage, setGuesses(defaultProgress(), 3, { F: 'E', K: 'T' }));
     expect(loadProgress(storage).guesses[3]).toEqual({ F: 'E', K: 'T' });
+  });
+
+  it('starts new players with sound on and no lessons or tours', () => {
+    expect(defaultProgress()).toMatchObject({ sound: true, lessonsDone: {}, toursSeen: {} });
+  });
+
+  it('fills in lessonsDone and toursSeen for an old save and keeps its stars', () => {
+    const { storage } = makeMemoryStorage();
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, stars: { 1: 3 }, hintsUsed: {}, streak: 1, seenHowTo: true, sound: false }));
+    const loaded = loadProgress(storage);
+    expect(loaded).toMatchObject({ stars: { 1: 3 }, lessonsDone: {}, toursSeen: {}, guesses: {}, sound: false });
+  });
+
+  it('returns the new no-hint run from recordSolve', () => {
+    expect(recordSolve({ ...defaultProgress(), streak: 2 }, 1).run).toBe(3);
+    expect(recordSolve(addHint({ ...defaultProgress(), streak: 2 }, 1), 1).run).toBe(0);
+  });
+
+  it('marks a lesson done without touching stars or the run, and clears its hints and guesses', () => {
+    let progress = { ...defaultProgress(), streak: 4 };
+    progress = addHint(progress, 'lesson-3');
+    progress = setGuesses(progress, 'lesson-3', { A: 'B' });
+    progress = recordLessonDone(progress, 'lesson-3');
+    expect(progress.lessonsDone).toEqual({ 'lesson-3': true });
+    expect(progress.hintsUsed['lesson-3']).toBe(0);
+    expect(progress.guesses['lesson-3']).toBeUndefined();
+    expect(progress.streak).toBe(4);
+    expect(totalStars(progress)).toBe(0);
+    expect(solvedCount(progress)).toBe(0);
+  });
+
+  it('remembers and forgets tours', () => {
+    const seen = markTourSeen(defaultProgress(), 'caesar1');
+    expect(seen.toursSeen).toEqual({ caesar1: true });
+    expect(forgetTours(seen).toursSeen).toEqual({});
   });
 });

@@ -27,4 +27,27 @@ describe('useProgress', () => {
     act(() => result.current.saveGuesses(1, { F: 'E' }));
     expect(result.current.progress.guesses[1]).toEqual({ F: 'E' });
   });
+
+  it('solve returns the stars earned and the new no-hint run', () => {
+    const { result } = renderHook(() => useProgress());
+    let outcome;
+    act(() => {
+      outcome = result.current.solve(1);
+    });
+    expect(outcome).toEqual({ earned: 3, run: 1 });
+  });
+
+  it('finishLesson marks the lesson done', () => {
+    const { result } = renderHook(() => useProgress());
+    act(() => result.current.finishLesson('lesson-1'));
+    expect(result.current.progress.lessonsDone).toEqual({ 'lesson-1': true });
+  });
+
+  it('seeTour and replayTours remember and forget tours', () => {
+    const { result } = renderHook(() => useProgress());
+    act(() => result.current.seeTour('caesar1'));
+    expect(result.current.progress.toursSeen).toEqual({ caesar1: true });
+    act(() => result.current.replayTours());
+    expect(result.current.progress.toursSeen).toEqual({});
+  });
 });

@@ -11,8 +11,10 @@ export function defaultProgress() {
     hintsUsed: {},
     streak: 0,
     seenHowTo: false,
-    sound: false,
+    sound: true,
     guesses: {},
+    lessonsDone: {},
+    toursSeen: {},
   };
 }
 
@@ -74,7 +76,27 @@ export function recordSolve(progress, id) {
     hintsUsed: { ...progress.hintsUsed, [id]: 0 },
     streak: streak,
   };
-  return { progress: newProgress, earned: earned };
+  return { progress: newProgress, earned: earned, run: streak };
+}
+
+// A lesson is practice: it never changes stars or the no-hint run.
+export function recordLessonDone(progress, lessonId) {
+  const guesses = { ...progress.guesses };
+  delete guesses[lessonId];
+  return {
+    ...progress,
+    lessonsDone: { ...progress.lessonsDone, [lessonId]: true },
+    guesses: guesses,
+    hintsUsed: { ...progress.hintsUsed, [lessonId]: 0 },
+  };
+}
+
+export function markTourSeen(progress, tourId) {
+  return { ...progress, toursSeen: { ...progress.toursSeen, [tourId]: true } };
+}
+
+export function forgetTours(progress) {
+  return { ...progress, toursSeen: {} };
 }
 
 // Levels open strictly in order: level 1 is always open, the rest need the one before.
@@ -141,11 +163,13 @@ export function loadProgress(storage) {
     }
     const saved = JSON.parse(text);
     if (isValidProgress(saved)) {
-      // Older saves have no guesses field, so fill it in and keep everything else.
-      if (!isPlainObject(saved.guesses)) {
-        return { ...saved, guesses: {} };
-      }
-      return saved;
+      // Older saves lack some fields, so fill them in and keep everything else.
+      return {
+        ...saved,
+        guesses: isPlainObject(saved.guesses) ? saved.guesses : {},
+        lessonsDone: isPlainObject(saved.lessonsDone) ? saved.lessonsDone : {},
+        toursSeen: isPlainObject(saved.toursSeen) ? saved.toursSeen : {},
+      };
     }
     return defaultProgress();
   } catch (error) {
