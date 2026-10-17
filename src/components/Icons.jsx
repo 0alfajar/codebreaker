@@ -10,3 +10,12 @@ export function Star({ filled }) {
     </svg>
   );
 }
+
+// A small hand-drawn tick, shown on a lesson box once the lesson is done.
+export function PencilTick() {
+  return (
+    <svg aria-hidden="true" className="tile-tick" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.5 10.5l4.2 4.6L16.5 4.5" />
+    </svg>
+  );
+}

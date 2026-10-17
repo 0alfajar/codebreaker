@@ -13,6 +13,9 @@ async function openAndPlay() {
   return result;
 }
 
+// The lessons come before level 1, so tests that play level 1 start with all three done.
+const LESSONS_DONE = { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true };
+
 describe('App', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -24,7 +27,7 @@ describe('App', () => {
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(screen.getByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Level 1, open' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lesson 1, open' })).toBeInTheDocument();
   });
 
   it('does not show the how-to dialog on top of the title screen', () => {
@@ -48,7 +51,7 @@ describe('App', () => {
   });
 
   it('moves focus to the main area when the screen changes', async () => {
-    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true }));
+    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true, lessonsDone: LESSONS_DONE }));
     await openAndPlay();
     expect(screen.getByRole('main')).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
@@ -56,6 +59,7 @@ describe('App', () => {
   });
 
   it('plays level 1, wins, opens level 2, and remembers it after a reload', async () => {
+    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), lessonsDone: LESSONS_DONE }));
     const firstVisit = await openAndPlay();
 
     // The how-to dialog shows by itself on the first visit.
@@ -82,7 +86,7 @@ describe('App', () => {
   });
 
   it('keeps half-finished guesses after a reload', async () => {
-    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true }));
+    window.localStorage.setItem('codebreaker.progress.v1', JSON.stringify({ ...defaultProgress(), seenHowTo: true, lessonsDone: LESSONS_DONE }));
     const firstVisit = await openAndPlay();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
     await clickCell('F');

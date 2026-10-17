@@ -216,6 +216,16 @@
   cursor: not-allowed;
 }
 
+/* A lesson box has a dashed ink outline, so it is easy to tell from a level box. */
+.tile-lesson {
+  border-style: dashed;
+}
+
+/* A done lesson keeps its outline and shows a pencil tick instead of stars. */
+.tile-tick {
+  color: var(--graphite);
+}
+
 /* The pencil stars on a solved box. */
 .tile-stars {
   display: flex;

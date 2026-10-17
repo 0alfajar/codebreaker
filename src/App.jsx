@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useProgress } from './hooks/useProgress.js';
 import { totalStars, solvedCount } from './game/progress.js';
 import { LEVELS, getLevel } from './game/levels.js';
+import { getPuzzle } from './game/path.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
@@ -11,12 +12,13 @@ import { HowToPlay } from './components/HowToPlay.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
 export default function App() {
-  const { progress, takeHint, solve, saveGuesses, setSound, markHowToSeen, reset } = useProgress();
+  const { progress, takeHint, solve, finishLesson, saveGuesses, setSound, markHowToSeen, reset } = useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
   const [started, setStarted] = useState(false);
   // The how-to-play modal opens by itself the first time the game is played (after Play is pressed).
   const [showHowTo, setShowHowTo] = useState(!progress.seenHowTo);
-  // Which screen is showing: the map, one level, or the win screen.
+  // Which screen is showing: the map, a puzzle, or the win screen.
+  // A puzzle is a lesson or a level, so the screen holds an entry: { kind: 'lesson' | 'level', id }.
   const [screen, setScreen] = useState({ name: 'map' });
 
   const mainRef = useRef(null);
@@ -35,20 +37,26 @@ export default function App() {
   }, [screen, started]);
 
   function handleSolved() {
-    const earned = solve(screen.id).earned;
-    setScreen({ name: 'win', id: screen.id, earned: earned });
+    // A lesson is practice with no stars, so finishing one goes straight back to the map.
+    if (screen.entry.kind === 'lesson') {
+      finishLesson(screen.entry.id);
+      setScreen({ name: 'map' });
+      return;
+    }
+    const earned = solve(screen.entry.id).earned;
+    setScreen({ name: 'win', entry: screen.entry, earned: earned });
   }
 
   function handleHint() {
-    takeHint(screen.id);
+    takeHint(screen.entry.id);
   }
 
   function handleBack() {
     setScreen({ name: 'map' });
   }
 
-  function handleOpenLevel(id) {
-    setScreen({ name: 'level', id: id });
+  function handleOpenEntry(entry) {
+    setScreen({ name: 'puzzle', entry: entry });
   }
 
   function handleCloseHowTo() {
@@ -63,17 +71,17 @@ export default function App() {
   }
 
   function renderScreen() {
-    if (screen.name === 'level') {
+    if (screen.name === 'puzzle') {
       return (
         <LevelScreen
-          // The key makes React start a fresh LevelScreen for each level, with that level's saved guesses.
-          key={screen.id}
-          level={getLevel(screen.id)}
-          hintsUsed={progress.hintsUsed[screen.id] || 0}
-          savedGuesses={progress.guesses[screen.id]}
+          // The key makes React start a fresh LevelScreen for each puzzle, with that puzzle's saved guesses.
+          key={`${screen.entry.kind}-${screen.entry.id}`}
+          level={getPuzzle(screen.entry)}
+          hintsUsed={progress.hintsUsed[screen.entry.id] || 0}
+          savedGuesses={progress.guesses[screen.entry.id]}
           sound={progress.sound}
           onHint={handleHint}
-          onGuessesChange={(guesses) => saveGuesses(screen.id, guesses)}
+          onGuessesChange={(guesses) => saveGuesses(screen.entry.id, guesses)}
           onSolved={handleSolved}
           onBack={handleBack}
         />
@@ -82,15 +90,15 @@ export default function App() {
     if (screen.name === 'win') {
       return (
         <WinScreen
-          level={getLevel(screen.id)}
+          level={getLevel(screen.entry.id)}
           earned={screen.earned}
-          isLast={screen.id === LEVELS.length}
-          onNext={() => handleOpenLevel(screen.id + 1)}
+          isLast={screen.entry.id === LEVELS.length}
+          onNext={() => handleOpenEntry({ kind: 'level', id: screen.entry.id + 1 })}
           onMap={handleBack}
         />
       );
     }
-    return <WorldMap progress={progress} onOpen={handleOpenLevel} />;
+    return <WorldMap progress={progress} onOpen={handleOpenEntry} />;
   }
 
   // The title screen fills the whole window, so it sits outside the narrow game column.

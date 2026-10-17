@@ -9,9 +9,19 @@ function progressWithStars(stars) {
   return { ...defaultProgress(), stars: stars };
 }
 
+const ALL_SHIFT_LESSONS_DONE = { 'lesson-1': true, 'lesson-2': true, 'lesson-3': true };
+
 describe('WorldMap', () => {
-  it('shows level 1 as open on a fresh game', () => {
+  it('shows lesson 1 circled and level 1 locked on a fresh game', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Lesson 1, open' })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: 'Level 1, locked' })).toBeDisabled();
+  });
+
+  it('shows done lessons and opens level 1 once lessons 1 to 3 are done', () => {
+    const progress = { ...defaultProgress(), lessonsDone: ALL_SHIFT_LESSONS_DONE };
+    render(<WorldMap progress={progress} onOpen={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Lesson 1, done' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Level 1, open' })).toBeEnabled();
   });
 
@@ -31,11 +41,11 @@ describe('WorldMap', () => {
     expect(tile).toHaveAttribute('aria-current', 'step');
   });
 
-  it('calls onOpen with the level number when an open tile is clicked', async () => {
+  it('calls onOpen with the level entry when an open tile is clicked', async () => {
     const onOpen = vi.fn();
     render(<WorldMap progress={progressWithStars({ 1: 3, 2: 1 })} onOpen={onOpen} />);
     await userEvent.click(screen.getByRole('button', { name: 'Level 3, open' }));
-    expect(onOpen).toHaveBeenCalledWith(3);
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'level', id: 3 });
   });
 
   it('does nothing when a locked tile is clicked', async () => {
@@ -51,6 +61,6 @@ describe('WorldMap', () => {
     const worldThree = screen.getByText('3 Night Watch').closest('section');
     expect(within(worldThree).getByText('Not written yet')).toBeInTheDocument();
     expect(within(worldThree).queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getAllByRole('button')).toHaveLength(20);
+    expect(screen.getAllByRole('button')).toHaveLength(27);
   });
 });

@@ -6,18 +6,18 @@
 
 const CAESAR_HINT_ONE = "Look at the shortest words. What common words could they be?";
 const CAESAR_HINT_TWO = "Every letter has moved the same number of places along the alphabet.";
-const ATBASH_HINTS = [
+export const ATBASH_HINTS = [
   "Try writing the alphabet forwards, and then backwards under it.",
   "The alphabet is mirrored: the first letter swaps with the last.",
   "A↔Z, B↔Y, C↔X. Swap each letter for its mirror.",
 ];
-const A1Z26_HINTS = [
+export const A1Z26_HINTS = [
   "No number here is bigger than 26. Why might that be?",
   "Each number stands for a letter; the slashes separate words.",
   "1 = A, 2 = B, 26 = Z. Count along the alphabet.",
 ];
 
-function caesarHints(shift) {
+export function caesarHints(shift) {
   return [
     CAESAR_HINT_ONE,
     CAESAR_HINT_TWO,

@@ -9,10 +9,8 @@ import {
   recordLessonDone,
   markTourSeen,
   forgetTours,
-  isUnlocked,
   totalStars,
   solvedCount,
-  nextLevelId,
   loadProgress,
   saveProgress,
   STORAGE_KEY,
@@ -60,20 +58,6 @@ describe('hints', () => {
   });
 });
 
-describe('unlocking', () => {
-  it('level 1 is open and level 2 is locked on a new game', () => {
-    const progress = defaultProgress();
-    expect(isUnlocked(progress, 1)).toBe(true);
-    expect(isUnlocked(progress, 2)).toBe(false);
-  });
-
-  it('level 2 opens once level 1 is solved', () => {
-    const { progress } = recordSolve(defaultProgress(), 1);
-    expect(isUnlocked(progress, 2)).toBe(true);
-    expect(isUnlocked(progress, 3)).toBe(false);
-  });
-});
-
 describe('solving', () => {
   it('earns 1 star and resets the streak when all 3 hints were used', () => {
     let progress = defaultProgress();
@@ -103,26 +87,12 @@ describe('solving', () => {
   });
 });
 
-describe('totals and next level', () => {
+describe('totals', () => {
   it('counts stars and solved levels', () => {
     let progress = recordSolve(defaultProgress(), 1).progress;
     progress = recordSolve(addHint(progress, 2), 2).progress;
     expect(totalStars(progress)).toBe(5);
     expect(solvedCount(progress)).toBe(2);
-  });
-
-  it('the next level is the lowest unlocked level that is not solved', () => {
-    expect(nextLevelId(defaultProgress(), 20)).toBe(1);
-    const progress = recordSolve(defaultProgress(), 1).progress;
-    expect(nextLevelId(progress, 20)).toBe(2);
-  });
-
-  it('the next level is the last level when everything is solved', () => {
-    let progress = defaultProgress();
-    for (let id = 1; id <= 3; id++) {
-      progress = recordSolve(progress, id).progress;
-    }
-    expect(nextLevelId(progress, 3)).toBe(3);
   });
 });
 

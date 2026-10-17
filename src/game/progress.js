@@ -1,4 +1,4 @@
-// The rule book: stars, hints, unlocking, streak, and safe saving to storage.
+// The rule book: stars, hints, the no-hint run, lessons done, tours seen, and safe saving to storage.
 // Every function here is plain: it never changes what it is given, it returns a new object.
 
 export const STORAGE_KEY = 'codebreaker.progress.v1';
@@ -99,14 +99,6 @@ export function forgetTours(progress) {
   return { ...progress, toursSeen: {} };
 }
 
-// Levels open strictly in order: level 1 is always open, the rest need the one before.
-export function isUnlocked(progress, id) {
-  if (id === 1) {
-    return true;
-  }
-  return Boolean(progress.stars[id - 1]);
-}
-
 export function totalStars(progress) {
   let total = 0;
   for (const id in progress.stars) {
@@ -123,16 +115,6 @@ export function solvedCount(progress) {
     }
   }
   return count;
-}
-
-// The lowest open level that is not solved yet, or the last level if all are solved.
-export function nextLevelId(progress, maxId) {
-  for (let id = 1; id <= maxId; id++) {
-    if (isUnlocked(progress, id) && !progress.stars[id]) {
-      return id;
-    }
-  }
-  return maxId;
 }
 
 function isPlainObject(value) {

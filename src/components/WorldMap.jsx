@@ -1,27 +1,38 @@
-// The home screen, laid out like a contents page: one row per world, with a box for each level.
-import { LEVELS, WORLDS } from '../game/levels.js';
-import { isUnlocked, nextLevelId } from '../game/progress.js';
+// The home screen, laid out like a contents page: one row per world, with a box for each lesson and level.
+import { WORLDS } from '../game/levels.js';
+import { LESSONS } from '../game/lessons.js';
+import { PATH, getPuzzle, isOpen, isDone, currentEntry, sameEntry } from '../game/path.js';
 import { padNumber } from '../game/format.js';
-import { Star } from './Icons.jsx';
+import { Star, PencilTick } from './Icons.jsx';
 
 const MAX_STARS = 3;
 
-// 'locked', 'open', 'current' (the next level to play) or 'solved'.
-function tileState(progress, id) {
-  if (progress.stars[id]) {
+// 'locked', 'open', 'current' (the next entry to play) or 'solved'.
+function tileState(progress, entry) {
+  if (isDone(progress, entry)) {
     return 'solved';
   }
-  if (!isUnlocked(progress, id)) {
+  if (!isOpen(progress, entry)) {
     return 'locked';
   }
-  if (id === nextLevelId(progress, LEVELS.length)) {
+  if (sameEntry(entry, currentEntry(progress))) {
     return 'current';
   }
   return 'open';
 }
 
-// The accessible name read out by screen readers, since the tile only shows a number.
-function tileLabel(progress, id, state) {
+// The accessible name read out by screen readers, since the tile only shows a short number.
+function tileLabel(progress, entry, state) {
+  if (entry.kind === 'lesson') {
+    if (state === 'solved') {
+      return `Lesson ${lessonNumber(entry)}, done`;
+    }
+    if (state === 'locked') {
+      return `Lesson ${lessonNumber(entry)}, locked`;
+    }
+    return `Lesson ${lessonNumber(entry)}, open`;
+  }
+  const id = entry.id;
   if (state === 'solved') {
     const count = progress.stars[id];
     const word = count === 1 ? 'star' : 'stars';
@@ -33,6 +44,10 @@ function tileLabel(progress, id, state) {
   return `Level ${id}, open`;
 }
 
+function lessonNumber(entry) {
+  return LESSONS.find((lesson) => lesson.id === entry.id).number;
+}
+
 function StarRow({ count }) {
   const stars = [];
   for (let position = 1; position <= count; position++) {
@@ -41,21 +56,24 @@ function StarRow({ count }) {
   return <span className="tile-stars">{stars}</span>;
 }
 
-function LevelTile({ progress, id, onOpen }) {
-  const state = tileState(progress, id);
+function Tile({ progress, entry, onOpen }) {
+  const state = tileState(progress, entry);
   const isCurrent = state === 'current';
+  const isLesson = entry.kind === 'lesson';
+  const text = isLesson ? `L${lessonNumber(entry)}` : padNumber(entry.id);
 
   return (
     <button
       type="button"
-      className={`tile tile-${state}${isCurrent ? ' red-circle' : ''}`}
-      aria-label={tileLabel(progress, id, state)}
+      className={`tile tile-${state}${isLesson ? ' tile-lesson' : ''}${isCurrent ? ' red-circle' : ''}`}
+      aria-label={tileLabel(progress, entry, state)}
       aria-current={isCurrent ? 'step' : undefined}
       disabled={state === 'locked'}
-      onClick={() => onOpen(id)}
+      onClick={() => onOpen(entry)}
     >
-      <span className="tile-number">{padNumber(id)}</span>
-      {state === 'solved' && <StarRow count={Math.min(progress.stars[id], MAX_STARS)} />}
+      <span className="tile-number">{text}</span>
+      {state === 'solved' && isLesson && <PencilTick />}
+      {state === 'solved' && !isLesson && <StarRow count={Math.min(progress.stars[entry.id], MAX_STARS)} />}
     </button>
   );
 }
@@ -72,13 +90,14 @@ function WorldSection({ world, progress, onOpen }) {
     );
   }
 
-  const levels = LEVELS.filter((level) => level.world === world.id);
+  // The entries of this world, in play order: a level's world is read from the level, a lesson's from the lesson.
+  const entries = PATH.filter((entry) => getPuzzle(entry).world === world.id);
   return (
     <section className="world">
       <h2 className="world-heading">{heading}</h2>
       <div className="tile-row">
-        {levels.map((level) => (
-          <LevelTile key={level.id} progress={progress} id={level.id} onOpen={onOpen} />
+        {entries.map((entry) => (
+          <Tile key={`${entry.kind}-${entry.id}`} progress={progress} entry={entry} onOpen={onOpen} />
         ))}
       </div>
     </section>
