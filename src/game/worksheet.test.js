@@ -10,6 +10,7 @@ import {
   countSymbols,
   nextBlankIndex,
   splitAfterHyphens,
+  givenGuesses,
 } from './worksheet.js';
 import { getLevel, LEVELS } from './levels.js';
 
@@ -68,5 +69,31 @@ describe('long joined words', () => {
   it('splits a word after each hyphen, so it can wrap on a phone', () => {
     expect(splitAfterHyphens('SEVENTY-SEVEN,')).toEqual(['SEVENTY-', 'SEVEN,']);
     expect(splitAfterHyphens('WORD')).toEqual(['WORD']);
+  });
+
+  const binaryLevel = { cipher: 'binary', key: null, plaintext: 'Hi, A-B.' };
+
+  it('makes each letter of a binary level one 5-digit symbol and keeps punctuation as marks', () => {
+    const words = buildWords(binaryLevel);
+    expect(words[0]).toEqual([
+      { type: 'symbol', symbol: '01000' },
+      { type: 'symbol', symbol: '01001' },
+      { type: 'mark', text: ',' },
+    ]);
+    expect(words[1]).toEqual([
+      { type: 'symbol', symbol: '00001' },
+      { type: 'mark', text: '-' },
+    ]);
+    expect(words[2].at(-1)).toEqual({ type: 'mark', text: '.' });
+  });
+
+  it('solves a binary level when every code has its letter', () => {
+    expect(isSolvedBy(binaryLevel, { '01000': 'H', '01001': 'I', '00001': 'A', '00010': 'B' })).toBe(true);
+  });
+
+  it('turns the free letters of a level into guesses on their coded letters', () => {
+    const level = { cipher: 'substitution', key: 'BCDEFGHIJKLMNOPQRSTUVWXYZA', given: ['T', 'A'] };
+    expect(givenGuesses(level)).toEqual({ U: 'T', B: 'A' });
+    expect(givenGuesses({ cipher: 'caesar', key: 1 })).toEqual({});
   });
 });

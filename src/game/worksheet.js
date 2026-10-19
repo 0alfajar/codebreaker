@@ -1,7 +1,7 @@
 // The worksheet rules for letter-by-letter solving: the player gives each coded symbol
 // a guess letter, and every copy of that symbol fills in.
 // Every function here is plain: it never changes what it is given, it returns a new value.
-import { encrypt } from './ciphers.js';
+import { encrypt, binaryCode, substitute } from './ciphers.js';
 import { isCorrect } from './answer.js';
 
 /**
@@ -17,12 +17,13 @@ import { isCorrect } from './answer.js';
  * @typedef {{ [symbol: string]: string }} Guesses
  */
 
-// Turns one coded word like "CBDLXBSE," into tokens: A-Z become symbols, the rest become marks.
-function letterWordToTokens(word) {
+// Turns one word like "CBDLXBSE," into tokens: A-Z become symbols, the rest become marks.
+// toSymbol says what symbol a letter becomes (itself for letter ciphers, its 5-digit code for binary).
+function letterWordToTokens(word, toSymbol) {
   const tokens = [];
   for (const character of word) {
     if (character >= 'A' && character <= 'Z') {
-      tokens.push({ type: 'symbol', symbol: character });
+      tokens.push({ type: 'symbol', symbol: toSymbol(character) });
     } else {
       tokens.push({ type: 'mark', text: character });
     }
@@ -50,14 +51,17 @@ function numberTextToWords(text) {
  * @returns {Token[][]}
  */
 export function buildWords(level) {
-  const coded = encrypt(level);
+  // Binary is built from the plain message, one 5-digit code per letter, not from the coded text.
+  const isBinary = level.cipher === 'binary';
+  const coded = isBinary ? level.plaintext : encrypt(level);
   if (level.cipher === 'a1z26') {
     return numberTextToWords(coded);
   }
+  const toSymbol = isBinary ? binaryCode : (letter) => letter;
   const words = [];
   for (const word of coded.toUpperCase().split(' ')) {
     for (const part of splitAfterHyphens(word)) {
-      words.push(letterWordToTokens(part));
+      words.push(letterWordToTokens(part, toSymbol));
     }
   }
   return words;
@@ -150,4 +154,14 @@ export function nextBlankIndex(symbols, guesses, fromIndex) {
     }
   }
   return fromIndex;
+}
+
+// The free letters of a level as guesses: each given letter is filled in on the coded letter it hides behind.
+// A level with no free letters gives no guesses.
+export function givenGuesses(level) {
+  const guesses = {};
+  for (const letter of level.given || []) {
+    guesses[substitute(letter, level.key)] = letter;
+  }
+  return guesses;
 }
