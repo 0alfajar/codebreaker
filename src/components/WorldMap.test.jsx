@@ -92,12 +92,15 @@ describe('WorldMap', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('shows world 3 as not written yet with no level tiles', () => {
+  it('shows worlds 3 and 4 with their lessons and levels, and world 5 as not written yet', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
-    expect(screen.getByText('3 Night Watch')).toBeInTheDocument();
     const worldThree = screen.getByText('3 Night Watch').closest('section');
-    expect(within(worldThree).getByText('Not written yet')).toBeInTheDocument();
-    expect(within(worldThree).queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getAllByRole('button')).toHaveLength(27);
+    expect(within(worldThree).getAllByRole('button')).toHaveLength(12);
+    const worldFour = screen.getByText('4 Relay').closest('section');
+    expect(within(worldFour).getAllByRole('button')).toHaveLength(13);
+    const worldFive = screen.getByText('5 Pulse').closest('section');
+    expect(within(worldFive).getByText('Not written yet')).toBeInTheDocument();
+    expect(within(worldFive).queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getAllByRole('button')).toHaveLength(52);
   });
 });

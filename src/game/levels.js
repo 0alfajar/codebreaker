@@ -1,6 +1,6 @@
-// The 20 levels and 10 worlds. Screens read this data; they never change it.
+// The 40 levels and 10 worlds. Screens read this data; they never change it.
 // To add a level: copy an object below, give it the next id, pick its world, cipher,
-// key (a number for caesar, null otherwise), a plaintext (letters and , . ' - only),
+// key (the shift for caesar, the number of rows for railfence, null otherwise), a plaintext (letters and , . ' - only),
 // a category and 3 hints (gentle question, method, then the key or foothold).
 // Numbers in the plaintext are spelled out because ciphers only change letters.
 
@@ -22,6 +22,28 @@ export function caesarHints(shift) {
     CAESAR_HINT_ONE,
     CAESAR_HINT_TWO,
     `Each letter moved ${shift} forward. Move every letter ${shift} back.`,
+  ];
+}
+
+// World 3 stops telling the player the shift, so the first two hints teach how to find it.
+export function crackHints(shift) {
+  return [
+    "Find a short word that appears more than once. THE is the most common word in English.",
+    "Look at the letter count. The most common coded letter often stands for E. Count how far E moved.",
+    `Each letter moved ${shift} forward. Move every letter ${shift} back.`,
+  ];
+}
+
+// World 4: the letters are not changed, only moved, so the hints are about the order to read them in.
+export function fenceHints(rows) {
+  let order = "Take letters from Row 1, Row 2, Row 1, Row 2, and so on to the end.";
+  if (rows === 3) {
+    order = "Take letters from Row 1, Row 2, Row 3, Row 2, then Row 1 again, and repeat that to the end.";
+  }
+  return [
+    "Try taking letters from the rows in turns. Do real words start to appear?",
+    "The message was written in a zigzag: down the rows, then back up, again and again.",
+    order,
   ];
 }
 
@@ -220,14 +242,211 @@ export const LEVELS = [
     category: "Space",
     hints: A1Z26_HINTS,
   },
+  // World 3: levels 21-30 are shifts again, bigger ones, and the player has to find the shift
+  {
+    id: 21,
+    world: 3,
+    cipher: "caesar",
+    key: 10,
+    plaintext: "Sunlight takes about eight minutes to travel from the Sun to the Earth.",
+    category: "Space",
+    hints: crackHints(10),
+  },
+  {
+    id: 22,
+    world: 3,
+    cipher: "caesar",
+    key: 11,
+    plaintext: "The Great Wall of China cannot be seen from the Moon with the naked eye, despite the myth.",
+    category: "History",
+    hints: crackHints(11),
+  },
+  {
+    id: 23,
+    world: 3,
+    cipher: "caesar",
+    key: 13,
+    plaintext:
+      "Shifting every letter thirteen places is called ROT thirteen, and doing it twice gives back the original message.",
+    category: "Cryptography",
+    hints: crackHints(13),
+  },
+  {
+    id: 24,
+    world: 3,
+    cipher: "caesar",
+    key: 14,
+    plaintext:
+      "The Navajo code talkers of World War Two sent messages in their own language, and enemy codebreakers never cracked it.",
+    category: "Cryptography",
+    hints: crackHints(14),
+  },
+  {
+    id: 25,
+    world: 3,
+    cipher: "caesar",
+    key: 16,
+    plaintext:
+      "The Rosetta Stone carries the same decree written in three scripts, and it helped scholars finally read Egyptian hieroglyphs in the eighteen twenties.",
+    category: "History",
+    hints: crackHints(16),
+  },
+  {
+    id: 26,
+    world: 3,
+    cipher: "caesar",
+    key: 17,
+    plaintext:
+      "Lightning heats the air around it to nearly thirty thousand degrees Celsius, which is roughly five times hotter than the surface of the Sun.",
+    category: "Science",
+    hints: crackHints(17),
+  },
+  {
+    id: 27,
+    world: 3,
+    cipher: "caesar",
+    key: 19,
+    plaintext:
+      "Alan Turing helped design machines called bombes that found the daily Enigma settings at Bletchley Park, and historians think the codebreakers shortened the war.",
+    category: "Cryptography",
+    hints: crackHints(19),
+  },
+  {
+    id: 28,
+    world: 3,
+    cipher: "caesar",
+    key: 21,
+    plaintext:
+      "Tardigrades are tiny animals about half a millimetre long that can survive being dried out for years, and some have even survived a trip to open space.",
+    category: "Animals",
+    hints: crackHints(21),
+  },
+  {
+    id: 29,
+    world: 3,
+    cipher: "caesar",
+    key: 23,
+    plaintext:
+      "The Voyager One space probe, launched in nineteen seventy-seven, is the most distant object ever made by humans and is now more than twenty billion kilometres from Earth.",
+    category: "Space",
+    hints: crackHints(23),
+  },
+  {
+    id: 30,
+    world: 3,
+    cipher: "caesar",
+    key: 25,
+    plaintext:
+      "The Copiale cipher, a handwritten book of over a hundred pages from the seventeen hundreds, was cracked in twenty eleven and turned out to describe the secret rituals of a German society.",
+    category: "Cryptography",
+    hints: crackHints(25),
+  },
+
+  // World 4: levels 31-34 zigzag across 2 rows, 35-40 across 3 rows
+  {
+    id: 31,
+    world: 4,
+    cipher: "railfence",
+    key: 2,
+    plaintext: "A group of flamingos is called a flamboyance.",
+    category: "Animals",
+    hints: fenceHints(2),
+  },
+  {
+    id: 32,
+    world: 4,
+    cipher: "railfence",
+    key: 2,
+    plaintext: "Peanuts are not really nuts. They are legumes, related to beans, that grow underground.",
+    category: "Nature",
+    hints: fenceHints(2),
+  },
+  {
+    id: 33,
+    world: 4,
+    cipher: "railfence",
+    key: 2,
+    plaintext: "Sloths can hold their breath for up to forty minutes by slowing their heart rate.",
+    category: "Animals",
+    hints: fenceHints(2),
+  },
+  {
+    id: 34,
+    world: 4,
+    cipher: "railfence",
+    key: 2,
+    plaintext:
+      "The shortest war in history, between Britain and Zanzibar in eighteen ninety-six, lasted less than an hour.",
+    category: "History",
+    hints: fenceHints(2),
+  },
+  {
+    id: 35,
+    world: 4,
+    cipher: "railfence",
+    key: 3,
+    plaintext: "The blue whale is the largest animal known to have ever lived, bigger than any dinosaur.",
+    category: "Animals",
+    hints: fenceHints(3),
+  },
+  {
+    id: 36,
+    world: 4,
+    cipher: "railfence",
+    key: 3,
+    plaintext:
+      "Mount Everest grows a few millimetres taller every year, because the Indian plate keeps pushing north into Asia.",
+    category: "Nature",
+    hints: fenceHints(3),
+  },
+  {
+    id: 37,
+    world: 4,
+    cipher: "railfence",
+    key: 3,
+    plaintext:
+      "The lining of your stomach renews itself every few days, because otherwise the strong acid inside would start to digest the stomach itself.",
+    category: "Science",
+    hints: fenceHints(3),
+  },
+  {
+    id: 38,
+    world: 4,
+    cipher: "railfence",
+    key: 3,
+    plaintext:
+      "Ancient Greek writers say Spartan commanders sent messages on a leather strip that only made sense when wound around a rod of the right thickness.",
+    category: "Cryptography",
+    hints: fenceHints(3),
+  },
+  {
+    id: 39,
+    world: 4,
+    cipher: "railfence",
+    key: 3,
+    plaintext:
+      "In eighteen forty-four, Samuel Morse sent the first message over a long telegraph line from Washington to Baltimore, and it read What hath God wrought.",
+    category: "History",
+    hints: fenceHints(3),
+  },
+  {
+    id: 40,
+    world: 4,
+    cipher: "railfence",
+    key: 3,
+    plaintext:
+      "Thomas Jefferson designed a cipher made of thirty-six wooden wheels on an iron rod, and more than a century later the United States Army used a very similar device.",
+    category: "Cryptography",
+    hints: fenceHints(3),
+  },
 ];
 
-// Only worlds 1 and 2 are playable in this release; the rest show as coming soon.
+// Worlds 1 to 4 are playable in this release; the rest show as coming soon.
 export const WORLDS = [
   { id: 1, name: "First Contact", available: true },
   { id: 2, name: "Static", available: true },
-  { id: 3, name: "Night Watch", available: false },
-  { id: 4, name: "Relay", available: false },
+  { id: 3, name: "Night Watch", available: true },
+  { id: 4, name: "Relay", available: true },
   { id: 5, name: "Pulse", available: false },
   { id: 6, name: "Dead Drop", available: false },
   { id: 7, name: "Glyphs", available: false },

@@ -9,6 +9,7 @@ import { TOURS } from './game/tours.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
+import { FenceScreen } from './components/FenceScreen.jsx';
 import { WinScreen } from './components/WinScreen.jsx';
 import { LessonWin } from './components/LessonWin.jsx';
 import { HowToPlay } from './components/HowToPlay.jsx';
@@ -137,11 +138,14 @@ export default function App() {
 
   function renderScreen() {
     if (screen.name === 'puzzle') {
+      // A rail fence moves letters instead of changing them, so it is played on its own screen.
+      const puzzle = getPuzzle(screen.entry);
+      const PuzzleScreen = puzzle.cipher === 'railfence' ? FenceScreen : LevelScreen;
       return (
-        <LevelScreen
+        <PuzzleScreen
           // The key makes React start a fresh LevelScreen for each puzzle, with that puzzle's saved guesses.
           key={`${screen.entry.kind}-${screen.entry.id}`}
-          level={getPuzzle(screen.entry)}
+          level={puzzle}
           hintsUsed={progress.hintsUsed[screen.entry.id] || 0}
           savedGuesses={progress.guesses[screen.entry.id]}
           sound={progress.sound}

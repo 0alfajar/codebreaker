@@ -2,6 +2,7 @@
 // Each step lights everything its CSS selectors match (hidden matches are skipped).
 // waitForTyping: the step moves on by itself when the player types a letter.
 // selectCell: the step selects this worksheet cell, so typing fills the lit cell.
+// On a rail fence screen, waitForTyping moves on when the player takes a letter from a row.
 export const TOURS = {
   caesar1: [
     {
@@ -52,6 +53,41 @@ export const TOURS = {
     {
       targets: ['[data-tour="stats"]'],
       text: 'Up to 3 stars a level. Solve levels without hints to grow your no-hint run.',
+    },
+  ],
+  crack1: [
+    {
+      targets: ['.letter-count'],
+      text: 'New challenge: nobody tells you the shift now. Count the letters. The most common coded letter often stands for E.',
+    },
+    {
+      targets: ['[data-tour="worksheet"]'],
+      text: 'Short words help too. A three-letter word that shows up twice is often THE.',
+    },
+  ],
+  fence1: [
+    {
+      targets: ['[data-tour="answer"]'],
+      text: 'New trick: this time no letter was changed, only moved. These empty cells are the real message.',
+    },
+    {
+      targets: ['[data-tour="zigzag"]'],
+      text: 'The message was written in a zigzag, down and up across two rows. Then each row was read off, top row first.',
+    },
+    {
+      targets: ['[data-tour="rows"]'],
+      text: 'Tap a row to move its next letter into the message. Follow the zigzag: top, bottom, top, bottom.',
+      waitForTyping: true,
+    },
+    {
+      targets: ['[data-tour="answer"]'],
+      text: 'Keep going until every cell is full.',
+    },
+  ],
+  fence3: [
+    {
+      targets: ['[data-tour="zigzag"]'],
+      text: 'Now three rows. The zigzag goes down to the bottom row, back up to the top, and down again.',
     },
   ],
 };

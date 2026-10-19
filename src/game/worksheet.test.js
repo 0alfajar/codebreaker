@@ -9,6 +9,7 @@ import {
   findClashes,
   countSymbols,
   nextBlankIndex,
+  splitAfterHyphens,
 } from './worksheet.js';
 import { getLevel, LEVELS } from './levels.js';
 
@@ -60,5 +61,12 @@ describe('worksheet', () => {
     expect(nextBlankIndex(['A', 'B', 'A', 'C'], { B: 'X' }, 0)).toBe(2);
     expect(nextBlankIndex(['A', 'B', 'C'], { B: 'X', C: 'Y' }, 1)).toBe(0);
     expect(nextBlankIndex(['A', 'B'], { A: 'X', B: 'Y' }, 1)).toBe(1);
+  });
+});
+
+describe('long joined words', () => {
+  it('splits a word after each hyphen, so it can wrap on a phone', () => {
+    expect(splitAfterHyphens('SEVENTY-SEVEN,')).toEqual(['SEVENTY-', 'SEVEN,']);
+    expect(splitAfterHyphens('WORD')).toEqual(['WORD']);
   });
 });

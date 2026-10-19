@@ -9,6 +9,7 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 ## Features
 
 - **Letter-by-letter solving.** Guess one coded letter and every copy of it fills in. A new guess moves the cursor to the next empty cell, and fixing a letter keeps it in place.
+- **Zigzag solving.** In the rail fence world the letters are only moved, so you take them from their rows (tap or type) to spell the message.
 - **Teaches from zero.** A first-time player starts with Lesson 1 and a spotlight tour. Every new code has short lessons with an alphabet strip, and players who already know a code can skip its lessons.
 - **Helpful tools.** A letter-count margin, warnings when one letter is used twice, Undo, Start over (with a confirm step) and three hints per level, each stronger than the last.
 - **Stars and a no-hint run.** Up to 3 stars a level (each hint costs a star, but you always get at least 1), and a count of levels solved in a row without hints. The win screen explains how the stars were earned.
@@ -22,7 +23,9 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 |---|---|---|---|
 | 1 First Contact | Caesar shift (every letter moves the same number of steps) | 3 | 1–10 |
 | 2 Static | Atbash (mirrored alphabet), then A1Z26 (letters as numbers 1–26) | 4 | 11–20 |
-| 3–10 | Coming soon | — | — |
+| 3 Night Watch | Caesar shift with bigger shifts, and you find the shift yourself | 2 | 21–30 |
+| 4 Relay | Rail fence (letters written in a zigzag across 2 or 3 rows) | 3 | 31–40 |
+| 5–10 | Coming soon | — | — |
 
 ## Tech stack
 
@@ -70,6 +73,9 @@ Each `*.test.js(x)` file sits next to the code it tests.
 | `TopBar.jsx` | Stars, solved count, no-hint run, How to play and Settings |
 | `WorldMap.jsx` | Home screen: a Learn row and a Levels row for each world |
 | `LevelScreen.jsx` | Plays one lesson or level: worksheet, hints, Undo, Start over, the tour |
+| `FenceScreen.jsx` | Plays one rail fence lesson or level: take letters from the rows to fill the answer |
+| `ZigzagDrawing.jsx` | The zigzag drawing shown in early rail fence lessons |
+| `HintList.jsx` | The hints taken so far, shared by both puzzle screens |
 | `Worksheet.jsx` | The coded message as cells, plus keyboard input |
 | `LetterCount.jsx` | The margin that counts how often each coded letter appears |
 | `LetterPad.jsx` | On-screen A–Z keys for phones and tablets |

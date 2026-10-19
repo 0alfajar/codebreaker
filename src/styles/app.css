@@ -610,6 +610,125 @@
   line-height: 1.6;
 }
 
+/* ---------- Rail fence ---------- */
+
+/* An answer cell on a rail fence level is not clickable: the letters come from the rows. */
+.answer-cell {
+  cursor: default;
+}
+
+/* The zigzag drawing on early rail fence lessons. It scales down to fit narrow screens. */
+.zigzag {
+  margin-top: var(--space-5);
+}
+
+.zigzag-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.zigzag-rail {
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* The red pencil line that joins the letters in message order. */
+.zigzag-line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.zigzag-patch {
+  fill: var(--paper);
+}
+
+.zigzag-letter {
+  fill: var(--ink);
+  font-size: 26px;
+}
+
+/* The coded rows: a label, a big button with the row's next letter, then the whole row. */
+.fence-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.fence-help {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* The label and button keep their size; the letters take the rest of the line and wrap under it. */
+.fence-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.fence-row-label {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* 44px so it is easy to tap on a phone, the same size as a letter pad key. */
+.take-key {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-typed);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.take-key:hover:not(:disabled) {
+  background: var(--grid);
+}
+
+.take-key:disabled {
+  border-color: var(--ink-soft);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+/* Each letter is its own box, so a long row wraps anywhere instead of pushing the page wider. */
+.fence-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3px;
+  letter-spacing: 0;
+}
+
+.fence-letter {
+  min-width: 0.9em;
+  text-align: center;
+}
+
+/* Used letters are crossed out with the pencil, the way you would on paper. */
+.fence-used {
+  color: var(--ink-soft);
+  text-decoration: line-through var(--red) 1.5px;
+}
+
+.fence-next {
+  font-weight: 700;
+  border-bottom: 2px solid var(--red);
+}
+
 /* ---------- Letter count margin ---------- */
 
 /* On wide screens a red pencil rule separates the margin from the worksheet. */

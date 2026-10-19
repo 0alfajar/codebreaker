@@ -71,7 +71,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hint (3 left)' }));
     await solvePuzzle(getLesson('lesson-3'));
     expect(screen.getByText(getLesson('lesson-3').learned)).toBeInTheDocument();
-    expect(topBarNumber('Stars')).toBe('0 / 60');
+    expect(topBarNumber('Stars')).toBe('0 / 120');
     expect(topBarNumber('No-hint run')).toBe('0');
   });
 
@@ -91,7 +91,7 @@ describe('App', () => {
     await solvePuzzle(getLesson('lesson-1'));
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { name: 'Lesson 2' })).toBeInTheDocument();
-    expect(topBarNumber('Stars')).toBe('3 / 60');
+    expect(topBarNumber('Stars')).toBe('3 / 120');
   });
 
   it('does not show the how-to dialog on top of the title screen', () => {

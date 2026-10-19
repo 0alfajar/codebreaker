@@ -12,10 +12,10 @@ import { LetterCount } from './LetterCount.jsx';
 import { LetterPad } from './LetterPad.jsx';
 import { AlphabetStrip } from './AlphabetStrip.jsx';
 import { Tour } from './Tour.jsx';
+import { HintList } from './HintList.jsx';
 
 // Must match the length of the shake animation in app.css.
 const SHAKE_MS = 200;
-const HINT_NAMES = ['Think', 'Method', 'Foothold'];
 
 // Saved guesses can be missing, or broken in an old or damaged save. Anything that is not
 // a plain { symbol: letter } object counts as "no guesses yet".
@@ -24,23 +24,6 @@ function startingGuesses(saved) {
     return saved;
   }
   return {};
-}
-
-function HintList({ hints, hintsUsed }) {
-  if (hintsUsed === 0) {
-    return null;
-  }
-  const shown = hints.slice(0, hintsUsed);
-  return (
-    <ol className="hint-list">
-      {shown.map((text, index) => (
-        <li key={index} className="hint">
-          <span className="hint-name">{`Hint ${index + 1}: ${HINT_NAMES[index]}`}</span>
-          <span className="hint-text">{text}</span>
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 export function LevelScreen({

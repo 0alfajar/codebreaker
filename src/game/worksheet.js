@@ -54,7 +54,20 @@ export function buildWords(level) {
   if (level.cipher === 'a1z26') {
     return numberTextToWords(coded);
   }
-  return coded.toUpperCase().split(' ').map(letterWordToTokens);
+  const words = [];
+  for (const word of coded.toUpperCase().split(' ')) {
+    for (const part of splitAfterHyphens(word)) {
+      words.push(letterWordToTokens(part));
+    }
+  }
+  return words;
+}
+
+// "SEVENTY-SEVEN," becomes ["SEVENTY-", "SEVEN,"]. A long joined word could be wider than a phone screen,
+// so it may wrap onto a new line after its hyphen. The hyphen stays at the end of the first part.
+export function splitAfterHyphens(word) {
+  const parts = word.split('-');
+  return parts.map((part, index) => (index < parts.length - 1 ? part + '-' : part));
 }
 
 // Every symbol cell in reading order. The position in this list is the "cell index".

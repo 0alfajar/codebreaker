@@ -1,4 +1,4 @@
-// The three ciphers used by the game, plus encrypt() which picks one for a level.
+// The four ciphers used by the game, plus encrypt() which picks one for a level.
 
 const ALPHABET_SIZE = 26;
 const UPPERCASE_A = 65; // character code of "A"
@@ -76,6 +76,35 @@ export function a1z26(text) {
   return words.join(" / ");
 }
 
+// Which row (0 = top) the letter at this position goes on. The rows go down, then back up, again and again:
+// with 3 rows that is 0, 1, 2, 1, 0, 1, 2, 1, ...
+export function zigzagRow(position, rows) {
+  const cycle = 2 * (rows - 1); // one trip down and back up
+  const step = position % cycle;
+  if (step < rows) {
+    return step;
+  }
+  return cycle - step;
+}
+
+// Rail fence: the letters (spaces and punctuation dropped) are written in a zigzag across `rows` rows,
+// then each row is read off left to right. The rows are returned one after another, with a space between.
+export function railFence(text, rows) {
+  const rowTexts = [];
+  for (let row = 0; row < rows; row++) {
+    rowTexts.push("");
+  }
+  let position = 0;
+  for (const character of text.toUpperCase()) {
+    if (character >= "A" && character <= "Z") {
+      const row = zigzagRow(position, rows);
+      rowTexts[row] = rowTexts[row] + character;
+      position = position + 1;
+    }
+  }
+  return rowTexts.join(" ");
+}
+
 export function encrypt(level) {
   if (level.cipher === "caesar") {
     return caesar(level.plaintext, level.key);
@@ -86,10 +115,13 @@ export function encrypt(level) {
   if (level.cipher === "a1z26") {
     return a1z26(level.plaintext);
   }
+  if (level.cipher === "railfence") {
+    return railFence(level.plaintext, level.key);
+  }
   throw new Error("Unknown cipher: " + level.cipher);
 }
 
 // The player-facing name of each cipher, shown on the win screen only.
-export const CIPHER_NAMES = { caesar: "Caesar shift", atbash: "Atbash", a1z26: "A1Z26" };
+export const CIPHER_NAMES = { caesar: "Caesar shift", atbash: "Atbash", a1z26: "A1Z26", railfence: "rail fence" };
 // "a" or "an" before each name, as it is said out loud: "an Atbash", "an A1Z26" (ay-one), "a Caesar shift".
-export const CIPHER_ARTICLES = { caesar: "a", atbash: "an", a1z26: "an" };
+export const CIPHER_ARTICLES = { caesar: "a", atbash: "an", a1z26: "an", railfence: "a" };

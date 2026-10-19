@@ -16,12 +16,14 @@ function solvedUpTo(lastLevel) {
 }
 
 describe('path', () => {
-  it('puts the shift lessons before level 1, the mirror lessons before 11 and the number lessons before 17', () => {
+  it('puts each set of lessons just before the first level of its code', () => {
     const names = PATH.map((entry) => `${entry.kind}:${entry.id}`);
     expect(names.slice(0, 4)).toEqual(['lesson:lesson-1', 'lesson:lesson-2', 'lesson:lesson-3', 'level:1']);
     expect(names.indexOf('lesson:lesson-4')).toBe(names.indexOf('level:11') - 2);
     expect(names.indexOf('lesson:lesson-6')).toBe(names.indexOf('level:17') - 2);
-    expect(PATH).toHaveLength(27);
+    expect(names.indexOf('lesson:lesson-8')).toBe(names.indexOf('level:21') - 2);
+    expect(names.indexOf('lesson:lesson-10')).toBe(names.indexOf('level:31') - 3);
+    expect(PATH).toHaveLength(52);
   });
 
   it('gives a new player level 1 open, with lesson 1 as the current entry', () => {
@@ -75,8 +77,9 @@ describe('path', () => {
     expect(nextEntry(fresh, { kind: 'lesson', id: 'lesson-7' })).toEqual({ kind: 'level', id: 17 });
   });
 
-  it('returns null after the last level', () => {
-    expect(nextEntry(solvedUpTo(20), { kind: 'level', id: 20 })).toBeNull();
+  it('goes from level 20 to the first lesson of world 3, and returns null after the last level', () => {
+    expect(nextEntry(solvedUpTo(20), { kind: 'level', id: 20 })).toEqual({ kind: 'lesson', id: 'lesson-8' });
+    expect(nextEntry(solvedUpTo(40), { kind: 'level', id: 40 })).toBeNull();
   });
 
   it('opens level 11 once level 10 is solved, even with lessons 4 and 5 not done', () => {

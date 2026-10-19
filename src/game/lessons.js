@@ -1,11 +1,11 @@
-// The 7 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
+// The 12 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
 // A lesson looks like a level, so it has a cipher, key and plaintext too (buildWords reads them).
-// showStrip: whether the answer strip is shown. hints: 3 strings, or null for no hint button.
+// showStrip: whether the answer strip is shown (for a rail fence lesson, the zigzag drawing). hints: 3 strings, or null for no hint button.
 // beforeLevel: the lesson is played just before the level with this id.
-// set: the group of lessons that teach one code ('shift', 'mirror' or 'numbers'). A player can skip a whole set.
+// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack' or 'fence'). A player can skip a whole set.
 // tourId: the spotlight tour that runs on this lesson, or null.
 // learned: the text on the win screen, where the cipher may finally be named.
-import { caesarHints, ATBASH_HINTS, A1Z26_HINTS } from './levels.js';
+import { caesarHints, crackHints, fenceHints, ATBASH_HINTS, A1Z26_HINTS } from './levels.js';
 
 export const LESSONS = [
   {
@@ -120,6 +120,88 @@ export const LESSONS = [
     hints: A1Z26_HINTS,
     tourId: null,
     learned: 'Now try real number messages.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-8',
+    number: 8,
+    set: 'crack',
+    world: 3,
+    beforeLevel: 21,
+    category: 'Find the shift',
+    cipher: 'caesar',
+    key: 10,
+    plaintext: 'Meet me by the tree at the gate.',
+    showStrip: false,
+    hints: crackHints(10),
+    tourId: 'crack1',
+    learned:
+      'You found the shift yourself. Codebreakers call this frequency analysis: the most common letters and words give a code away.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-9',
+    number: 9,
+    set: 'crack',
+    world: 3,
+    beforeLevel: 21,
+    category: 'Find the shift',
+    cipher: 'caesar',
+    key: 12,
+    plaintext: 'The letter we see the most is often the letter E.',
+    showStrip: false,
+    hints: crackHints(12),
+    tourId: null,
+    learned: 'Next: real messages, and nobody will tell you the shift.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-10',
+    number: 10,
+    set: 'fence',
+    world: 4,
+    beforeLevel: 31,
+    category: 'Learn the zigzag',
+    cipher: 'railfence',
+    key: 2,
+    plaintext: 'Meet at noon',
+    showStrip: true,
+    hints: null,
+    tourId: 'fence1',
+    learned:
+      'That was a rail fence: the message zigzagged across two rows, then each row was read off. The letters never changed, only their places.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-11',
+    number: 11,
+    set: 'fence',
+    world: 4,
+    beforeLevel: 31,
+    category: 'Learn the zigzag',
+    cipher: 'railfence',
+    key: 3,
+    plaintext: 'Run to the hills',
+    showStrip: true,
+    hints: null,
+    tourId: 'fence3',
+    learned: 'Three rows work the same way: down to the bottom row, back up to the top, and again.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-12',
+    number: 12,
+    set: 'fence',
+    world: 4,
+    beforeLevel: 31,
+    category: 'Learn the zigzag',
+    cipher: 'railfence',
+    key: 3,
+    plaintext: 'Read it down and up again.',
+    showStrip: false,
+    hints: fenceHints(3),
+    tourId: null,
+    learned: 'No drawing needed. Next: real zigzag messages, first on two rows, then on three.',
   },
 ];
 

@@ -1,6 +1,6 @@
-// Tests for the three ciphers (Caesar, Atbash, A1Z26) and the encrypt helper.
+// Tests for the four ciphers (Caesar, Atbash, A1Z26, rail fence) and the encrypt helper.
 import { describe, it, expect } from "vitest";
-import { caesar, atbash, a1z26, encrypt } from "./ciphers.js";
+import { caesar, atbash, a1z26, railFence, zigzagRow, encrypt } from "./ciphers.js";
 
 describe("caesar", () => {
   it("shifts letters forward and keeps case and punctuation", () => {
@@ -45,5 +45,24 @@ describe("encrypt", () => {
 
   it("refuses a cipher it does not know", () => {
     expect(() => encrypt({ cipher: "rot", key: 0, plaintext: "A" })).toThrow("Unknown cipher: rot");
+  });
+});
+
+describe("rail fence", () => {
+  it("goes down the rows and back up", () => {
+    const rows = [0, 1, 2, 3, 4, 5, 6].map((position) => zigzagRow(position, 3));
+    expect(rows).toEqual([0, 1, 2, 1, 0, 1, 2]);
+  });
+
+  it("alternates between two rows", () => {
+    expect(railFence("Hello", 2)).toBe("HLO EL");
+  });
+
+  it("matches the textbook example with three rows and drops spaces and punctuation", () => {
+    expect(railFence("We are discovered. Flee at once!", 3)).toBe("WECRLTE ERDSOEEFEAOC AIVDEN");
+  });
+
+  it("is used by encrypt with the level key as the number of rows", () => {
+    expect(encrypt({ cipher: "railfence", key: 2, plaintext: "Hello" })).toBe("HLO EL");
   });
 });
