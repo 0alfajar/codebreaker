@@ -532,6 +532,7 @@
 }
 
 /* Binary tape: one digit per row, top to bottom. The ruler reuses the same size and line height. */
+/* The normal cell is 26px wide; a tape cell is one digit wide so long words fit a 360px phone. */
 .cell-tape-holder {
   min-width: 0;
 }
