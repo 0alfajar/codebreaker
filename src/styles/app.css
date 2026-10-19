@@ -1116,3 +1116,39 @@
   align-items: center;
   gap: var(--space-1) var(--space-4);
 }
+
+/* ---------- Binary tape ruler and sum box ---------- */
+
+/* The ruler sits in the left margin; the padding leaves room for "16" at the tape digit size. */
+.tape-sheet {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.tape-ruler-line {
+  position: absolute;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* Skips the guess (min-height 1.4em at 1.4em font = 1.96rem) and the 1.5px rule above a cell's digits,
+     so each ruler value lands level with its tape digit. */
+  padding-top: calc(1.96rem + 1.5px);
+  color: var(--ink-soft);
+  font-family: var(--font-typed);
+}
+
+.tape-ruler-line span {
+  font-size: var(--tape-digit-size);
+  line-height: var(--tape-digit-line);
+}
+
+.binary-sum {
+  display: inline-block;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-typed);
+}
