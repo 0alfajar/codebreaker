@@ -28,7 +28,7 @@ function Tally({ count }) {
   );
 }
 
-export function LetterCount({ symbols, guesses }) {
+export function LetterCount({ symbols, guesses, givenSymbols = [] }) {
   const rows = countSymbols(symbols).slice(0, ROWS_SHOWN);
   return (
     <aside className="letter-count" aria-labelledby="letter-count-heading">
@@ -37,14 +37,21 @@ export function LetterCount({ symbols, guesses }) {
       </h3>
       <p className="letter-count-advice">The most common letter in English is E.</p>
       <ol className="letter-count-list">
-        {rows.map((row) => (
-          <li key={row.symbol} className="letter-count-row">
-            <span className="letter-count-symbol">{row.symbol}</span>
-            <Tally count={row.count} />
-            <span className="visually-hidden">{`${row.count} times`}</span>
-            <span className="letter-count-guess pencil">{guesses[row.symbol] || ''}</span>
-          </li>
-        ))}
+        {rows.map((row) => {
+          // A free letter was written by the game, so it is in red pencil, like on the worksheet.
+          let guessClass = 'letter-count-guess pencil';
+          if (givenSymbols.includes(row.symbol)) {
+            guessClass += ' letter-count-given';
+          }
+          return (
+            <li key={row.symbol} className="letter-count-row">
+              <span className="letter-count-symbol">{row.symbol}</span>
+              <Tally count={row.count} />
+              <span className="visually-hidden">{`${row.count} times`}</span>
+              <span className={guessClass}>{guesses[row.symbol] || ''}</span>
+            </li>
+          );
+        })}
       </ol>
     </aside>
   );

@@ -277,6 +277,19 @@ describe('LevelScreen', () => {
     expect(rows[0]).toHaveTextContent(/A$/);
   });
 
+  it('writes free letters in the letter count in red pencil, and the player\'s guesses in grey', () => {
+    const level = getLevel(51);
+    const codedS = substitute('S', level.key);
+    const codedE = substitute('E', level.key);
+    showLevelOne({ level: level, savedGuesses: { [codedE]: 'E' } });
+    const margin = screen.getByRole('complementary', { name: 'Letter count' });
+    const rows = within(margin).getAllByRole('listitem');
+    const freeRow = rows.find((row) => row.textContent.startsWith(codedS));
+    const guessRow = rows.find((row) => row.textContent.startsWith(codedE));
+    expect(freeRow.querySelector('.letter-count-guess')).toHaveClass('letter-count-given');
+    expect(guessRow.querySelector('.letter-count-guess')).not.toHaveClass('letter-count-given');
+  });
+
   it('the on-screen letters write guesses too', async () => {
     showLevelOne();
     await clickCell('F');

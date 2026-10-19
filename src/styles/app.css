@@ -847,6 +847,10 @@
   text-align: center;
 }
 
+.letter-count-given {
+  color: var(--red);
+}
+
 /* ---------- Hints ---------- */
 
 .hint-list {
