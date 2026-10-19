@@ -1,6 +1,6 @@
 // Tests the alphabet strip on early lessons: each real letter above the coded letter it became.
 import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { AlphabetStrip } from './AlphabetStrip.jsx';
 
 // The real and coded letters of one column, counting from 0 (A) to 25 (Z).
@@ -53,5 +53,13 @@ describe('AlphabetStrip', () => {
     expect(getByText('The alphabet flipped to make the code:')).toBeInTheDocument();
     rerender(<AlphabetStrip cipher="a1z26" />);
     expect(getByText('Every letter became a number:')).toBeInTheDocument();
+  });
+
+  it('shows every letter as a code in 0s and 1s, written top to bottom', () => {
+    const { container } = render(<AlphabetStrip cipher="binary" shift={null} />);
+    expect(screen.getByText('Every letter became a number in 0s and 1s:')).toBeInTheDocument();
+    const tapes = container.querySelectorAll('.strip-tape');
+    expect(tapes).toHaveLength(26);
+    expect(tapes[25].textContent).toBe('11010');
   });
 });

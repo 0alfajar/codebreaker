@@ -631,6 +631,19 @@
   line-height: 1.6;
 }
 
+/* Binary: five digits stacked top to bottom, in the same small digit style as the worksheet tape. */
+.strip-tape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: normal;
+}
+
+.strip-tape span {
+  font-size: var(--tape-digit-size);
+  line-height: var(--tape-digit-line);
+}
+
 /* ---------- Rail fence ---------- */
 
 /* An answer cell on a rail fence level is not clickable: the letters come from the rows. */
