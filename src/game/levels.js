@@ -1,8 +1,11 @@
-// The 40 levels and 10 worlds. Screens read this data; they never change it.
+// The 60 levels and 10 worlds. Screens read this data; they never change it.
 // To add a level: copy an object below, give it the next id, pick its world, cipher,
-// key (the shift for caesar, the number of rows for railfence, null otherwise), a plaintext (letters and , . ' - only),
+// key (the shift for caesar, the number of rows for railfence, the 26-letter swap table for substitution, null otherwise),
+// given (substitution only: the letters shown free), a plaintext (letters and , . ' - only),
 // a category and 3 hints (gentle question, method, then the key or foothold).
 // Numbers in the plaintext are spelled out because ciphers only change letters.
+
+import { substitute } from "./ciphers.js";
 
 const CAESAR_HINT_ONE = "Look at the shortest words. What common words could they be?";
 const CAESAR_HINT_TWO = "Every letter has moved the same number of places along the alphabet.";
@@ -46,6 +49,34 @@ export function fenceHints(rows) {
     order,
   ];
 }
+
+export const BINARY_HINTS = [
+  "Add up the numbers next to every 1.",
+  "The code you see most is probably E, which is 00101.",
+  "Here is every letter in 0s and 1s, in the strip under the message.",
+];
+
+// World 6: each hint teaches one more step; the last one gives away three real letters.
+export function swapHints(key, letters) {
+  const pairs = letters.map((letter) => `${substitute(letter, key)} is ${letter}`);
+  return [
+    "A one-letter word is almost always A or I.",
+    "The most common coded letter is probably E. A three-letter word that keeps showing up is probably THE.",
+    `${pairs.join(", ")}.`,
+  ];
+}
+
+// One swap table per level in world 6: the level and its hint both read it.
+const KEY_51 = "SFNHQDUXEVJZOYGLABWITKMCPR";
+const KEY_52 = "TWNYCPUVXLQFABREJHGMSZDOIK";
+const KEY_53 = "MFVZSWXYAOTBCULDRNPEJHQIKG";
+const KEY_54 = "OWLEUCPAQIXRFSYZDKNJTMHVBG";
+const KEY_55 = "SUBXWTLZRKVIPQGECFODHMNJAY";
+const KEY_56 = "WCKTNUSEGXLHPIQZBDVARJOFMY";
+const KEY_57 = "BFKTRUMXLGEISQHNOADCZYVPWJ";
+const KEY_58 = "YNATFCWUZPHRGQLBXEJVDOSKMI";
+const KEY_59 = "WRUBOGJDVXSPZKQIFMAHCTEYLN";
+const KEY_60 = "HJNKOEZYURXIWQFLPBACDSVGTM";
 
 export const LEVELS = [
   // World 1: levels 1-10 use a shifted alphabet, with the shift growing
@@ -438,6 +469,220 @@ export const LEVELS = [
       "Thomas Jefferson designed a cipher made of thirty-six wooden wheels on an iron rod, and more than a century later the United States Army used a very similar device.",
     category: "Cryptography",
     hints: fenceHints(3),
+  },
+
+  // World 5: levels 41-50 write each letter as five 0s and 1s
+  {
+    id: 41,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "The word bit is short for binary digit, a one or zero.",
+    category: "Computers",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 42,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "A byte is eight bits, enough to count from zero to two hundred fifty-five.",
+    category: "Computers",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 43,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "Braille writes every letter with six dots, and each dot is either raised or flat.",
+    category: "Codes",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 44,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "Gottfried Leibniz wrote about binary numbers in seventeen oh three, long before electronic computers existed.",
+    category: "History",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 45,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "Computers store every letter as a number, so a capital A is saved as sixty-five.",
+    category: "Computers",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 46,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "Herman Hollerith's punched cards helped count the American census of eighteen ninety in a fraction of the usual time.",
+    category: "History",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 47,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "A QR code stores its message as a grid of black and white squares, and each square works like a single bit.",
+    category: "Codes",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 48,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "The Apollo computer stored its programs in rope memory, made by workers who threaded copper wire through tiny magnetic rings by hand.",
+    category: "Space",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 49,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "The six women who first programmed ENIAC worked without any programming languages, setting up each problem by plugging cables and turning switches.",
+    category: "History",
+    hints: BINARY_HINTS,
+  },
+  {
+    id: 50,
+    world: 5,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "Ada Lovelace published what is often called the first computer program in eighteen forty-three, written for a machine that was never fully built.",
+    category: "History",
+    hints: BINARY_HINTS,
+  },
+
+  // World 6: levels 51-60 swap every letter for another, with fewer free letters each time
+  {
+    id: 51,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_51,
+    given: ["T", "A", "O", "N", "S"],
+    plaintext:
+      "Spies call a hidden place for leaving secret messages a dead drop, so two agents never have to meet in person.",
+    category: "Spies",
+    hints: swapHints(KEY_51, ["E", "H", "R"]),
+  },
+  {
+    id: 52,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_52,
+    given: ["T", "A", "O", "N", "S"],
+    plaintext:
+      "Virginia Hall, an American spy in occupied France, had a wooden leg she nicknamed Cuthbert, and the Germans considered her extremely dangerous.",
+    category: "Spies",
+    hints: swapHints(KEY_52, ["E", "H", "R"]),
+  },
+  {
+    id: 53,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_53,
+    given: ["T", "A", "O", "N"],
+    plaintext:
+      "In the ninth century, the Arab scholar al-Kindi wrote the oldest known description of cracking codes by counting how often each letter appears.",
+    category: "Cryptography",
+    hints: swapHints(KEY_53, ["E", "H", "R"]),
+  },
+  {
+    id: 54,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_54,
+    given: ["T", "A", "O", "N"],
+    plaintext:
+      "In nineteen seventeen, British codebreakers decoded the Zimmermann Telegram, a German offer to Mexico, and its release helped bring America into the war.",
+    category: "History",
+    hints: swapHints(KEY_54, ["E", "H", "R"]),
+  },
+  {
+    id: 55,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_55,
+    given: ["T", "A", "O"],
+    plaintext:
+      "Edgar Allan Poe challenged readers of a newspaper to send him secret letter codes, and he claimed to have solved almost every one.",
+    category: "Cryptography",
+    hints: swapHints(KEY_55, ["E", "H", "R"]),
+  },
+  {
+    id: 56,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_56,
+    given: ["T", "A", "O"],
+    plaintext:
+      "Poe's story The Gold-Bug, published in eighteen forty-three, shows a hero cracking a pirate's coded message by noticing that E is the most common letter.",
+    category: "Books",
+    hints: swapHints(KEY_56, ["E", "H", "R"]),
+  },
+  {
+    id: 57,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_57,
+    given: ["T", "A"],
+    plaintext:
+      "In nineteen forty-five, Soviet schoolchildren gave the American ambassador a carved wooden seal with a hidden listening device inside, and it went unnoticed for seven years.",
+    category: "Spies",
+    hints: swapHints(KEY_57, ["E", "H", "R"]),
+  },
+  {
+    id: 58,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_58,
+    given: ["T", "A"],
+    plaintext:
+      "Bletchley Park found codebreakers through a crossword in the Daily Telegraph, and some who solved it in under twelve minutes were asked to do secret war work.",
+    category: "History",
+    hints: swapHints(KEY_58, ["E", "H", "R"]),
+  },
+  {
+    id: 59,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_59,
+    given: ["T", "A"],
+    plaintext:
+      "The codebreaker for King Henry the Fourth of France read secret Spanish letters so easily that Spain complained to the Pope that he must be using black magic.",
+    category: "History",
+    hints: swapHints(KEY_59, ["E", "H", "R"]),
+  },
+  {
+    id: 60,
+    world: 6,
+    cipher: "substitution",
+    key: KEY_60,
+    given: ["T"],
+    plaintext:
+      "Before he became famous for children's books, Roald Dahl worked as a British spy in Washington during the Second World War, passing on secrets he heard at parties.",
+    category: "Spies",
+    hints: swapHints(KEY_60, ["E", "H", "R"]),
   },
 ];
 
