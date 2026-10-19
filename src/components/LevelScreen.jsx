@@ -1,21 +1,36 @@
 // The puzzle screen for a level or a lesson: the worksheet, the letter count margin, the hints, undo and a status line.
 // The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
 // A lesson (kind: 'lesson') may show the alphabet strip instead of the letter count, and may have no hints.
+// A binary level draws the message as tape with a ruler, and may show a sum box for the selected code.
+// A level may give free letters: they are filled in red, cannot be changed, and are never saved.
 // A first visit may also run a spotlight tour over the screen (tourSteps).
 // Every lesson has a link to skip its whole set and go straight to the levels (onSkipLessons).
 import { useState, useEffect, useRef } from 'react';
-import { buildWords, listSymbols, isComplete, isSolvedBy, findClashes, nextBlankIndex } from '../game/worksheet.js';
+import {
+  buildWords,
+  listSymbols,
+  isComplete,
+  isSolvedBy,
+  findClashes,
+  nextBlankIndex,
+  givenGuesses,
+} from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
 import { playSound } from '../game/sound.js';
 import { Worksheet } from './Worksheet.jsx';
 import { LetterCount } from './LetterCount.jsx';
 import { LetterPad } from './LetterPad.jsx';
 import { AlphabetStrip } from './AlphabetStrip.jsx';
+import { TapeRuler } from './TapeRuler.jsx';
+import { BinarySum } from './BinarySum.jsx';
 import { Tour } from './Tour.jsx';
 import { HintList } from './HintList.jsx';
 
 // Must match the length of the shake animation in app.css.
 const SHAKE_MS = 200;
+
+// The binary alphabet strip stays hidden until the last hint has been used.
+const HINTS_BEFORE_BINARY_STRIP = 3;
 
 // Saved guesses can be missing, or broken in an old or damaged save. Anything that is not
 // a plain { symbol: letter } object counts as "no guesses yet".
@@ -40,8 +55,12 @@ export function LevelScreen({
   onSkipLessons,
 }) {
   const [guesses, setGuesses] = useState(() => startingGuesses(savedGuesses));
-  // The first cell is selected when the level opens.
-  const [selected, setSelected] = useState(0);
+  // The first cell that has no letter yet is selected when the level opens.
+  const [selected, setSelected] = useState(() => {
+    const startingSymbols = listSymbols(buildWords(level));
+    const shownAtStart = { ...startingGuesses(savedGuesses), ...givenGuesses(level) };
+    return nextBlankIndex(startingSymbols, shownAtStart, startingSymbols.length - 1);
+  });
   // Earlier steps, newest last, so Undo can step back. Each step is { guesses, selected }:
   // the guesses before a change and the cell that was selected then. Only kept for this visit.
   const [history, setHistory] = useState([]);
@@ -50,6 +69,8 @@ export function LevelScreen({
   // Which step of the tour is showing. The tour shows while there are steps left.
   const [tourStep, setTourStep] = useState(0);
   const worksheetRef = useRef(null);
+  // The ruler measures the tape sheet's words, so it needs its own ref on the element it sits in.
+  const tapeSheetRef = useRef(null);
   // Start over asks first: while this is true, "Clear every letter?" shows instead of the Start over link.
   const [confirmingStartOver, setConfirmingStartOver] = useState(false);
   const startOverRef = useRef(null);
@@ -58,6 +79,11 @@ export function LevelScreen({
 
   const words = buildWords(level);
   const symbols = listSymbols(words);
+  // Free letters win over any saved guess for the same coded letter. They live only here, never in `guesses`,
+  // so Undo and Start over (which only use `guesses`) can never take them away.
+  const given = givenGuesses(level);
+  const shownGuesses = { ...guesses, ...given };
+  const isBinary = level.cipher === 'binary';
   const selectedSymbol = symbols[selected];
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
@@ -109,23 +135,28 @@ export function LevelScreen({
   }
 
   function handleWrite(letter) {
+    if (given[selectedSymbol]) {
+      setMessage('That letter was given.');
+      return;
+    }
     // A tour step that asks the player to type moves on as soon as they do.
     if (showTour && currentTourStep.waitForTyping) {
       setTourStep(tourStep + 1);
     }
     // A new guess moves on to the next empty cell, so filling in stays quick.
     // Fixing a letter that was already there stays put, so the player can try again without clicking back.
-    const isNewGuess = !guesses[selectedSymbol];
+    const isNewGuess = !shownGuesses[selectedSymbol];
     const newGuesses = { ...guesses, [selectedSymbol]: letter };
+    const newShown = { ...newGuesses, ...given };
     // This save must happen before onSolved below: solving clears the level's saved guesses,
     // and a save after it would bring them back.
     changeGuesses(newGuesses);
     if (isNewGuess) {
-      setSelected(nextBlankIndex(symbols, newGuesses, selected));
+      setSelected(nextBlankIndex(symbols, newShown, selected));
     }
 
     // The check happens right here (not in an effect), so a solve is reported exactly once.
-    if (isSolvedBy(level, newGuesses)) {
+    if (isSolvedBy(level, newShown)) {
       if (sound) {
         playSound('solve');
       }
@@ -136,7 +167,7 @@ export function LevelScreen({
       onSolved(); // must come after the save above, see the comment there
       return;
     }
-    if (isComplete(symbols, newGuesses)) {
+    if (isComplete(symbols, newShown)) {
       if (sound) {
         playSound('wrong');
       }
@@ -147,7 +178,7 @@ export function LevelScreen({
     if (sound) {
       playSound('write');
     }
-    const clashes = findClashes(newGuesses);
+    const clashes = findClashes(newShown);
     if (clashes.length > 0) {
       setMessage(`You've used ${clashes[0]} for two different coded letters.`);
     } else {
@@ -165,6 +196,10 @@ export function LevelScreen({
   }
 
   function handleErase() {
+    if (given[selectedSymbol]) {
+      setMessage('That letter was given.');
+      return;
+    }
     if (!guesses[selectedSymbol]) {
       return;
     }
@@ -197,7 +232,7 @@ export function LevelScreen({
     }
     focusSelectedCell(); // the confirm buttons are about to disappear
     changeGuesses({});
-    setSelected(0);
+    setSelected(nextBlankIndex(symbols, given, symbols.length - 1));
     setMessage('Started over. Undo brings your letters back.');
   }
 
@@ -229,6 +264,23 @@ export function LevelScreen({
     onHint();
   }
 
+  function renderWorksheet() {
+    return (
+      <Worksheet
+        words={words}
+        guesses={shownGuesses}
+        selected={selected}
+        shaking={shaking}
+        tape={isBinary}
+        givenSymbols={Object.keys(given)}
+        onSelect={setSelected}
+        onWrite={handleWrite}
+        onErase={handleErase}
+        onUndo={handleUndo}
+      />
+    );
+  }
+
   return (
     <section className="level">
       <button type="button" className="link-button" onClick={onBack}>
@@ -246,23 +298,24 @@ export function LevelScreen({
         </button>
       )}
 
-      {/* With the strip there is no letter count margin, so the worksheet gets the full width. */}
-      <div className={level.showStrip ? 'level-body level-body-single' : 'level-body'}>
+      {/* With the strip or the tape there is no letter count margin, so the worksheet gets the full width. */}
+      <div className={level.showStrip || isBinary ? 'level-body level-body-single' : 'level-body'}>
         <div className="level-main">
           <div ref={worksheetRef} data-tour="worksheet">
-            <Worksheet
-              words={words}
-              guesses={guesses}
-              selected={selected}
-              shaking={shaking}
-              onSelect={setSelected}
-              onWrite={handleWrite}
-              onErase={handleErase}
-              onUndo={handleUndo}
-            />
+            {isBinary ? (
+              <div className="tape-sheet" ref={tapeSheetRef}>
+                <TapeRuler sheetRef={tapeSheetRef} words={words} />
+                {renderWorksheet()}
+              </div>
+            ) : (
+              renderWorksheet()
+            )}
           </div>
 
+          {isBinary && level.showSum && <BinarySum code={selectedSymbol} />}
+
           {level.showStrip && <AlphabetStrip cipher={level.cipher} shift={level.key} />}
+          {isBinary && hintsUsed >= HINTS_BEFORE_BINARY_STRIP && <AlphabetStrip cipher="binary" />}
 
           <LetterPad onWrite={handleWrite} onErase={handleErase} />
 
@@ -318,7 +371,7 @@ export function LevelScreen({
           )}
         </div>
 
-        {!level.showStrip && <LetterCount symbols={symbols} guesses={guesses} />}
+        {!level.showStrip && !isBinary && <LetterCount symbols={symbols} guesses={shownGuesses} />}
       </div>
 
       {showTour && <Tour steps={tourSteps} stepIndex={tourStep} onNext={handleTourNext} onSkip={finishTour} />}

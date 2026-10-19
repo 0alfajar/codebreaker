@@ -5,6 +5,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LevelScreen } from './LevelScreen.jsx';
 import { getLevel, LEVELS } from '../game/levels.js';
+import { substitute } from '../game/ciphers.js';
 import { getLesson, LESSONS } from '../game/lessons.js';
 import { TOURS } from '../game/tours.js';
 import { clickCell, solveLevel1 } from '../test/solveLevel1.js';
@@ -46,6 +47,61 @@ describe('LevelScreen', () => {
       expect(container.textContent.toLowerCase()).not.toContain(level.cipher);
       unmount();
     }
+  });
+
+  it('shows a binary level as tape with a ruler and no letter count', () => {
+    showLevelOne({ level: getLevel(41) });
+    expect(document.querySelector('[data-tour="ruler"]')).toBeInTheDocument();
+    expect(screen.queryByText('Letter count')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Coded 1 0 1 0 0,/ }).length).toBeGreaterThan(0); // T
+  });
+
+  it('shows the binary strip only after the third hint', () => {
+    const { unmount } = showLevelOne({ level: getLevel(41), hintsUsed: 2 });
+    expect(screen.queryByText('Every letter became a number in 0s and 1s:')).not.toBeInTheDocument();
+    unmount();
+    showLevelOne({ level: getLevel(41), hintsUsed: 3 });
+    expect(screen.getByText('Every letter became a number in 0s and 1s:')).toBeInTheDocument();
+  });
+
+  it('fills in the free letters in red and starts on the first empty cell', () => {
+    const level = getLevel(51);
+    showLevelOne({ level });
+    const codedT = substitute('T', level.key);
+    expect(screen.getAllByRole('button', { name: `Coded ${codedT}, given T` }).length).toBeGreaterThan(0);
+    expect(document.querySelector('button.cell[tabindex="0"]')).not.toHaveClass('cell-given');
+  });
+
+  it('never changes a free letter by typing, erasing or starting over', async () => {
+    const level = getLevel(51);
+    const { props } = showLevelOne({ level });
+    const codedT = substitute('T', level.key);
+    await userEvent.click(screen.getAllByRole('button', { name: `Coded ${codedT}, given T` })[0]);
+    await userEvent.keyboard('x');
+    expect(screen.getByRole('status')).toHaveTextContent('That letter was given.');
+    await userEvent.keyboard('{Backspace}');
+    expect(screen.getAllByRole('button', { name: `Coded ${codedT}, given T` }).length).toBeGreaterThan(0);
+    expect(props.onGuessesChange).not.toHaveBeenCalled();
+  });
+
+  it('ignores a saved guess on a free letter', () => {
+    const level = getLevel(51);
+    const codedT = substitute('T', level.key);
+    showLevelOne({ level, savedGuesses: { [codedT]: 'Q' } });
+    expect(screen.getAllByRole('button', { name: `Coded ${codedT}, given T` }).length).toBeGreaterThan(0);
+  });
+
+  it('warns when a free letter is used again for another code', async () => {
+    showLevelOne({ level: getLevel(51) });
+    document.querySelector('button.cell[tabindex="0"]').focus(); // the selected cell is an empty one
+    await userEvent.keyboard('t');
+    expect(screen.getByRole('status')).toHaveTextContent("You've used T for two different coded letters.");
+  });
+
+  it('solves a swap level when the player fills every cell that was not given', async () => {
+    const { props } = showLevelOne({ level: getLevel(51) });
+    await solvePuzzle(getLevel(51));
+    expect(props.onSolved).toHaveBeenCalledTimes(1);
   });
 
   it('calls onSolved exactly once when every letter is right', async () => {
