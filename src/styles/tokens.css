@@ -22,6 +22,11 @@
   --space-6: 2rem;
 
   --radius: 2px;
+
+  /* The binary tape digits and the 16-8-4-2-1 ruler beside them share these two numbers,
+     in rem, so every ruler row lines up exactly with its tape digit. */
+  --tape-digit-size: 1rem;
+  --tape-digit-line: 1.5rem;
 }
 
 * {

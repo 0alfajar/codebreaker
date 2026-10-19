@@ -85,4 +85,15 @@ describe('Worksheet', () => {
     const clashing = cells.filter((b) => b.classList.contains('cell-clash'));
     expect(clashing).toHaveLength(4 + 2);
   });
+
+  it('draws a binary code top to bottom and reads its digits one by one', () => {
+    showWorksheet({ words: [[{ type: 'symbol', symbol: '01001' }]], guesses: { '01001': 'I' }, tape: true });
+    const cell = screen.getByRole('button', { name: 'Coded 0 1 0 0 1, guess I' });
+    expect(cell.querySelectorAll('.cell-tape span')).toHaveLength(5);
+  });
+
+  it('marks a free letter as given', () => {
+    showWorksheet({ words: [[{ type: 'symbol', symbol: 'Q' }]], guesses: { Q: 'T' }, givenSymbols: ['Q'] });
+    expect(screen.getByRole('button', { name: 'Coded Q, given T' })).toHaveClass('cell-given');
+  });
 });

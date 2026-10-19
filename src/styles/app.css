@@ -531,6 +531,26 @@
   line-height: 1.4;
 }
 
+/* Binary tape: one digit per row, top to bottom. The ruler reuses the same size and line height. */
+.cell-tape-holder {
+  min-width: 0;
+}
+
+.cell-tape {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-tape span {
+  font-size: var(--tape-digit-size);
+  line-height: var(--tape-digit-line);
+}
+
+/* A free letter: the game wrote it, so it is in red pencil. */
+.cell-given .cell-guess {
+  color: var(--red);
+}
+
 /* A clash: a small red pencil mark under the guess. */
 .cell-clash .cell-guess {
   text-decoration: underline wavy var(--red);

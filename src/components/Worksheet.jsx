@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { listSymbols, findClashes } from '../game/worksheet.js';
 
-export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite, onErase, onUndo }) {
+export function Worksheet({ words, guesses, selected, shaking, tape, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
   const symbols = listSymbols(words);
   const selectedSymbol = symbols[selected];
@@ -75,7 +75,13 @@ export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite
             const guess = guesses[token.symbol];
             const classes = ['cell'];
             if (token.symbol === selectedSymbol) classes.push('red-circle');
+            const isGiven = givenSymbols.includes(token.symbol);
+            if (isGiven) classes.push('cell-given');
+            if (tape) classes.push('cell-tape-holder');
             if (guess && clashes.includes(guess)) classes.push('cell-clash');
+            // A binary code is read digit by digit. A free letter is "given", not guessed.
+            const spokenSymbol = tape ? token.symbol.split('').join(' ') : token.symbol;
+            const guessWords = !guess ? 'no guess' : isGiven ? `given ${guess}` : `guess ${guess}`;
             return (
               <button
                 type="button"
@@ -83,7 +89,7 @@ export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite
                 className={classes.join(' ')}
                 tabIndex={index === selected ? 0 : -1}
                 data-index={index}
-                aria-label={`Coded ${token.symbol}, ${guess ? `guess ${guess}` : 'no guess'}`}
+                aria-label={`Coded ${spokenSymbol}, ${guessWords}`}
                 onClick={(event) => {
                   event.currentTarget.focus(); // Safari does not focus buttons on click
                   onSelect(index);
@@ -91,7 +97,15 @@ export function Worksheet({ words, guesses, selected, shaking, onSelect, onWrite
               >
                 <span className="cell-guess pencil">{guess || ''}</span>
                 <span className="cell-rule" />
-                <span className="cell-symbol">{token.symbol}</span>
+                {tape ? (
+                  <span className="cell-symbol cell-tape">
+                    {token.symbol.split('').map((digit, digitIndex) => (
+                      <span key={digitIndex}>{digit}</span>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="cell-symbol">{token.symbol}</span>
+                )}
               </button>
             );
           })}
