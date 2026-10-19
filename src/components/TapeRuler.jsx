@@ -29,6 +29,7 @@ export function TapeRuler({ sheetRef, words }) {
     // Words wrap onto new lines when the window changes size, so measure again.
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
+  // `words` is rebuilt on every LevelScreen render, so the ruler measures again after every change on the sheet (this also covers web fonts finishing loading).
   }, [words, sheetRef, sheetIsReady]);
 
   return (

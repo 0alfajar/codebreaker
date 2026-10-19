@@ -371,7 +371,13 @@ export function LevelScreen({
           )}
         </div>
 
-        {!level.showStrip && !isBinary && <LetterCount symbols={symbols} guesses={shownGuesses} givenSymbols={Object.keys(given)} />}
+        {!level.showStrip && !isBinary && (
+          <LetterCount
+            symbols={symbols}
+            guesses={shownGuesses}
+            givenSymbols={Object.keys(given)}
+          />
+        )}
       </div>
 
       {showTour && <Tour steps={tourSteps} stepIndex={tourStep} onNext={handleTourNext} onSkip={finishTour} />}

@@ -275,9 +275,13 @@ export const LESSONS = [
     given: ['O', 'N', 'P', 'D'],
     plaintext: "I think it's a trap, so don't go to the drop alone.",
     showStrip: false,
-    hints: swapHints(KEY_16, ['E', 'H', 'R']),
+    hints: [
+      'A one-letter word is almost always A or I.',
+      "A letter after an apostrophe, like in it's or don't, is usually S or T.",
+      swapHints(KEY_16, ['E', 'H', 'R'])[2],
+    ],
     tourId: null,
-    learned: 'Next: real messages, with fewer letters given each time.',
+    learned: 'One-letter words and the letter after an apostrophe give a lot away. Next: real messages, with fewer letters given each time.',
   },
 ];
 

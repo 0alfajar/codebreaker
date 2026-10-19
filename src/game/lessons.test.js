@@ -1,4 +1,5 @@
-// Tests the lesson data: the right ids, hints only where there is no strip, and a repeated letter for the tour.
+// Tests the lesson data: the right ids, hints only where there is no strip, a repeated letter for the tour,
+// the tour's cell 6 being I, the free letters, and lesson 16's hints (which teach the apostrophe rule).
 import { describe, it, expect } from 'vitest';
 import { LESSONS, getLesson } from './lessons.js';
 import { buildWords, listSymbols } from './worksheet.js';
@@ -16,6 +17,15 @@ describe('lessons', () => {
     expect(LESSONS.map((lesson) => lesson.set)).toEqual([
       'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap',
     ]);
+  });
+
+  it('teaches the apostrophe rule in lesson 16 without naming the cipher', () => {
+    const hints = getLesson('lesson-16').hints;
+    expect(hints).toHaveLength(3);
+    expect(hints.some((hint) => hint.includes('apostrophe'))).toBe(true);
+    const text = hints.join(' ').toLowerCase();
+    expect(text).not.toContain('binary');
+    expect(text).not.toContain('substitution');
   });
 
   it('gives lessons with a strip or sum box no hints, lesson 15 none, and every other lesson 3 hints', () => {

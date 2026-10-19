@@ -82,6 +82,19 @@ describe('LevelScreen', () => {
     await userEvent.keyboard('{Backspace}');
     expect(screen.getAllByRole('button', { name: `Coded ${codedT}, given T` }).length).toBeGreaterThan(0);
     expect(props.onGuessesChange).not.toHaveBeenCalled();
+    // Now write a guess of our own, then start over: the free letters must survive.
+    await userEvent.click(screen.getAllByRole('button', { name: /no guess$/ })[0]);
+    await userEvent.keyboard('x');
+    expect(props.onGuessesChange).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    const confirmButton = screen.queryByRole('button', { name: 'Yes, start over' });
+    if (confirmButton) {
+      await userEvent.click(confirmButton);
+    }
+    expect(screen.getAllByRole('button', { name: `Coded ${codedT}, given T` }).length).toBeGreaterThan(0);
+    for (const call of props.onGuessesChange.mock.calls) {
+      expect(Object.keys(call[0])).not.toContain(codedT);
+    }
   });
 
   it('ignores a saved guess on a free letter', () => {

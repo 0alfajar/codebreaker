@@ -3,6 +3,17 @@
 import { useEffect, useRef } from 'react';
 import { listSymbols, findClashes } from '../game/worksheet.js';
 
+// What a screen reader says about a cell's letter: nothing yet, a free letter, or the player's guess.
+function spokenGuess(guess, isGiven) {
+  if (!guess) {
+    return 'no guess';
+  }
+  if (isGiven) {
+    return `given ${guess}`;
+  }
+  return `guess ${guess}`;
+}
+
 export function Worksheet({ words, guesses, selected, shaking, tape, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
   const symbols = listSymbols(words);
@@ -81,7 +92,7 @@ export function Worksheet({ words, guesses, selected, shaking, tape, givenSymbol
             if (guess && clashes.includes(guess)) classes.push('cell-clash');
             // A binary code is read digit by digit. A free letter is "given", not guessed.
             const spokenSymbol = tape ? token.symbol.split('').join(' ') : token.symbol;
-            const guessWords = !guess ? 'no guess' : isGiven ? `given ${guess}` : `guess ${guess}`;
+            const guessWords = spokenGuess(guess, isGiven);
             return (
               <button
                 type="button"
