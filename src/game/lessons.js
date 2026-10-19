@@ -1,11 +1,17 @@
-// The 12 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
+// The 16 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
 // A lesson looks like a level, so it has a cipher, key and plaintext too (buildWords reads them).
 // showStrip: whether the answer strip is shown (for a rail fence lesson, the zigzag drawing). hints: 3 strings, or null for no hint button.
+// showSum: (binary only) whether the worked sum box is shown for the selected code. Absent means false.
+// given: (substitution only) the letters shown free, like a level's given.
 // beforeLevel: the lesson is played just before the level with this id.
-// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack' or 'fence'). A player can skip a whole set.
+// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack', 'fence', 'binary' or 'swap'). A player can skip a whole set.
 // tourId: the spotlight tour that runs on this lesson, or null.
 // learned: the text on the win screen, where the cipher may finally be named.
-import { caesarHints, crackHints, fenceHints, ATBASH_HINTS, A1Z26_HINTS } from './levels.js';
+import { caesarHints, crackHints, fenceHints, swapHints, ATBASH_HINTS, A1Z26_HINTS, BINARY_HINTS } from './levels.js';
+
+// Swap keys for the two lessons: 26 different letters, none in its own place, and not used by any level.
+const KEY_15 = 'WCYRNULSQXAFDGTJBEKZMPIOVH';
+const KEY_16 = 'BLIXZVYTOCJUDHSGRNWAMEFQPK';
 
 export const LESSONS = [
   {
@@ -202,6 +208,76 @@ export const LESSONS = [
     hints: fenceHints(3),
     tourId: null,
     learned: 'No drawing needed. Next: real zigzag messages, first on two rows, then on three.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-13',
+    number: 13,
+    set: 'binary',
+    world: 5,
+    beforeLevel: 41,
+    category: 'Count in 0s and 1s',
+    cipher: 'binary',
+    key: null,
+    plaintext: 'A chef hid a big fig cake.',
+    showStrip: false,
+    showSum: true,
+    hints: null,
+    tourId: 'binary1',
+    learned:
+      'That was binary: every letter became its number, written in 0s and 1s. Computers store everything this way.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-14',
+    number: 14,
+    set: 'binary',
+    world: 5,
+    beforeLevel: 41,
+    category: 'Count in 0s and 1s',
+    cipher: 'binary',
+    key: null,
+    plaintext: 'Zero and one can spell any word you like.',
+    showStrip: false,
+    hints: BINARY_HINTS,
+    tourId: null,
+    learned: 'Next: real messages in 0s and 1s. The ruler stays with you.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-15',
+    number: 15,
+    set: 'swap',
+    world: 6,
+    beforeLevel: 51,
+    category: 'Swapped letters',
+    cipher: 'substitution',
+    key: KEY_15,
+    given: ['T', 'S', 'O', 'N', 'L', 'D', 'B', 'W'],
+    plaintext: 'The best spies leave their notes where nobody would ever look.',
+    showStrip: false,
+    hints: null,
+    tourId: 'swap1',
+    learned:
+      'That was a substitution cipher: every letter swapped for another, with no pattern. Counting letters is how you crack it.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-16',
+    number: 16,
+    set: 'swap',
+    world: 6,
+    beforeLevel: 51,
+    category: 'Swapped letters',
+    cipher: 'substitution',
+    key: KEY_16,
+    // Not A, I, S or T: this lesson teaches one-letter words and apostrophes.
+    given: ['O', 'N', 'P', 'D'],
+    plaintext: "I think it's a trap, so don't go to the drop alone.",
+    showStrip: false,
+    hints: swapHints(KEY_16, ['E', 'H', 'R']),
+    tourId: null,
+    learned: 'Next: real messages, with fewer letters given each time.',
   },
 ];
 

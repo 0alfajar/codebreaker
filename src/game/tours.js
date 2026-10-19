@@ -90,4 +90,31 @@ export const TOURS = {
       text: 'Now three rows. The zigzag goes down to the bottom row, back up to the top, and down again.',
     },
   ],
+  binary1: [
+    {
+      targets: ['[data-tour="worksheet"]'],
+      text: 'New code: each letter is now a number made of 0s and 1s, written top to bottom.',
+    },
+    {
+      targets: ['[data-tour="ruler"]'],
+      text: 'Add the numbers next to every 1. For 01001 that is 8 and 1, which makes 9: the ninth letter, I.',
+    },
+    {
+      // Cell 6 is the I of "hid", code 01001.
+      targets: ['button.cell[data-index="6"]', '[data-tour="sum"]', '.letter-pad'],
+      text: 'This box adds it up for you. Type the letter.',
+      waitForTyping: true,
+      selectCell: 6,
+    },
+  ],
+  swap1: [
+    {
+      targets: ['[data-tour="worksheet"]'],
+      text: 'New code: every letter is swapped for another, with no pattern. The red letters are free, to get you started.',
+    },
+    {
+      targets: ['.letter-count'],
+      text: 'Count the letters. The most common coded letter is probably E.',
+    },
+  ],
 };

@@ -25,7 +25,9 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 | 2 Static | Atbash (mirrored alphabet), then A1Z26 (letters as numbers 1–26) | 4 | 11–20 |
 | 3 Night Watch | Caesar shift with bigger shifts, and you find the shift yourself | 2 | 21–30 |
 | 4 Relay | Rail fence (letters written in a zigzag across 2 or 3 rows) | 3 | 31–40 |
-| 5–10 | Coming soon | — | — |
+| 5 Pulse | Binary (letters as numbers written in 0s and 1s) | 2 | 41–50 |
+| 6 Dead Drop | Substitution (every letter swapped for another, with free letters to start) | 2 | 51–60 |
+| 7–10 | Coming soon | — | — |
 
 ## Tech stack
 
@@ -80,6 +82,8 @@ Each `*.test.js(x)` file sits next to the code it tests.
 | `LetterCount.jsx` | The margin that counts how often each coded letter appears |
 | `LetterPad.jsx` | On-screen A–Z keys for phones and tablets |
 | `AlphabetStrip.jsx` | The real-to-coded alphabet shown in early lessons |
+| `TapeRuler.jsx` | The 16-8-4-2-1 ruler beside binary messages |
+| `BinarySum.jsx` | The worked sum for the selected code in the first binary lesson |
 | `Tour.jsx` | Spotlight tour: dims the page and explains one part at a time |
 | `WinScreen.jsx` / `LessonWin.jsx` | Shown after solving a level or a lesson |
 | `Dialog.jsx` | Shared dialog with focus handling and Escape to close |

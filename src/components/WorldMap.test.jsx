@@ -92,15 +92,19 @@ describe('WorldMap', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('shows worlds 3 and 4 with their lessons and levels, and world 5 as not written yet', () => {
+  it('shows worlds 3 and 4 with their lessons and levels, worlds 5 and 6 with theirs, and world 7 as not written yet', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
     const worldThree = screen.getByText('3 Night Watch').closest('section');
     expect(within(worldThree).getAllByRole('button')).toHaveLength(12);
     const worldFour = screen.getByText('4 Relay').closest('section');
     expect(within(worldFour).getAllByRole('button')).toHaveLength(13);
     const worldFive = screen.getByText('5 Pulse').closest('section');
-    expect(within(worldFive).getByText('Not written yet')).toBeInTheDocument();
-    expect(within(worldFive).queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getAllByRole('button')).toHaveLength(52);
+    expect(within(worldFive).getAllByRole('button')).toHaveLength(12);
+    const worldSix = screen.getByText('6 Dead Drop').closest('section');
+    expect(within(worldSix).getAllByRole('button')).toHaveLength(12);
+    const worldSeven = screen.getByText('7 Glyphs').closest('section');
+    expect(within(worldSeven).getByText('Not written yet')).toBeInTheDocument();
+    expect(within(worldSeven).queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getAllByRole('button')).toHaveLength(76);
   });
 });

@@ -147,9 +147,9 @@ describe("levels", () => {
 });
 
 describe("worlds", () => {
-  it("lists 10 worlds with only worlds 1 to 4 available", () => {
+  it("lists 10 worlds with only worlds 1 to 6 available", () => {
     expect(WORLDS).toHaveLength(10);
     const availableIds = WORLDS.filter((world) => world.available).map((world) => world.id);
-    expect(availableIds).toEqual([1, 2, 3, 4]);
+    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });

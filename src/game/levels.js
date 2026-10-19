@@ -686,14 +686,14 @@ export const LEVELS = [
   },
 ];
 
-// Worlds 1 to 4 are playable in this release; the rest show as coming soon.
+// Worlds 1 to 6 are playable in this release; the rest show as coming soon.
 export const WORLDS = [
   { id: 1, name: "First Contact", available: true },
   { id: 2, name: "Static", available: true },
   { id: 3, name: "Night Watch", available: true },
   { id: 4, name: "Relay", available: true },
-  { id: 5, name: "Pulse", available: false },
-  { id: 6, name: "Dead Drop", available: false },
+  { id: 5, name: "Pulse", available: true },
+  { id: 6, name: "Dead Drop", available: true },
   { id: 7, name: "Glyphs", available: false },
   { id: 8, name: "Safehouse", available: false },
   { id: 9, name: "Double Agent", available: false },
