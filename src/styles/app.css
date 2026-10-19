@@ -1138,6 +1138,16 @@
   padding-left: 1.75rem;
 }
 
+/* The ruler's lines are placed absolutely, so the ruler itself would have no size.
+   Filling the left margin gives the tour's spotlight something to light up. */
+.tape-ruler {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1.75rem;
+}
+
 .tape-ruler-line {
   position: absolute;
   left: 0;
