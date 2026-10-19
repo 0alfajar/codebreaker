@@ -603,7 +603,7 @@ export const LEVELS = [
     key: KEY_53,
     given: ["T", "A", "O", "N"],
     plaintext:
-      "In the ninth century, the Arab scholar al-Kindi wrote the oldest known description of cracking codes by counting how often each letter appears.",
+      "In the ninth century, the Arab scholar al-Kindi wrote the oldest known guide to cracking a code by counting how often letters appear.",
     category: "Cryptography",
     hints: swapHints(KEY_53, ["E", "H", "R"]),
   },
@@ -636,7 +636,7 @@ export const LEVELS = [
     key: KEY_56,
     given: ["T", "A", "O"],
     plaintext:
-      "Poe's story The Gold-Bug, published in eighteen forty-three, shows a hero cracking a pirate's coded message by noticing that E is the most common letter.",
+      "Poe's story The Gold-Bug, published in eighteen forty-three, shows a hero cracking a pirate's coded message by working out which symbol appears most often.",
     category: "Books",
     hints: swapHints(KEY_56, ["E", "H", "R"]),
   },
@@ -669,7 +669,7 @@ export const LEVELS = [
     key: KEY_59,
     given: ["T", "A"],
     plaintext:
-      "The codebreaker for King Henry the Fourth of France read secret Spanish letters so easily that Spain complained to the Pope that he must be using black magic.",
+      "The codebreaker for King Henry the Fourth of France read secret Spanish letters so easily that Spain complained to the Pope that he must be a sorcerer.",
     category: "History",
     hints: swapHints(KEY_59, ["E", "H", "R"]),
   },

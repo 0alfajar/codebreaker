@@ -122,6 +122,17 @@ describe("levels", () => {
     });
   });
 
+  it("gives every swap level at least one one-letter word, and every one-letter word is A or I", () => {
+    LEVELS.filter((level) => level.cipher === "substitution").forEach((level) => {
+      const oneLetterWords = level.plaintext
+        .split(/\s+/)
+        .map((word) => word.replace(/[^A-Za-z]/g, "").toUpperCase())
+        .filter((word) => word.length === 1);
+      expect(oneLetterWords.length).toBeGreaterThan(0);
+      oneLetterWords.forEach((word) => expect(["A", "I"]).toContain(word));
+    });
+  });
+
   it("names three real letters in the last hint of a swap level", () => {
     const level = getLevel(51);
     expect(level.hints[2]).toBe(
