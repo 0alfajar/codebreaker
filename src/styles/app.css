@@ -533,8 +533,11 @@
 
 /* Binary tape: one digit per row, top to bottom. The ruler reuses the same size and line height. */
 /* The normal cell is 26px wide; a tape cell is one digit wide so long words fit a 360px phone. */
+/* One fixed width for every tape cell, just wide enough for the widest pencil guess (W, about 18.5px with padding).
+   An empty cell and a filled cell are then the same width, so words never jump to the next line while typing. */
 .cell-tape-holder {
   min-width: 0;
+  width: 1.2rem;
 }
 
 .cell-tape {
