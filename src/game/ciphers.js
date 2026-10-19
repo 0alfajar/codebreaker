@@ -1,4 +1,4 @@
-// The four ciphers used by the game, plus encrypt() which picks one for a level.
+// The six ciphers used by the game, plus encrypt() which picks one for a level.
 
 const ALPHABET_SIZE = 26;
 const UPPERCASE_A = 65; // character code of "A"
@@ -105,6 +105,53 @@ export function railFence(text, rows) {
   return rowTexts.join(" ");
 }
 
+// One letter (either case) as its place in the alphabet (A=1 ... Z=26), written in 5 binary digits.
+// Five digits are enough because 26 fits in 5 (11010). padStart adds the zeros at the front.
+export function binaryCode(letter) {
+  const place = letter.toUpperCase().charCodeAt(0) - UPPERCASE_A + 1;
+  return place.toString(2).padStart(5, "0");
+}
+
+// Every letter becomes its 5-digit code. Codes inside a word are separated by a space,
+// words are separated by " / ", and other characters (like "," or ".") stay where they are.
+export function binary(text) {
+  let result = "";
+  let previousWasLetter = false;
+  for (const character of text) {
+    if (alphabetStart(character) !== null) {
+      if (previousWasLetter) {
+        result += " ";
+      }
+      result += binaryCode(character);
+      previousWasLetter = true;
+    } else if (character === " ") {
+      result += " / ";
+      previousWasLetter = false;
+    } else {
+      result += character;
+      previousWasLetter = false;
+    }
+  }
+  return result;
+}
+
+// Swaps each letter using a key of 26 uppercase letters: the letter at alphabet position i
+// becomes key[i]. Case and non-letters are kept.
+export function substitute(text, key) {
+  let result = "";
+  for (const character of text) {
+    const start = alphabetStart(character);
+    if (start === null) {
+      result += character;
+    } else {
+      const swapped = key[character.charCodeAt(0) - start];
+      // Keep the original case: the key is uppercase, so lowercase letters need converting.
+      result += start === LOWERCASE_A ? swapped.toLowerCase() : swapped;
+    }
+  }
+  return result;
+}
+
 export function encrypt(level) {
   if (level.cipher === "caesar") {
     return caesar(level.plaintext, level.key);
@@ -118,10 +165,30 @@ export function encrypt(level) {
   if (level.cipher === "railfence") {
     return railFence(level.plaintext, level.key);
   }
+  if (level.cipher === "binary") {
+    return binary(level.plaintext);
+  }
+  if (level.cipher === "substitution") {
+    return substitute(level.plaintext, level.key);
+  }
   throw new Error("Unknown cipher: " + level.cipher);
 }
 
 // The player-facing name of each cipher, shown on the win screen only.
-export const CIPHER_NAMES = { caesar: "Caesar shift", atbash: "Atbash", a1z26: "A1Z26", railfence: "rail fence" };
+export const CIPHER_NAMES = {
+  caesar: "Caesar shift",
+  atbash: "Atbash",
+  a1z26: "A1Z26",
+  railfence: "rail fence",
+  binary: "binary code",
+  substitution: "substitution cipher",
+};
 // "a" or "an" before each name, as it is said out loud: "an Atbash", "an A1Z26" (ay-one), "a Caesar shift".
-export const CIPHER_ARTICLES = { caesar: "a", atbash: "an", a1z26: "an", railfence: "a" };
+export const CIPHER_ARTICLES = {
+  caesar: "a",
+  atbash: "an",
+  a1z26: "an",
+  railfence: "a",
+  binary: "a",
+  substitution: "a",
+};

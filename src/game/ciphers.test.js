@@ -1,6 +1,6 @@
-// Tests for the four ciphers (Caesar, Atbash, A1Z26, rail fence) and the encrypt helper.
+// Tests for the six ciphers (Caesar, Atbash, A1Z26, rail fence, binary, substitution) and the encrypt helper.
 import { describe, it, expect } from "vitest";
-import { caesar, atbash, a1z26, railFence, zigzagRow, encrypt } from "./ciphers.js";
+import { caesar, atbash, a1z26, railFence, zigzagRow, binaryCode, binary, substitute, encrypt } from "./ciphers.js";
 
 describe("caesar", () => {
   it("shifts letters forward and keeps case and punctuation", () => {
@@ -64,5 +64,27 @@ describe("rail fence", () => {
 
   it("is used by encrypt with the level key as the number of rows", () => {
     expect(encrypt({ cipher: "railfence", key: 2, plaintext: "Hello" })).toBe("HLO EL");
+  });
+});
+
+describe("binary and substitution", () => {
+  it("writes each letter as its place in the alphabet in 5 binary digits", () => {
+    expect(binaryCode("A")).toBe("00001");
+    expect(binaryCode("i")).toBe("01001");
+    expect(binaryCode("Z")).toBe("11010");
+  });
+
+  it("writes a binary message with spaces between codes and slashes between words", () => {
+    expect(binary("Hi, Al.")).toBe("01000 01001, / 00001 01100.");
+  });
+
+  it("swaps every letter using the key and keeps case and punctuation", () => {
+    const key = "BCDEFGHIJKLMNOPQRSTUVWXYZA"; // every letter one along
+    expect(substitute("Zoe's map.", key)).toBe("Apf't nbq.");
+  });
+
+  it("encrypts binary and substitution levels", () => {
+    expect(encrypt({ cipher: "binary", key: null, plaintext: "Ab" })).toBe("00001 00010");
+    expect(encrypt({ cipher: "substitution", key: "BCDEFGHIJKLMNOPQRSTUVWXYZA", plaintext: "Ab" })).toBe("Bc");
   });
 });
