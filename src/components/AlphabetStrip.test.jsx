@@ -63,3 +63,11 @@ describe('AlphabetStrip', () => {
     expect(tapes[25].textContent).toBe('11010');
   });
 });
+
+describe('AlphabetStrip for the keyword code', () => {
+  it('shows how many steps each keyword letter moves', () => {
+    const { container } = render(<AlphabetStrip cipher="vigenere" />);
+    expect(column(container, 0)).toEqual(['A', '0']);
+    expect(column(container, 25)).toEqual(['Z', '25']);
+  });
+});

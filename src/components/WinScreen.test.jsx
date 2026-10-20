@@ -96,3 +96,12 @@ describe('WinScreen', () => {
     expect(screen.getByText('You cracked a Pigpen cipher.')).toBeInTheDocument();
   });
 });
+
+describe('WinScreen after a keyword level', () => {
+  it('names the keyword and the cipher', () => {
+    const keywordLevel = { id: 71, world: 8, cipher: 'vigenere', key: 'CAT', plaintext: 'Meet me.', category: 'Test', hints: ['one', 'two', 'three'] };
+    showWinScreen({ level: keywordLevel, hintsUsed: 0, run: 1 });
+    expect(screen.getByText('The keyword was CAT.')).toBeInTheDocument();
+    expect(screen.getByText('You cracked a Vigenère cipher.')).toBeInTheDocument();
+  });
+});

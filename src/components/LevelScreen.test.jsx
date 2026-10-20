@@ -482,3 +482,59 @@ describe('LevelScreen with shapes', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not quite. Check each shape against the drawing.');
   });
 });
+
+// A small made-up keyword level. Coded: OEXV MX. Cells: 1:O 2:E 3:X 1:V 2:M 3:X.
+const keywordLevel = { id: 71, world: 8, cipher: 'vigenere', key: 'CAT', plaintext: 'Meet me.', category: 'Test', hints: ['one', 'two', 'three'] };
+
+describe('LevelScreen with a keyword', () => {
+  it('decodes the whole group from one guess and saves the keyword letter', async () => {
+    const { props } = showLevelOne({ level: keywordLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Coded O, group 1, no guess' }));
+    await userEvent.keyboard('M');
+    expect(screen.getByRole('button', { name: 'Coded V, group 1, guess T' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keyword letter 1, C' })).toBeInTheDocument();
+    expect(props.onGuessesChange).toHaveBeenLastCalledWith({ 'group-1': 'C' });
+    expect(screen.getByRole('status')).toHaveTextContent('Every letter in group 1 changed.');
+  });
+
+  it('sets a group from a keyword box, also from the letter pad', async () => {
+    showLevelOne({ level: keywordLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 3, blank' }));
+    await userEvent.click(screen.getByRole('button', { name: 'T' }));
+    expect(screen.getAllByRole('button', { name: 'Coded X, group 3, guess E' })).toHaveLength(2);
+  });
+
+  it('clears the whole group on erase, and Undo brings it back', async () => {
+    showLevelOne({ level: keywordLevel, savedGuesses: { 'group-1': 'C' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Coded V, group 1, guess T' }));
+    await userEvent.keyboard('{Backspace}');
+    expect(screen.getByRole('button', { name: 'Coded O, group 1, no guess' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Group 1 is blank again.');
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('button', { name: 'Coded O, group 1, guess M' })).toBeInTheDocument();
+  });
+
+  it('solves when every group is right, with no clash warning on the way', async () => {
+    const onSolved = vi.fn();
+    showLevelOne({ level: keywordLevel, onSolved, savedGuesses: { 'group-1': 'C', 'group-2': 'A' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 3, blank' }));
+    await userEvent.keyboard('T');
+    expect(onSolved).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives no clash warning when two groups show the same letter', async () => {
+    showLevelOne({ level: keywordLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Coded O, group 1, no guess' }));
+    await userEvent.keyboard('E');
+    await userEvent.click(screen.getByRole('button', { name: 'Coded E, group 2, no guess' }));
+    await userEvent.keyboard('E');
+    expect(screen.getByRole('status').textContent).not.toContain('two different');
+  });
+
+  it('shows no letter count, and the given keyword and step strip on a lesson that has them', () => {
+    showLevelOne({ level: { ...keywordLevel, kind: 'lesson', number: 19, showKeyword: true, showStrip: true, hints: null } });
+    expect(screen.queryByText('Letter count')).not.toBeInTheDocument();
+    expect(screen.getByText('The keyword is CAT.')).toBeInTheDocument();
+    expect(screen.getByText('Each keyword letter moves its group this many steps:')).toBeInTheDocument();
+  });
+});

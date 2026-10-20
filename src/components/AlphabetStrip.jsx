@@ -4,8 +4,12 @@ import { caesar, atbash, binaryCode } from '../game/ciphers.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-// What one real letter turns into: a shifted letter, a mirrored letter, or its place in the alphabet (1-26).
+// What one real letter turns into: a shifted letter, a mirrored letter, its place in the alphabet (1-26),
+// or for the keyword code, how many steps it moves its group (A 0 ... Z 25).
 function codedFor(letter, cipher, shift) {
+  if (cipher === 'vigenere') {
+    return String(ALPHABET.indexOf(letter));
+  }
   if (cipher === 'caesar') {
     return caesar(letter, shift);
   }
@@ -25,6 +29,9 @@ function stripLabel(cipher, shift) {
   }
   if (cipher === 'binary') {
     return 'Every letter became a number in 0s and 1s:';
+  }
+  if (cipher === 'vigenere') {
+    return 'Each keyword letter moves its group this many steps:';
   }
   return 'Every letter became a number:';
 }

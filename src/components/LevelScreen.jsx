@@ -3,6 +3,8 @@
 // A lesson (kind: 'lesson') may show the alphabet strip instead of the letter count, and may have no hints.
 // A binary level draws the message as tape with a ruler, and may show a sum box for the selected code.
 // A shape (Pigpen) level draws each coded letter as a shape, and shows the key drawing instead of the strip.
+// A keyword level saves one keyword letter per group: one guess decodes every letter in that group,
+// and the keyword boxes above the message can be typed into too.
 // A level may give free letters: they are filled in red, cannot be changed, and are never saved.
 // A first visit may also run a spotlight tour over the screen (tourSteps).
 // Every lesson has a link to skip its whole set and go straight to the levels (onSkipLessons).
@@ -17,6 +19,7 @@ import {
   givenGuesses,
   symbolName,
 } from '../game/worksheet.js';
+import { shownFromKeyword, keyLetterFor, readKeywordSymbol, groupKey } from '../game/keyword.js';
 import { MAX_HINTS } from '../game/progress.js';
 import { playSound } from '../game/sound.js';
 import { Worksheet } from './Worksheet.jsx';
@@ -26,6 +29,7 @@ import { AlphabetStrip } from './AlphabetStrip.jsx';
 import { TapeRuler } from './TapeRuler.jsx';
 import { BinarySum } from './BinarySum.jsx';
 import { PigpenKey } from './PigpenKey.jsx';
+import { KeywordBoxes } from './KeywordBoxes.jsx';
 import { Tour } from './Tour.jsx';
 import { HintList } from './HintList.jsx';
 
@@ -42,6 +46,15 @@ function startingGuesses(saved) {
     return saved;
   }
   return {};
+}
+
+// What every cell shows. A keyword level works it out from the keyword letters.
+// Any other level shows the guesses, with free letters on top: they win over any saved guess for the same coded letter.
+function shownFor(level, symbols, guesses) {
+  if (level.cipher === 'vigenere') {
+    return shownFromKeyword(symbols, guesses);
+  }
+  return { ...guesses, ...givenGuesses(level) };
 }
 
 export function LevelScreen({
@@ -61,12 +74,14 @@ export function LevelScreen({
   // The first cell that has no letter yet is selected when the level opens.
   const [selected, setSelected] = useState(() => {
     const startingSymbols = listSymbols(buildWords(level));
-    const shownAtStart = { ...startingGuesses(savedGuesses), ...givenGuesses(level) };
+    const shownAtStart = shownFor(level, startingSymbols, startingGuesses(savedGuesses));
     return nextBlankIndex(startingSymbols, shownAtStart, startingSymbols.length - 1);
   });
   // Earlier steps, newest last, so Undo can step back. Each step is { guesses, selected }:
   // the guesses before a change and the cell that was selected then. Only kept for this visit.
   const [history, setHistory] = useState([]);
+  // On a keyword level, the keyword box being typed into (counted from 0), or null when a message cell is.
+  const [selectedBox, setSelectedBox] = useState(null);
   const [message, setMessage] = useState('');
   const [shaking, setShaking] = useState(false);
   // Which step of the tour is showing. The tour shows while there are steps left.
@@ -82,21 +97,24 @@ export function LevelScreen({
 
   const words = buildWords(level);
   const symbols = listSymbols(words);
-  // Free letters win over any saved guess for the same coded letter. They live only here, never in `guesses`,
-  // so Undo and Start over (which only use `guesses`) can never take them away.
+  // Free letters live only here, never in `guesses`, so Undo and Start over (which only use `guesses`)
+  // can never take them away.
   const given = givenGuesses(level);
-  const shownGuesses = { ...guesses, ...given };
+  const shownGuesses = shownFor(level, symbols, guesses);
   const isBinary = level.cipher === 'binary';
   const isShapes = level.cipher === 'pigpen';
-  // Binary and shapes never change their key, so counting letters is not the skill there: no letter count.
-  const showLetterCount = !level.showStrip && !isBinary && !isShapes;
+  const isKeyword = level.cipher === 'vigenere';
+  // Binary and shapes never change their key, and a keyword hides letter counts, so there is no letter count there.
+  const showLetterCount = !level.showStrip && !isBinary && !isShapes && !isKeyword;
   const selectedSymbol = symbols[selected];
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
   const heading = level.kind === 'lesson' ? `Lesson ${level.number}` : `Level ${level.id}`;
   // When the strip (or the shape drawing) is on screen, a wrong answer can always be checked against it.
   let wrongMessage = 'Not quite. Some letters are wrong.';
-  if (level.showStrip) {
+  if (isKeyword) {
+    wrongMessage = 'Not quite. Check each group against the keyword.';
+  } else if (level.showStrip) {
     wrongMessage = isShapes
       ? 'Not quite. Check each shape against the drawing.'
       : 'Not quite. Check each letter against the strip.';
@@ -143,6 +161,33 @@ export function LevelScreen({
     }
   }
 
+  // Picking a message cell leaves the keyword boxes.
+  function selectCell(index) {
+    setSelectedBox(null);
+    setSelected(index);
+  }
+
+  // On a keyword level: the group being worked on, from the selected box or else the selected cell (counted from 0).
+  function activeGroup() {
+    if (selectedBox !== null) {
+      return selectedBox;
+    }
+    return readKeywordSymbol(selectedSymbol).group;
+  }
+
+  // The guesses after writing a letter. On a keyword level this is the group's keyword letter: typed straight
+  // into a box, or worked out from the real letter typed into a cell.
+  function guessesWith(letter) {
+    if (!isKeyword) {
+      return { ...guesses, [selectedSymbol]: letter };
+    }
+    if (selectedBox !== null) {
+      return { ...guesses, [groupKey(selectedBox)]: letter };
+    }
+    const cell = readKeywordSymbol(selectedSymbol);
+    return { ...guesses, [groupKey(cell.group)]: keyLetterFor(cell.coded, letter) };
+  }
+
   function handleWrite(letter) {
     if (given[selectedSymbol]) {
       setMessage('That letter was given.');
@@ -154,9 +199,10 @@ export function LevelScreen({
     }
     // A new guess moves on to the next empty cell, so filling in stays quick.
     // Fixing a letter that was already there stays put, so the player can try again without clicking back.
-    const isNewGuess = !shownGuesses[selectedSymbol];
-    const newGuesses = { ...guesses, [selectedSymbol]: letter };
-    const newShown = { ...newGuesses, ...given };
+    // Typing into a keyword box never moves the cursor.
+    const isNewGuess = selectedBox === null && !shownGuesses[selectedSymbol];
+    const newGuesses = guessesWith(letter);
+    const newShown = shownFor(level, symbols, newGuesses);
     // This save must happen before onSolved below: solving clears the level's saved guesses,
     // and a save after it would bring them back.
     changeGuesses(newGuesses);
@@ -187,6 +233,10 @@ export function LevelScreen({
     if (sound) {
       playSound('write');
     }
+    if (isKeyword) {
+      setMessage(`Every letter in group ${activeGroup() + 1} changed.`);
+      return;
+    }
     const clashes = findClashes(newShown);
     if (clashes.length > 0) {
       setMessage(`You've used ${clashes[0]} for two different coded letters.`);
@@ -204,7 +254,23 @@ export function LevelScreen({
     }
   }
 
+  // On a keyword level, erasing clears the whole group, from a cell or from its box.
+  function eraseGroup() {
+    const group = activeGroup();
+    if (!guesses[groupKey(group)]) {
+      return;
+    }
+    const newGuesses = { ...guesses };
+    delete newGuesses[groupKey(group)];
+    changeGuesses(newGuesses);
+    setMessage(`Group ${group + 1} is blank again.`);
+  }
+
   function handleErase() {
+    if (isKeyword) {
+      eraseGroup();
+      return;
+    }
     if (given[selectedSymbol]) {
       setMessage('That letter was given.');
       return;
@@ -282,8 +348,9 @@ export function LevelScreen({
         shaking={shaking}
         tape={isBinary}
         glyphs={isShapes}
+        groups={isKeyword}
         givenSymbols={Object.keys(given)}
-        onSelect={setSelected}
+        onSelect={selectCell}
         onWrite={handleWrite}
         onErase={handleErase}
         onUndo={handleUndo}
@@ -311,6 +378,17 @@ export function LevelScreen({
       {/* With no letter count margin, the worksheet gets the full width. */}
       <div className={showLetterCount ? 'level-body' : 'level-body level-body-single'}>
         <div className="level-main">
+          {isKeyword && (
+            <KeywordBoxes
+              length={level.key.length}
+              keyGuesses={guesses}
+              selectedGroup={selectedBox}
+              givenKeyword={level.showKeyword ? level.key : undefined}
+              onSelect={setSelectedBox}
+              onWrite={handleWrite}
+              onErase={handleErase}
+            />
+          )}
           <div ref={worksheetRef} data-tour="worksheet">
             {isBinary ? (
               <div className="tape-sheet" ref={tapeSheetRef}>
