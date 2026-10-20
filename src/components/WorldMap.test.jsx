@@ -111,4 +111,13 @@ describe('WorldMap', () => {
     expect(within(worldNine).queryAllByRole('button')).toHaveLength(0);
     expect(screen.getAllByRole('button')).toHaveLength(100);
   });
+
+  it('opens every lesson and level with the #unlock testing address', () => {
+    window.location.hash = '#unlock';
+    render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Level 80, open' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Lesson 20, open' })).toBeEnabled();
+    expect(screen.queryAllByRole('button', { name: /locked$/ })).toHaveLength(0);
+    window.location.hash = '';
+  });
 });

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { WORLDS } from '../game/levels.js';
 import { getLesson } from '../game/lessons.js';
 import { PATH, getPuzzle, isOpen, isDone, isSkipped, currentEntry, sameEntry } from '../game/path.js';
+import { testingUnlocksAll } from '../game/devLink.js';
 import { padNumber } from '../game/format.js';
 import { Star, PencilTick } from './Icons.jsx';
 
@@ -15,7 +16,8 @@ function tileState(progress, entry) {
   if (isDone(progress, entry)) {
     return 'solved';
   }
-  if (!isOpen(progress, entry)) {
+  // While testing with "#unlock", nothing is locked.
+  if (!isOpen(progress, entry) && !testingUnlocksAll()) {
     return 'locked';
   }
   if (sameEntry(entry, currentEntry(progress))) {

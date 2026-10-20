@@ -6,7 +6,7 @@ import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
 import { getPuzzle, nextEntry, startingEntry } from './game/path.js';
 import { TOURS } from './game/tours.js';
-import { entryFromHash } from './game/devLink.js';
+import { entryFromHash, testingUnlocksAll } from './game/devLink.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
@@ -29,8 +29,8 @@ export default function App() {
   const { progress, takeHint, solve, finishLesson, skipLessons, saveGuesses, setSound, seeTour, replayTours, reset } =
     useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
-  // A testing link skips the title screen too.
-  const [started, setStarted] = useState(() => testingEntry() !== null);
+  // A testing link skips the title screen too: "#unlock" goes to the map, "#level=..." to its puzzle.
+  const [started, setStarted] = useState(() => testingEntry() !== null || testingUnlocksAll());
   // Whether the how-to-play dialog is open. It only opens when the player asks for it.
   const [showHowTo, setShowHowTo] = useState(false);
   // Whether the settings dialog is open.
@@ -61,13 +61,17 @@ export default function App() {
     mainRef.current.focus({ preventScroll: true });
   }, [screen, started]);
 
-  // Testing only: typing a new "#level=..." address while the game is open jumps there too.
+  // Testing only: typing a new "#level=..." or "#unlock" address while the game is open jumps there too.
   useEffect(() => {
     function openTestingEntry() {
       const entry = testingEntry();
       if (entry) {
         setStarted(true);
         setScreen({ name: 'puzzle', entry: entry });
+      } else if (testingUnlocksAll()) {
+        // Show the map again, so every tile is drawn open.
+        setStarted(true);
+        setScreen({ name: 'map' });
       }
     }
     window.addEventListener('hashchange', openTestingEntry);
