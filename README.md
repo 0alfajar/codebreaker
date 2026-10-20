@@ -27,7 +27,8 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 | 4 Relay | Rail fence (letters written in a zigzag across 2 or 3 rows) | 3 | 31–40 |
 | 5 Pulse | Binary (letters as numbers written in 0s and 1s) | 2 | 41–50 |
 | 6 Dead Drop | Substitution (every letter swapped for another, with free letters to start) | 2 | 51–60 |
-| 7–10 | Coming soon | — | — |
+| 7 Glyphs | Pigpen (every letter drawn as the shape of its box in a grid) | 2 | 61–70 |
+| 8–10 | Coming soon | — | — |
 
 ## Tech stack
 
@@ -82,6 +83,8 @@ Each `*.test.js(x)` file sits next to the code it tests.
 | `LetterCount.jsx` | The margin that counts how often each coded letter appears |
 | `LetterPad.jsx` | On-screen A–Z keys for phones and tablets |
 | `AlphabetStrip.jsx` | The real-to-coded alphabet shown in early lessons |
+| `PigpenGlyph.jsx` | One Pigpen shape as a small drawing, and the win screen's line of shapes |
+| `PigpenKey.jsx` | The grid and X drawing that shows every letter's shape |
 | `TapeRuler.jsx` | The 16-8-4-2-1 ruler beside binary messages |
 | `BinarySum.jsx` | The worked sum for the selected code in the first binary lesson |
 | `Tour.jsx` | Spotlight tour: dims the page and explains one part at a time |
@@ -94,10 +97,11 @@ Each `*.test.js(x)` file sits next to the code it tests.
 
 | File | Purpose |
 |---|---|
-| `levels.js` | The 20 levels and 10 worlds |
-| `lessons.js` | The 7 lessons, grouped into sets: shift, mirror and numbers |
+| `levels.js` | The 70 levels and 10 worlds |
+| `lessons.js` | The 18 lessons, grouped into sets, one set per code |
 | `path.js` | Play order of lessons and levels, what is open or done, and what Next opens |
-| `ciphers.js` | Caesar, Atbash and A1Z26, plus `encrypt()` |
+| `ciphers.js` | Caesar, Atbash, A1Z26, rail fence, binary and substitution, plus `encrypt()` |
+| `pigpen.js` | The Pigpen shape for each letter, and how to draw and describe it |
 | `worksheet.js` | Turns a message into cells and checks guesses |
 | `answer.js` | Decides whether a finished message matches the real one |
 | `progress.js` | Stars, hints, the no-hint run, and safe saving and loading |

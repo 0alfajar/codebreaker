@@ -706,8 +706,10 @@
   fill: var(--ink);
 }
 
-/* The win screen's shapes: words wrap as whole words, with a gap between them. */
-.win-glyphs {
+/* The win screen's shapes: words wrap as whole words, with a gap between them.
+   They are bigger than the typed coded line, so every dot stays easy to see. */
+.win-coded.win-glyphs {
+  font-size: 1.25rem;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
