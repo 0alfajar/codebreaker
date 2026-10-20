@@ -25,7 +25,8 @@ describe('path', () => {
     expect(names.indexOf('lesson:lesson-10')).toBe(names.indexOf('level:31') - 3);
     expect(names.indexOf('lesson:lesson-13')).toBe(names.indexOf('level:41') - 2);
     expect(names.indexOf('lesson:lesson-15')).toBe(names.indexOf('level:51') - 2);
-    expect(PATH).toHaveLength(76);
+    expect(names.indexOf('lesson:lesson-17')).toBe(names.indexOf('level:61') - 2);
+    expect(PATH).toHaveLength(88);
   });
 
   it('gives a new player level 1 open, with lesson 1 as the current entry', () => {
@@ -79,10 +80,11 @@ describe('path', () => {
     expect(nextEntry(fresh, { kind: 'lesson', id: 'lesson-7' })).toEqual({ kind: 'level', id: 17 });
   });
 
-  it('goes from level 20 to the first lesson of world 3, goes from level 40 to lesson 13, and returns null after the last level', () => {
+  it('goes from level 20 to the first lesson of world 3, goes from level 40 to lesson 13, goes from level 60 to lesson 17, and returns null after the last level', () => {
     expect(nextEntry(solvedUpTo(20), { kind: 'level', id: 20 })).toEqual({ kind: 'lesson', id: 'lesson-8' });
     expect(nextEntry(solvedUpTo(40), { kind: 'level', id: 40 })).toEqual({ kind: 'lesson', id: 'lesson-13' });
-    expect(nextEntry(solvedUpTo(60), { kind: 'level', id: 60 })).toBeNull();
+    expect(nextEntry(solvedUpTo(60), { kind: 'level', id: 60 })).toEqual({ kind: 'lesson', id: 'lesson-17' });
+    expect(nextEntry(solvedUpTo(70), { kind: 'level', id: 70 })).toBeNull();
   });
 
   it('opens level 11 once level 10 is solved, even with lessons 4 and 5 not done', () => {

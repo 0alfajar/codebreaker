@@ -1,13 +1,13 @@
-// The 16 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
+// The 18 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
 // A lesson looks like a level, so it has a cipher, key and plaintext too (buildWords reads them).
-// showStrip: whether the answer strip is shown (for a rail fence lesson, the zigzag drawing). hints: 3 strings, or null for no hint button.
+// showStrip: whether the answer strip is shown (for a rail fence lesson, the zigzag drawing; for a shape lesson, the key drawing). hints: 3 strings, or null for no hint button.
 // showSum: (binary only) whether the worked sum box is shown for the selected code. Absent means false.
 // given: (substitution only) the letters shown free, like a level's given.
 // beforeLevel: the lesson is played just before the level with this id.
-// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack', 'fence', 'binary' or 'swap'). A player can skip a whole set.
+// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack', 'fence', 'binary', 'swap' or 'glyph'). A player can skip a whole set.
 // tourId: the spotlight tour that runs on this lesson, or null.
 // learned: the text on the win screen, where the cipher may finally be named.
-import { caesarHints, crackHints, fenceHints, swapHints, ATBASH_HINTS, A1Z26_HINTS, BINARY_HINTS } from './levels.js';
+import { caesarHints, crackHints, fenceHints, swapHints, ATBASH_HINTS, A1Z26_HINTS, BINARY_HINTS, PIGPEN_HINTS } from './levels.js';
 
 // Swap keys for the two lessons: 26 different letters, none in its own place, and not used by any level.
 const KEY_15 = 'WCYRNULSQXAFDGTJBEKZMPIOVH';
@@ -282,6 +282,40 @@ export const LESSONS = [
     ],
     tourId: null,
     learned: 'One-letter words and the letter after an apostrophe give a lot away. Next: real messages, with fewer letters given each time.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-17',
+    number: 17,
+    set: 'glyph',
+    world: 7,
+    beforeLevel: 61,
+    category: 'Letters as shapes',
+    cipher: 'pigpen',
+    key: null,
+    // Only the letters A to I, so every shape comes from the first grid, with no dots.
+    plaintext: 'Each chef hid a big bag.',
+    showStrip: true,
+    hints: null,
+    tourId: 'glyph1',
+    learned:
+      'That was a Pigpen cipher: every letter became the shape of its box in a grid. Freemasons used it three hundred years ago.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-18',
+    number: 18,
+    set: 'glyph',
+    world: 7,
+    beforeLevel: 61,
+    category: 'Letters as shapes',
+    cipher: 'pigpen',
+    key: null,
+    plaintext: 'Smugglers wrote their secret maps in shapes like these.',
+    showStrip: false,
+    hints: PIGPEN_HINTS,
+    tourId: null,
+    learned: 'Next: real messages in shapes. The third hint always brings the drawing back.',
   },
 ];
 

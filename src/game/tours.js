@@ -117,4 +117,21 @@ export const TOURS = {
       text: 'Count the letters. The most common coded letter is probably E.',
     },
   ],
+  glyph1: [
+    {
+      targets: ['[data-tour="worksheet"]'],
+      text: 'New code: every letter is now a shape.',
+    },
+    {
+      targets: ['[data-tour="key"]'],
+      text: "Each shape is the lines around its letter's box in this drawing.",
+    },
+    {
+      // Cell 1 is the A of "Each", the corner shape at the top left of the first grid.
+      targets: ['button.cell[data-index="1"]', '[data-tour="key"]', '.letter-pad'],
+      text: 'Find this shape in the drawing and type its letter.',
+      waitForTyping: true,
+      selectCell: 1,
+    },
+  ],
 };

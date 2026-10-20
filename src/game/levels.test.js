@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 import { LEVELS, WORLDS, getLevel } from "./levels.js";
 import { encrypt, substitute } from "./ciphers.js";
 
-const LEVEL_COUNT = 60;
+const LEVEL_COUNT = 70;
 const LEVELS_PER_WORLD = 10;
 
 function countWords(text) {
@@ -11,7 +11,7 @@ function countWords(text) {
 }
 
 describe("levels", () => {
-  it("has 60 levels numbered 1 to 60 in order", () => {
+  it("has 70 levels numbered 1 to 70 in order", () => {
     const ids = LEVELS.map((level) => level.id);
     expect(ids).toEqual(Array.from({ length: LEVEL_COUNT }, (unused, index) => index + 1));
   });
@@ -22,15 +22,16 @@ describe("levels", () => {
     });
   });
 
-  it("uses Caesar for 1-10, Atbash for 11-16, A1Z26 for 17-20, Caesar for 21-30, rail fence for 31-40, binary for 41-50 and substitution for 51-60", () => {
+  it("uses Caesar for 1-10, Atbash for 11-16, A1Z26 for 17-20, Caesar for 21-30, rail fence for 31-40, binary for 41-50, substitution for 51-60 and Pigpen for 61-70", () => {
     LEVELS.forEach((level) => {
-      let expected = "substitution";
+      let expected = "pigpen";
       if (level.id <= 10) expected = "caesar";
       else if (level.id <= 16) expected = "atbash";
       else if (level.id <= 20) expected = "a1z26";
       else if (level.id <= 30) expected = "caesar";
       else if (level.id <= 40) expected = "railfence";
       else if (level.id <= 50) expected = "binary";
+      else if (level.id <= 60) expected = "substitution";
       expect(level.cipher).toBe(expected);
     });
   });
@@ -56,7 +57,7 @@ describe("levels", () => {
   });
 
   it("starts every cipher with a short message of at most 12 words", () => {
-    for (const id of [1, 11, 17, 31, 41]) {
+    for (const id of [1, 11, 17, 31, 41, 61]) {
       expect(countWords(getLevel(id).plaintext)).toBeLessThanOrEqual(12);
     }
   });
@@ -91,7 +92,7 @@ describe("levels", () => {
   });
 
   it("keeps binary messages at 8-15 words for 41-45 and 15-25 for 46-50, and swap messages at 20-30", () => {
-    LEVELS.filter((level) => level.world >= 5).forEach((level) => {
+    LEVELS.filter((level) => level.world === 5 || level.world === 6).forEach((level) => {
       const words = countWords(level.plaintext);
       let range = [20, 30];
       if (level.id <= 45) range = [8, 15];
@@ -140,6 +141,21 @@ describe("levels", () => {
     );
   });
 
+  it("keeps shape messages at 10-18 words for 61-65 and 18-28 for 66-70", () => {
+    LEVELS.filter((level) => level.world === 7).forEach((level) => {
+      const words = countWords(level.plaintext);
+      const range = level.id <= 65 ? [10, 18] : [18, 28];
+      expect(words).toBeGreaterThanOrEqual(range[0]);
+      expect(words).toBeLessThanOrEqual(range[1]);
+    });
+  });
+
+  it("never puts the code's name in a world 7 message", () => {
+    LEVELS.filter((level) => level.world === 7).forEach((level) => {
+      expect(level.plaintext.toLowerCase()).not.toContain("pigpen");
+    });
+  });
+
   it("finds a level by id and returns nothing for an unknown id", () => {
     expect(getLevel(7).id).toBe(7);
     expect(getLevel(99)).toBeUndefined();
@@ -147,9 +163,9 @@ describe("levels", () => {
 });
 
 describe("worlds", () => {
-  it("lists 10 worlds with only worlds 1 to 6 available", () => {
+  it("lists 10 worlds with only worlds 1 to 7 available", () => {
     expect(WORLDS).toHaveLength(10);
     const availableIds = WORLDS.filter((world) => world.available).map((world) => world.id);
-    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 });

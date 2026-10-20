@@ -1,4 +1,4 @@
-// The 60 levels and 10 worlds. Screens read this data; they never change it.
+// The 70 levels and 10 worlds. Screens read this data; they never change it.
 // To add a level: copy an object below, give it the next id, pick its world, cipher,
 // key (the shift for caesar, the number of rows for railfence, the 26-letter swap table for substitution, null otherwise),
 // given (substitution only: the letters shown free), a plaintext (letters and , . ' - only),
@@ -49,6 +49,13 @@ export function fenceHints(rows) {
     order,
   ];
 }
+
+// World 7: the shapes follow a grid in alphabet order, so the hints teach the grid, then show it.
+export const PIGPEN_HINTS = [
+  "Each shape is the box around a letter in a grid: A B C on the top row, D E F, then G H I.",
+  "A dot means the second grid, J to R. The X shapes are S to Z.",
+  "Here is every letter's shape, in the drawing under the message.",
+];
 
 export const BINARY_HINTS = [
   "Add up the numbers next to every 1.",
@@ -684,9 +691,109 @@ export const LEVELS = [
     category: "Spies",
     hints: swapHints(KEY_60, ["E", "H", "R"]),
   },
+  {
+    id: 61,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Freemasons in the seventeen hundreds wrote secret notes with grid shapes.",
+    category: "History",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 62,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Braille uses raised dots in a grid of six, so blind people can read with their fingers.",
+    category: "Writing",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 63,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Nobody could read Egyptian hieroglyphs for over a thousand years, until the Rosetta Stone helped crack them.",
+    category: "History",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 64,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "A gravestone in a New York churchyard, from seventeen ninety-four, hides the words remember death in secret code.",
+    category: "History",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 65,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Morse code turns each letter into short and long signals, and its SOS call is easy to remember.",
+    category: "Codes",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 66,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Emoji were first designed in Japan in the late nineteen nineties, and the word emoji means picture character in Japanese.",
+    category: "Writing",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 67,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "The Voynich manuscript is written in a script that nobody recognises, and no one has ever proved they can read it.",
+    category: "Mysteries",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 68,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Leonardo da Vinci filled his notebooks with mirror writing, which runs from right to left and is easiest to read in a mirror.",
+    category: "Art",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 69,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Linear B, a script from ancient Greece, was cracked in nineteen fifty-two by Michael Ventris, an architect who worked on it in his spare time.",
+    category: "History",
+    hints: PIGPEN_HINTS,
+  },
+  {
+    id: 70,
+    world: 7,
+    cipher: "pigpen",
+    key: null,
+    plaintext:
+      "Sequoyah could not read any language, yet he invented a writing system for the Cherokee people, and thousands of them learned it within a few years.",
+    category: "Writing",
+    hints: PIGPEN_HINTS,
+  },
 ];
 
-// Worlds 1 to 6 are playable in this release; the rest show as coming soon.
+// Worlds 1 to 7 are playable in this release; the rest show as coming soon.
 export const WORLDS = [
   { id: 1, name: "First Contact", available: true },
   { id: 2, name: "Static", available: true },
@@ -694,7 +801,7 @@ export const WORLDS = [
   { id: 4, name: "Relay", available: true },
   { id: 5, name: "Pulse", available: true },
   { id: 6, name: "Dead Drop", available: true },
-  { id: 7, name: "Glyphs", available: false },
+  { id: 7, name: "Glyphs", available: true },
   { id: 8, name: "Safehouse", available: false },
   { id: 9, name: "Double Agent", available: false },
   { id: 10, name: "Final Transmission", available: false },

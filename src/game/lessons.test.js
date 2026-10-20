@@ -5,17 +5,17 @@ import { LESSONS, getLesson } from './lessons.js';
 import { buildWords, listSymbols } from './worksheet.js';
 
 describe('lessons', () => {
-  it('has 16 lessons with ids lesson-1 to lesson-16 in order', () => {
+  it('has 18 lessons with ids lesson-1 to lesson-18 in order', () => {
     const expected = [];
-    for (let number = 1; number <= 16; number++) {
+    for (let number = 1; number <= 18; number++) {
       expected.push(`lesson-${number}`);
     }
     expect(LESSONS.map((lesson) => lesson.id)).toEqual(expected);
   });
 
-  it('puts the lessons in their sets: shift, mirror, numbers, crack, then fence, binary and swap', () => {
+  it('puts the lessons in their sets: shift, mirror, numbers, crack, then fence, binary, swap and glyph', () => {
     expect(LESSONS.map((lesson) => lesson.set)).toEqual([
-      'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap',
+      'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap', 'glyph', 'glyph',
     ]);
   });
 
@@ -56,5 +56,17 @@ describe('lessons', () => {
     for (const letter of ['A', 'I', 'S', 'T']) {
       expect(getLesson('lesson-16').given).not.toContain(letter);
     }
+  });
+
+  it('lesson 17 uses only the letters A to I, and its tour cell 1 is A', () => {
+    const lesson = getLesson('lesson-17');
+    expect(lesson.plaintext.toUpperCase().replace(/[^A-Z]/g, '')).toMatch(/^[A-I]+$/);
+    expect(listSymbols(buildWords(lesson))[1]).toBe('grid-0');
+  });
+
+  it('lesson 18 uses dotted letters and X letters', () => {
+    const symbols = listSymbols(buildWords(getLesson('lesson-18')));
+    expect(symbols.some((symbol) => symbol.startsWith('grid') && symbol.endsWith('dot'))).toBe(true);
+    expect(symbols.some((symbol) => symbol.startsWith('x'))).toBe(true);
   });
 });
