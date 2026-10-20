@@ -1,6 +1,7 @@
 // The screen after a lesson: a "Solved" stamp, the message, and what the lesson taught.
 // Lessons are practice, so there are no stars here.
 import { encrypt } from '../game/ciphers.js';
+import { PigpenText } from './PigpenGlyph.jsx';
 
 export function LessonWin({ lesson, onNext, onMap }) {
   return (
@@ -13,8 +14,12 @@ export function LessonWin({ lesson, onNext, onMap }) {
         <h2 className="win-stamp pencil">Solved</h2>
       </div>
       <p className="win-message pencil">{lesson.plaintext}</p>
-      {/* Uppercase, the same as the coded letters on the worksheet. */}
-      <p className="win-coded">{encrypt(lesson).toUpperCase()}</p>
+      {/* Shapes are drawn. Anything else is typed in uppercase, the same as the coded letters on the worksheet. */}
+      {lesson.cipher === 'pigpen' ? (
+        <PigpenText text={lesson.plaintext} />
+      ) : (
+        <p className="win-coded">{encrypt(lesson).toUpperCase()}</p>
+      )}
       <p className="win-cipher">{lesson.learned}</p>
       <div className="win-actions">
         <button type="button" className="button" onClick={onNext}>

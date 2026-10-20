@@ -94,10 +94,13 @@ export function LevelScreen({
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
   const heading = level.kind === 'lesson' ? `Lesson ${level.number}` : `Level ${level.id}`;
-  // When the strip is on screen, a wrong answer can always be checked against it.
-  const wrongMessage = level.showStrip
-    ? 'Not quite. Check each letter against the strip.'
-    : 'Not quite. Some letters are wrong.';
+  // When the strip (or the shape drawing) is on screen, a wrong answer can always be checked against it.
+  let wrongMessage = 'Not quite. Some letters are wrong.';
+  if (level.showStrip) {
+    wrongMessage = isShapes
+      ? 'Not quite. Check each shape against the drawing.'
+      : 'Not quite. Check each letter against the strip.';
+  }
   const showTour = Boolean(tourSteps) && tourStep < tourSteps.length;
   const currentTourStep = showTour ? tourSteps[tourStep] : null;
 

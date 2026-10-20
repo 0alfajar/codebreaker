@@ -40,4 +40,10 @@ describe('LessonWin', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
     expect(props.onMap).toHaveBeenCalledTimes(1);
   });
+
+  it('shows the coded line of a shape lesson as shapes, never as codes', () => {
+    const { container } = render(<LessonWin lesson={getLesson('lesson-17')} onNext={vi.fn()} onMap={vi.fn()} />);
+    expect(screen.getByLabelText('The message in shapes')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('GRID');
+  });
 });

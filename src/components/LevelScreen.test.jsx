@@ -473,4 +473,12 @@ describe('LevelScreen with shapes', () => {
     await userEvent.keyboard('AJBE');
     expect(onSolved).toHaveBeenCalledTimes(1);
   });
+
+  it('points to the drawing, not a strip, after a wrong answer on a shape lesson', async () => {
+    const lesson = { ...glyphLevel, kind: 'lesson', number: 17, showStrip: true, hints: null };
+    showLevelOne({ level: lesson });
+    await userEvent.click(screen.getByRole('button', { name: 'Coded grid shape, top left, no guess' }));
+    await userEvent.keyboard('ZYXW');
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. Check each shape against the drawing.');
+  });
 });
