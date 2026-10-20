@@ -2,6 +2,7 @@
 // The player fills in one coded letter at a time. When every cell has a guess, the game checks it.
 // A lesson (kind: 'lesson') may show the alphabet strip instead of the letter count, and may have no hints.
 // A binary level draws the message as tape with a ruler, and may show a sum box for the selected code.
+// A shape (Pigpen) level draws each coded letter as a shape, and shows the key drawing instead of the strip.
 // A level may give free letters: they are filled in red, cannot be changed, and are never saved.
 // A first visit may also run a spotlight tour over the screen (tourSteps).
 // Every lesson has a link to skip its whole set and go straight to the levels (onSkipLessons).
@@ -14,6 +15,7 @@ import {
   findClashes,
   nextBlankIndex,
   givenGuesses,
+  symbolName,
 } from '../game/worksheet.js';
 import { MAX_HINTS } from '../game/progress.js';
 import { playSound } from '../game/sound.js';
@@ -23,14 +25,15 @@ import { LetterPad } from './LetterPad.jsx';
 import { AlphabetStrip } from './AlphabetStrip.jsx';
 import { TapeRuler } from './TapeRuler.jsx';
 import { BinarySum } from './BinarySum.jsx';
+import { PigpenKey } from './PigpenKey.jsx';
 import { Tour } from './Tour.jsx';
 import { HintList } from './HintList.jsx';
 
 // Must match the length of the shake animation in app.css.
 const SHAKE_MS = 200;
 
-// The binary alphabet strip stays hidden until the last hint has been used.
-const HINTS_BEFORE_BINARY_STRIP = 3;
+// The binary alphabet strip and the shape key drawing stay hidden until the last hint has been used.
+const HINTS_BEFORE_FULL_KEY = 3;
 
 // Saved guesses can be missing, or broken in an old or damaged save. Anything that is not
 // a plain { symbol: letter } object counts as "no guesses yet".
@@ -84,6 +87,9 @@ export function LevelScreen({
   const given = givenGuesses(level);
   const shownGuesses = { ...guesses, ...given };
   const isBinary = level.cipher === 'binary';
+  const isShapes = level.cipher === 'pigpen';
+  // Binary and shapes never change their key, so counting letters is not the skill there: no letter count.
+  const showLetterCount = !level.showStrip && !isBinary && !isShapes;
   const selectedSymbol = symbols[selected];
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
@@ -182,7 +188,7 @@ export function LevelScreen({
     if (clashes.length > 0) {
       setMessage(`You've used ${clashes[0]} for two different coded letters.`);
     } else {
-      setMessage(`${selectedSymbol} is ${letter} now.`);
+      setMessage(`${symbolName(level, selectedSymbol)} is ${letter} now.`);
     }
   }
 
@@ -207,7 +213,7 @@ export function LevelScreen({
     const newGuesses = { ...guesses };
     delete newGuesses[selectedSymbol];
     changeGuesses(newGuesses);
-    setMessage(`${selectedSymbol} is blank again.`);
+    setMessage(`${symbolName(level, selectedSymbol)} is blank again.`);
   }
 
   // The Start over link comes back after Cancel. It is only on the page after this render, so focus moves here.
@@ -272,6 +278,7 @@ export function LevelScreen({
         selected={selected}
         shaking={shaking}
         tape={isBinary}
+        glyphs={isShapes}
         givenSymbols={Object.keys(given)}
         onSelect={setSelected}
         onWrite={handleWrite}
@@ -298,8 +305,8 @@ export function LevelScreen({
         </button>
       )}
 
-      {/* With the strip or the tape there is no letter count margin, so the worksheet gets the full width. */}
-      <div className={level.showStrip || isBinary ? 'level-body level-body-single' : 'level-body'}>
+      {/* With no letter count margin, the worksheet gets the full width. */}
+      <div className={showLetterCount ? 'level-body' : 'level-body level-body-single'}>
         <div className="level-main">
           <div ref={worksheetRef} data-tour="worksheet">
             {isBinary ? (
@@ -314,8 +321,9 @@ export function LevelScreen({
 
           {isBinary && level.showSum && <BinarySum code={selectedSymbol} />}
 
-          {level.showStrip && <AlphabetStrip cipher={level.cipher} shift={level.key} />}
-          {isBinary && hintsUsed >= HINTS_BEFORE_BINARY_STRIP && <AlphabetStrip cipher="binary" />}
+          {level.showStrip && !isShapes && <AlphabetStrip cipher={level.cipher} shift={level.key} />}
+          {isBinary && hintsUsed >= HINTS_BEFORE_FULL_KEY && <AlphabetStrip cipher="binary" />}
+          {isShapes && (level.showStrip || hintsUsed >= HINTS_BEFORE_FULL_KEY) && <PigpenKey />}
 
           <LetterPad onWrite={handleWrite} onErase={handleErase} />
 
@@ -371,7 +379,7 @@ export function LevelScreen({
           )}
         </div>
 
-        {!level.showStrip && !isBinary && (
+        {showLetterCount && (
           <LetterCount
             symbols={symbols}
             guesses={shownGuesses}

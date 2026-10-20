@@ -424,3 +424,53 @@ describe('LevelScreen', () => {
     expect(props.onTourDone).toHaveBeenCalledTimes(1);
   });
 });
+
+// A small made-up shape level, so these tests don't depend on the world 7 data.
+const glyphLevel = {
+  id: 61,
+  world: 7,
+  cipher: 'pigpen',
+  key: null,
+  plaintext: 'Aj be.',
+  category: 'Test',
+  hints: ['one', 'two', 'three'],
+};
+
+describe('LevelScreen with shapes', () => {
+  it('draws a pigpen level as shapes, with no letter count and no key drawing yet', () => {
+    showLevelOne({ level: glyphLevel });
+    expect(document.querySelectorAll('.worksheet svg.glyph')).toHaveLength(4);
+    expect(screen.queryByText('Letter count')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-tour="key"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Coded grid shape, top left, with dot, no guess' })).toBeInTheDocument();
+  });
+
+  it('says "That shape" in the status line, never the code', async () => {
+    showLevelOne({ level: glyphLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Coded grid shape, top left, no guess' }));
+    await userEvent.keyboard('A');
+    expect(screen.getByRole('status')).toHaveTextContent('That shape is A now.');
+    expect(screen.getByRole('status').textContent).not.toContain('grid');
+  });
+
+  it('shows the key drawing after the third hint', () => {
+    const { unmount } = showLevelOne({ level: glyphLevel, hintsUsed: 2 });
+    expect(document.querySelector('[data-tour="key"]')).toBeNull();
+    unmount();
+    showLevelOne({ level: glyphLevel, hintsUsed: 3 });
+    expect(document.querySelector('[data-tour="key"]')).not.toBeNull();
+  });
+
+  it('shows the key drawing on a lesson with the strip', () => {
+    showLevelOne({ level: { ...glyphLevel, kind: 'lesson', number: 17, showStrip: true, hints: null } });
+    expect(document.querySelector('[data-tour="key"]')).not.toBeNull();
+  });
+
+  it('solves a pigpen level when every shape has its letter', async () => {
+    const onSolved = vi.fn();
+    showLevelOne({ level: glyphLevel, onSolved });
+    await userEvent.click(screen.getByRole('button', { name: 'Coded grid shape, top left, no guess' }));
+    await userEvent.keyboard('AJBE');
+    expect(onSolved).toHaveBeenCalledTimes(1);
+  });
+});

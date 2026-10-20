@@ -2,6 +2,8 @@
 // It only draws and turns key presses into calls. The parent (the level screen) owns all the state.
 import { useEffect, useRef } from 'react';
 import { listSymbols, findClashes } from '../game/worksheet.js';
+import { describeShape } from '../game/pigpen.js';
+import { PigpenGlyph } from './PigpenGlyph.jsx';
 
 // What a screen reader says about a cell's letter: nothing yet, a free letter, or the player's guess.
 function spokenGuess(guess, isGiven) {
@@ -14,7 +16,7 @@ function spokenGuess(guess, isGiven) {
   return `guess ${guess}`;
 }
 
-export function Worksheet({ words, guesses, selected, shaking, tape, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
+export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
   const symbols = listSymbols(words);
   const selectedSymbol = symbols[selected];
@@ -90,8 +92,13 @@ export function Worksheet({ words, guesses, selected, shaking, tape, givenSymbol
             if (isGiven) classes.push('cell-given');
             if (tape) classes.push('cell-tape-holder');
             if (guess && clashes.includes(guess)) classes.push('cell-clash');
-            // A binary code is read digit by digit. A free letter is "given", not guessed.
-            const spokenSymbol = tape ? token.symbol.split('').join(' ') : token.symbol;
+            // A binary code is read digit by digit, and a shape is described in words. A free letter is "given", not guessed.
+            let spokenSymbol = token.symbol;
+            if (tape) {
+              spokenSymbol = token.symbol.split('').join(' ');
+            } else if (glyphs) {
+              spokenSymbol = describeShape(token.symbol);
+            }
             const guessWords = spokenGuess(guess, isGiven);
             return (
               <button
@@ -113,6 +120,10 @@ export function Worksheet({ words, guesses, selected, shaking, tape, givenSymbol
                     {token.symbol.split('').map((digit, digitIndex) => (
                       <span key={digitIndex}>{digit}</span>
                     ))}
+                  </span>
+                ) : glyphs ? (
+                  <span className="cell-symbol cell-glyph">
+                    <PigpenGlyph code={token.symbol} />
                   </span>
                 ) : (
                   <span className="cell-symbol">{token.symbol}</span>

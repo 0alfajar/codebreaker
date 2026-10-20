@@ -88,4 +88,11 @@ describe('WinScreen', () => {
     expect(onMap).toHaveBeenCalledTimes(1);
     expect(onNext).not.toHaveBeenCalled();
   });
+
+  it('shows the coded line of a pigpen level as shapes and names the cipher', () => {
+    const glyphLevel = { id: 61, world: 7, cipher: 'pigpen', key: null, plaintext: 'Aj be.', category: 'Test' };
+    showWinScreen({ level: glyphLevel, hintsUsed: 0, run: 1 });
+    expect(screen.getByLabelText('The message in shapes')).toBeInTheDocument();
+    expect(screen.getByText('You cracked a Pigpen cipher.')).toBeInTheDocument();
+  });
 });

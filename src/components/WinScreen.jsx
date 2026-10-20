@@ -1,6 +1,7 @@
 // The screen after a level is solved: a "Solved" stamp, the stars, the message and the cipher's name.
 import { Star } from './Icons.jsx';
 import { CIPHER_NAMES, CIPHER_ARTICLES, encrypt } from '../game/ciphers.js';
+import { PigpenText } from './PigpenGlyph.jsx';
 
 const STARS_PER_LEVEL = 3;
 
@@ -47,8 +48,12 @@ export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap
       <p className="win-reason">{starsReason(earned, hintsUsed)}</p>
       <p className="win-reason">{runReason(hintsUsed, run)}</p>
       <p className="win-message pencil">{level.plaintext}</p>
-      {/* Uppercase, the same as the coded letters on the worksheet. */}
-      <p className="win-coded">{encrypt(level).toUpperCase()}</p>
+      {/* Shapes are drawn. Anything else is typed in uppercase, the same as the coded letters on the worksheet. */}
+      {level.cipher === 'pigpen' ? (
+        <PigpenText text={level.plaintext} />
+      ) : (
+        <p className="win-coded">{encrypt(level).toUpperCase()}</p>
+      )}
       <p className="win-cipher">{`You cracked ${CIPHER_ARTICLES[level.cipher]} ${CIPHER_NAMES[level.cipher]}.`}</p>
       {isLast && <p className="win-more">More worlds coming soon.</p>}
       <div className="win-actions">
