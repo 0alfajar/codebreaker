@@ -158,6 +158,8 @@ npm test
 
 The suite covers the cipher maths, progress rules and old saves, the play order, every screen, the tour, and full play-throughs of the app. Layout changes should also be checked by eye at 360px, 768px and 1280px wide, so that nothing overlaps.
 
+To try any puzzle without unlocking it, run `npm run dev` and add `#level=75` or `#lesson=19` to the address (any level or lesson number). This only works in the dev server, never in the live game. Solving a puzzle this way still saves its stars, so use Settings, Reset progress afterwards for a clean start.
+
 ## Deployment
 
 The game is a static site. `npm run build` writes everything to `dist/`, which any static host can serve. The live version is deployed on Vercel from the `main` branch.

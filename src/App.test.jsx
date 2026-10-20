@@ -195,4 +195,14 @@ describe('App', () => {
     expect(screen.queryByRole('dialog', { name: 'How to play' })).not.toBeInTheDocument();
     expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
   });
+
+  it('opens a locked level straight away from a testing link, and from a new link typed later', async () => {
+    window.location.hash = '#level=75';
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Level 75' })).toBeInTheDocument();
+    window.location.hash = '#lesson=19';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    expect(await screen.findByRole('heading', { name: 'Lesson 19' })).toBeInTheDocument();
+    window.location.hash = '';
+  });
 });

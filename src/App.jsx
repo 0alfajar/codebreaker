@@ -6,6 +6,7 @@ import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
 import { getPuzzle, nextEntry, startingEntry } from './game/path.js';
 import { TOURS } from './game/tours.js';
+import { entryFromHash } from './game/devLink.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
@@ -16,18 +17,30 @@ import { HowToPlay } from './components/HowToPlay.jsx';
 import { Settings } from './components/Settings.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
+// Testing only: the puzzle a dev-server address like "#level=75" asks for, or null. Always null in the live game.
+function testingEntry() {
+  if (!import.meta.env.DEV) {
+    return null;
+  }
+  return entryFromHash(window.location.hash);
+}
+
 export default function App() {
   const { progress, takeHint, solve, finishLesson, skipLessons, saveGuesses, setSound, seeTour, replayTours, reset } =
     useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
-  const [started, setStarted] = useState(false);
+  // A testing link skips the title screen too.
+  const [started, setStarted] = useState(() => testingEntry() !== null);
   // Whether the how-to-play dialog is open. It only opens when the player asks for it.
   const [showHowTo, setShowHowTo] = useState(false);
   // Whether the settings dialog is open.
   const [showSettings, setShowSettings] = useState(false);
   // Which screen is showing: the map, a puzzle, or a win screen (for a lesson or a level).
   // A puzzle is a lesson or a level, so the screen holds an entry: { kind: 'lesson' | 'level', id }.
-  const [screen, setScreen] = useState({ name: 'map' });
+  const [screen, setScreen] = useState(() => {
+    const entry = testingEntry();
+    return entry ? { name: 'puzzle', entry: entry } : { name: 'map' };
+  });
 
   const mainRef = useRef(null);
 
@@ -47,6 +60,19 @@ export default function App() {
     }
     mainRef.current.focus({ preventScroll: true });
   }, [screen, started]);
+
+  // Testing only: typing a new "#level=..." address while the game is open jumps there too.
+  useEffect(() => {
+    function openTestingEntry() {
+      const entry = testingEntry();
+      if (entry) {
+        setStarted(true);
+        setScreen({ name: 'puzzle', entry: entry });
+      }
+    }
+    window.addEventListener('hashchange', openTestingEntry);
+    return () => window.removeEventListener('hashchange', openTestingEntry);
+  }, []);
 
   // A brand new player goes straight into the first lesson. Anyone else starts on the map.
   function handlePlay() {
