@@ -37,14 +37,18 @@ export function keyLetterFor(coded, real) {
   return numberLetter(letterNumber(coded) - letterNumber(real));
 }
 
+// True for one capital letter A-Z. A saved entry that is anything else (from an old or damaged save) is ignored.
+export function isKeyLetter(value) {
+  return typeof value === 'string' && /^[A-Z]$/.test(value);
+}
+
 // Every cell whose group has a keyword letter, decoded: { "1:O": "M", ... }.
-// A saved entry that is not one capital letter (from an old or damaged save) is ignored.
 export function shownFromKeyword(symbols, keyGuesses) {
   const shown = {};
   for (const symbol of symbols) {
     const cell = readKeywordSymbol(symbol);
     const keyLetter = keyGuesses[groupKey(cell.group)];
-    if (typeof keyLetter === 'string' && /^[A-Z]$/.test(keyLetter)) {
+    if (isKeyLetter(keyLetter)) {
       shown[symbol] = numberLetter(letterNumber(cell.coded) - letterNumber(keyLetter));
     }
   }

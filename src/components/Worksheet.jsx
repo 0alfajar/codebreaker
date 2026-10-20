@@ -117,6 +117,8 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, gro
                 tabIndex={index === selected ? 0 : -1}
                 data-index={index}
                 aria-label={`Coded ${spokenSymbol}, ${guessWords}`}
+                // Focus can reach a cell without a click (Tab, or focus put back after Undo): it selects the cell too.
+                onFocus={() => onSelect(index)}
                 onClick={(event) => {
                   event.currentTarget.focus(); // Safari does not focus buttons on click
                   onSelect(index);

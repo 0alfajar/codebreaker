@@ -858,7 +858,7 @@ export const LEVELS = [
     cipher: "vigenere",
     key: "QUEEN",
     plaintext:
-      "Mary, Queen of Scots, plotted against Elizabeth the First in coded letters, but a codebreaker read every one, and she was executed in fifteen eighty-seven.",
+      "Mary, Queen of Scots, plotted against Elizabeth the First in coded letters, but a codebreaker read her letters, and she was executed in fifteen eighty-seven.",
     category: "History",
     hints: vigenereHints("QUEEN"),
   },
@@ -888,7 +888,7 @@ export const LEVELS = [
     cipher: "vigenere",
     key: "RANDOM",
     plaintext:
-      "Gilbert Vernam and Joseph Mauborgne showed that a random key as long as the message, used only once, makes a code that cannot be broken.",
+      "Gilbert Vernam and Joseph Mauborgne created a code with a random key as long as the message, used only once, which can never be broken.",
     category: "Codes",
     hints: vigenereHints("RANDOM"),
   },

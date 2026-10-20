@@ -1,7 +1,7 @@
 // Tests the level screen: filling in the worksheet, the automatic check, undo, the letter count,
 // the on-screen letters, saved guesses, the hints and the spotlight tour.
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LevelScreen } from './LevelScreen.jsx';
 import { getLevel, LEVELS } from '../game/levels.js';
@@ -502,6 +502,15 @@ describe('LevelScreen with a keyword', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 2, blank' }));
     expect(document.querySelectorAll('.red-circle')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Keyword letter 2, blank' })).toHaveClass('red-circle');
+  });
+
+  it('types into a cell, not the box, once focus moves back to a cell without a click', async () => {
+    showLevelOne({ level: keywordLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 2, blank' }));
+    act(() => screen.getByRole('button', { name: 'Coded O, group 1, no guess' }).focus());
+    await userEvent.keyboard('M');
+    expect(screen.getByRole('button', { name: 'Keyword letter 1, C' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keyword letter 2, blank' })).toBeInTheDocument();
   });
 
   it('sets a group from a keyword box, also from the letter pad', async () => {

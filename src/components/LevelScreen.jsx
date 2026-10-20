@@ -135,7 +135,7 @@ export function LevelScreen({
   // letter pad key (or Tab on a keyboard) goes to the lit cell, not to the first cell.
   useEffect(() => {
     if (currentTourStep && currentTourStep.selectCell !== undefined) {
-      setSelected(currentTourStep.selectCell);
+      selectCell(currentTourStep.selectCell);
     }
   }, [currentTourStep]);
 
@@ -388,6 +388,7 @@ export function LevelScreen({
               onSelect={setSelectedBox}
               onWrite={handleWrite}
               onErase={handleErase}
+              onUndo={handleUndo}
             />
           )}
           <div ref={worksheetRef} data-tour="worksheet">

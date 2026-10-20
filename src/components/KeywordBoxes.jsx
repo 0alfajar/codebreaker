@@ -2,9 +2,9 @@
 // A box shows the keyword letter the player has for that group. The player can also type straight into a box.
 // It only draws and turns key presses into calls. The level screen owns all the state.
 import { useEffect, useRef } from 'react';
-import { groupKey } from '../game/keyword.js';
+import { groupKey, isKeyLetter } from '../game/keyword.js';
 
-export function KeywordBoxes({ length, keyGuesses, selectedGroup, givenKeyword, onSelect, onWrite, onErase }) {
+export function KeywordBoxes({ length, keyGuesses, selectedGroup, givenKeyword, onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
 
   // When the selected box changes, move focus with it, but only if focus is already in the boxes.
@@ -16,9 +16,15 @@ export function KeywordBoxes({ length, keyGuesses, selectedGroup, givenKeyword, 
 
   function handleKeyDown(event) {
     if (event.nativeEvent.isComposing) return;
-    // Shortcuts like Ctrl+Z are left to the rest of the page.
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const key = event.key;
+    // Ctrl or Cmd plus Z undoes, the same as in the message. Any other Ctrl, Cmd or Alt shortcut is left alone.
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && key.toLowerCase() === 'z') {
+        event.preventDefault();
+        onUndo();
+      }
+      return;
+    }
     if (/^[a-zA-Z]$/.test(key)) {
       event.preventDefault();
       onWrite(key.toUpperCase());
@@ -34,17 +40,21 @@ export function KeywordBoxes({ length, keyGuesses, selectedGroup, givenKeyword, 
     }
   }
 
+  // One box can be reached with Tab: the selected one, or the first while none is selected.
+  const tabbableGroup = selectedGroup === null ? 0 : selectedGroup;
   const boxes = [];
   for (let group = 0; group < length; group++) {
-    const letter = keyGuesses[groupKey(group)] || '';
+    const saved = keyGuesses[groupKey(group)];
+    const letter = isKeyLetter(saved) ? saved : '';
     const isSelected = group === selectedGroup;
     boxes.push(
       <button
         type="button"
         key={group}
         className={isSelected ? 'keyword-box red-circle' : 'keyword-box'}
-        tabIndex={isSelected ? 0 : -1}
+        tabIndex={group === tabbableGroup ? 0 : -1}
         aria-label={`Keyword letter ${group + 1}, ${letter || 'blank'}`}
+        onFocus={() => onSelect(group)}
         onClick={(event) => {
           event.currentTarget.focus(); // Safari does not focus buttons on click
           onSelect(group);
