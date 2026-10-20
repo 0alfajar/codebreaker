@@ -497,6 +497,13 @@ describe('LevelScreen with a keyword', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Every letter in group 1 changed.');
   });
 
+  it('circles only the keyword box while a box is selected', async () => {
+    showLevelOne({ level: keywordLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 2, blank' }));
+    expect(document.querySelectorAll('.red-circle')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Keyword letter 2, blank' })).toHaveClass('red-circle');
+  });
+
   it('sets a group from a keyword box, also from the letter pad', async () => {
     showLevelOne({ level: keywordLevel });
     await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 3, blank' }));

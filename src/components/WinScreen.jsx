@@ -54,8 +54,8 @@ export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap
       ) : (
         <p className="win-coded">{encrypt(level).toUpperCase()}</p>
       )}
-      <p className="win-cipher">{`You cracked ${CIPHER_ARTICLES[level.cipher]} ${CIPHER_NAMES[level.cipher]}.`}</p>
       {level.cipher === 'vigenere' && <p className="win-reason">{`The keyword was ${level.key}.`}</p>}
+      <p className="win-cipher">{`You cracked ${CIPHER_ARTICLES[level.cipher]} ${CIPHER_NAMES[level.cipher]}.`}</p>
       {isLast && <p className="win-more">More worlds coming soon.</p>}
       <div className="win-actions">
         {isLast ? (

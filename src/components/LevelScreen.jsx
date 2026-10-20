@@ -349,6 +349,7 @@ export function LevelScreen({
         tape={isBinary}
         glyphs={isShapes}
         groups={isKeyword}
+        showCircle={selectedBox === null}
         givenSymbols={Object.keys(given)}
         onSelect={selectCell}
         onWrite={handleWrite}

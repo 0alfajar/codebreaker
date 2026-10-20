@@ -768,6 +768,15 @@
   cursor: pointer;
 }
 
+/* The circle stays just around its own box, so it never touches the next box. */
+.keyword-box.red-circle {
+  display: flex;
+}
+
+.keyword-box.red-circle::after {
+  inset: -3px;
+}
+
 .keyword-letter {
   min-height: 1.1em;
   font-size: 1.6rem;

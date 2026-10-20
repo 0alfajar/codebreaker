@@ -17,7 +17,7 @@ function spokenGuess(guess, isGiven) {
   return `guess ${guess}`;
 }
 
-export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, groups, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
+export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, groups, showCircle = true, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
   const symbols = listSymbols(words);
   const selectedSymbol = symbols[selected];
@@ -92,7 +92,8 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, gro
             const classes = ['cell'];
             // Copies of a letter share a guess, so all are circled. In the keyword code they don't, so only the selected cell is.
             const isCircled = groups ? index === selected : token.symbol === selectedSymbol;
-            if (isCircled) classes.push('red-circle');
+            // The circle hides while the player is typing somewhere else (a keyword box), so only one thing looks selected.
+            if (isCircled && showCircle) classes.push('red-circle');
             const isGiven = givenSymbols.includes(token.symbol);
             if (isGiven) classes.push('cell-given');
             if (tape) classes.push('cell-tape-holder');
