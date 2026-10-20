@@ -158,7 +158,7 @@ npm test
 
 The suite covers the cipher maths, progress rules and old saves, the play order, every screen, the tour, and full play-throughs of the app. Layout changes should also be checked by eye at 360px, 768px and 1280px wide, so that nothing overlaps.
 
-To test without unlocking things first, run `npm run dev` and add `#unlock` to the address to open every lesson and level on the map, or `#level=75` / `#lesson=19` to jump straight into one puzzle. This only works in the dev server, never in the live game. Solving a puzzle this way still saves its stars, so use Settings, Reset progress afterwards for a clean start.
+To test without unlocking things first, add `#unlock` to the address to open every lesson and level on the map, or `#level=75` / `#lesson=19` to jump straight into one puzzle. For now this works on the live site too. **Before the real release, set `TESTING_LINKS_ON` to `false` in `src/game/devLink.js`.** Solving a puzzle this way still saves its stars, so use Settings, Reset progress afterwards for a clean start.
 
 ## Deployment
 

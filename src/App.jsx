@@ -6,7 +6,7 @@ import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
 import { getPuzzle, nextEntry, startingEntry } from './game/path.js';
 import { TOURS } from './game/tours.js';
-import { entryFromHash, testingUnlocksAll } from './game/devLink.js';
+import { entryFromHash, testingUnlocksAll, TESTING_LINKS_ON } from './game/devLink.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
@@ -17,9 +17,9 @@ import { HowToPlay } from './components/HowToPlay.jsx';
 import { Settings } from './components/Settings.jsx';
 import { TitleScreen } from './components/TitleScreen.jsx';
 
-// Testing only: the puzzle a dev-server address like "#level=75" asks for, or null. Always null in the live game.
+// Testing only: the puzzle an address like "#level=75" asks for, or null. Always null when the testing links are off.
 function testingEntry() {
-  if (!import.meta.env.DEV) {
+  if (!TESTING_LINKS_ON) {
     return null;
   }
   return entryFromHash(window.location.hash);

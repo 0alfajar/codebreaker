@@ -1,16 +1,20 @@
-// The testing links, for the dev server only (the live game never reads them):
-// "#unlock" opens every lesson and level on the map, and "#level=75" or "#lesson=19" opens that one puzzle straight away.
+// The testing links: "#unlock" opens every lesson and level on the map,
+// and "#level=75" or "#lesson=19" opens that one puzzle straight away.
 import { getLevel } from './levels.js';
 import { getLesson } from './lessons.js';
+
+// The on/off switch for the testing links. They work everywhere, the live site too, while this is true.
+// BEFORE THE REAL RELEASE: set this to false, so players cannot open locked puzzles.
+export const TESTING_LINKS_ON = true;
 
 // True for the "#unlock" address.
 export function unlocksAll(hash) {
   return hash === '#unlock';
 }
 
-// True while the dev server is showing the "#unlock" address. Always false in the live game.
+// True while the page is showing the "#unlock" address and the testing links are on.
 export function testingUnlocksAll() {
-  return import.meta.env.DEV && unlocksAll(window.location.hash);
+  return TESTING_LINKS_ON && unlocksAll(window.location.hash);
 }
 
 // "#level=75" gives { kind: 'level', id: 75 }, "#lesson=19" gives { kind: 'lesson', id: 'lesson-19' }.
