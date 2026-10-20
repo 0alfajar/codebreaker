@@ -1,4 +1,4 @@
-// The seven ciphers used by the game, plus encrypt() which picks one for a level.
+// The eight ciphers used by the game, plus encrypt() which picks one for a level.
 // Pigpen's shapes live in pigpen.js, because they are drawn, not written.
 import { pigpen } from "./pigpen.js";
 
@@ -154,6 +154,23 @@ export function substitute(text, key) {
   return result;
 }
 
+// Each letter moves forward by its keyword letter (A moves 0 steps, B 1, ... Z 25).
+// The keyword repeats, but only letters use it up: spaces and punctuation are kept and skipped.
+export function vigenere(text, keyword) {
+  let result = "";
+  let letterCount = 0;
+  for (const character of text) {
+    if (alphabetStart(character) === null) {
+      result += character;
+    } else {
+      const keyLetter = keyword[letterCount % keyword.length];
+      result += shiftLetter(character, keyLetter.charCodeAt(0) - UPPERCASE_A);
+      letterCount = letterCount + 1;
+    }
+  }
+  return result;
+}
+
 export function encrypt(level) {
   if (level.cipher === "caesar") {
     return caesar(level.plaintext, level.key);
@@ -176,6 +193,9 @@ export function encrypt(level) {
   if (level.cipher === "pigpen") {
     return pigpen(level.plaintext);
   }
+  if (level.cipher === "vigenere") {
+    return vigenere(level.plaintext, level.key);
+  }
   throw new Error("Unknown cipher: " + level.cipher);
 }
 
@@ -188,6 +208,7 @@ export const CIPHER_NAMES = {
   binary: "binary code",
   substitution: "substitution cipher",
   pigpen: "Pigpen cipher",
+  vigenere: "Vigenère cipher",
 };
 // "a" or "an" before each name, as it is said out loud: "an Atbash", "an A1Z26" (ay-one), "a Caesar shift".
 export const CIPHER_ARTICLES = {
@@ -198,4 +219,5 @@ export const CIPHER_ARTICLES = {
   binary: "a",
   substitution: "a",
   pigpen: "a",
+  vigenere: "a",
 };

@@ -1,6 +1,6 @@
-// Tests for the seven ciphers (Caesar, Atbash, A1Z26, rail fence, binary, substitution, Pigpen) and the encrypt helper.
+// Tests for the eight ciphers (Caesar, Atbash, A1Z26, rail fence, binary, substitution, Pigpen, Vigenère) and the encrypt helper.
 import { describe, it, expect } from "vitest";
-import { caesar, atbash, a1z26, railFence, zigzagRow, binaryCode, binary, substitute, encrypt } from "./ciphers.js";
+import { caesar, atbash, a1z26, railFence, zigzagRow, binaryCode, binary, substitute, vigenere, encrypt } from "./ciphers.js";
 
 describe("caesar", () => {
   it("shifts letters forward and keeps case and punctuation", () => {
@@ -92,5 +92,12 @@ describe("binary and substitution", () => {
 describe("pigpen", () => {
   it("encrypts a pigpen level into shape codes", () => {
     expect(encrypt({ cipher: "pigpen", key: null, plaintext: "Ab, c" })).toBe("grid-0 grid-1 / grid-2");
+  });
+});
+
+describe("vigenere", () => {
+  it("shifts each letter by its keyword letter, skipping spaces and punctuation", () => {
+    expect(vigenere("Meet me", "CAT")).toBe("Oexv mx");
+    expect(encrypt({ cipher: "vigenere", key: "CAT", plaintext: "Meet, me." })).toBe("Oexv, mx.");
   });
 });

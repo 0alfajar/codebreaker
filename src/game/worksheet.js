@@ -4,6 +4,7 @@
 import { encrypt, binaryCode, substitute } from './ciphers.js';
 import { isCorrect } from './answer.js';
 import { pigpenCode } from './pigpen.js';
+import { keywordSymbol } from './keyword.js';
 
 /**
  * One piece of a coded word.
@@ -47,6 +48,17 @@ function numberTextToWords(text) {
   });
 }
 
+// For the keyword code: names each coded letter by its group and letter, like "2:X". It counts letters as they come,
+// so spaces and punctuation never use up a keyword letter (the same rule the cipher uses).
+function keywordCounter(keywordLength) {
+  let letterCount = 0;
+  return (letter) => {
+    const symbol = keywordSymbol(letterCount % keywordLength, letter);
+    letterCount = letterCount + 1;
+    return symbol;
+  };
+}
+
 /**
  * Builds the coded message as words, in reading order.
  * @returns {Token[][]}
@@ -58,6 +70,8 @@ export function buildWords(level) {
     toSymbol = binaryCode;
   } else if (level.cipher === 'pigpen') {
     toSymbol = pigpenCode;
+  } else if (level.cipher === 'vigenere') {
+    toSymbol = keywordCounter(level.key.length);
   }
   const fromPlain = level.cipher === 'binary' || level.cipher === 'pigpen';
   const coded = fromPlain ? level.plaintext : encrypt(level);

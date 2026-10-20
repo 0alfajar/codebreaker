@@ -13,6 +13,7 @@ import {
   givenGuesses,
   symbolName,
 } from './worksheet.js';
+import { shownFromKeyword } from './keyword.js';
 import { getLevel, LEVELS } from './levels.js';
 
 const level1 = getLevel(1); // coded: BO PDUPQVT IBT UISFF IFBSUT BOE CMVF CMPPE.
@@ -113,5 +114,19 @@ describe('pigpen cells', () => {
   it('names a shape as "That shape" and any other symbol as itself', () => {
     expect(symbolName({ cipher: 'pigpen' }, 'grid-0')).toBe('That shape');
     expect(symbolName({ cipher: 'caesar' }, 'W')).toBe('W');
+  });
+});
+
+describe('keyword cells', () => {
+  it('gives each letter of a keyword level its group and coded letter, and groups count letters only', () => {
+    const words = buildWords({ cipher: 'vigenere', key: 'CAT', plaintext: 'Meet, me.' });
+    expect(listSymbols(words)).toEqual(['1:O', '2:E', '3:X', '1:V', '2:M', '3:X']);
+    expect(words[0].at(-1)).toEqual({ type: 'mark', text: ',' });
+  });
+
+  it('solves a keyword level with the shown letters', () => {
+    const level = { cipher: 'vigenere', key: 'CAT', plaintext: 'Meet, me.' };
+    const symbols = listSymbols(buildWords(level));
+    expect(isSolvedBy(level, shownFromKeyword(symbols, { 'group-1': 'C', 'group-2': 'A', 'group-3': 'T' }))).toBe(true);
   });
 });
