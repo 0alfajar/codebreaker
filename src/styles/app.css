@@ -647,6 +647,78 @@
   line-height: var(--tape-digit-line);
 }
 
+/* ---------- Shapes (Pigpen) ---------- */
+
+/* One shape in a worksheet cell or on the win screen: the same height as a typed letter, drawn in its colour. */
+.glyph {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The dot is filled, so it shows clearly even at cell size. */
+.glyph-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* A shape cell keeps the normal 26px cell width; the shape sits where a typed letter would. */
+.cell-glyph {
+  display: flex;
+  justify-content: center;
+  padding: 0.15em 0;
+}
+
+/* The key drawing: four figures in a row, or two by two on a phone. */
+.pigpen-figures {
+  display: grid;
+  grid-template-columns: repeat(4, 5.5rem);
+  gap: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .pigpen-figures {
+    grid-template-columns: repeat(2, 5.5rem);
+  }
+}
+
+.pigpen-figure {
+  width: 100%;
+  height: auto;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* The real letters are in pencil, the same as the real letters on the alphabet strip. */
+.pigpen-key-letter {
+  fill: var(--graphite);
+  stroke: none;
+  font-family: var(--font-pencil);
+  font-size: 26px;
+}
+
+.pigpen-figure .glyph-dot {
+  fill: var(--ink);
+}
+
+/* The win screen's shapes: words wrap as whole words, with a gap between them. */
+.win-glyphs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.win-glyph-word {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
 /* ---------- Rail fence ---------- */
 
 /* An answer cell on a rail fence level is not clickable: the letters come from the rows. */
