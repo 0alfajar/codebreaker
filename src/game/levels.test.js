@@ -2,8 +2,9 @@
 import { describe, it, expect } from "vitest";
 import { LEVELS, WORLDS, getLevel } from "./levels.js";
 import { encrypt, substitute } from "./ciphers.js";
+import { vigenereHints } from "./keyword.js";
 
-const LEVEL_COUNT = 70;
+const LEVEL_COUNT = 80;
 const LEVELS_PER_WORLD = 10;
 
 function countWords(text) {
@@ -11,7 +12,7 @@ function countWords(text) {
 }
 
 describe("levels", () => {
-  it("has 70 levels numbered 1 to 70 in order", () => {
+  it("has 80 levels numbered 1 to 80 in order", () => {
     const ids = LEVELS.map((level) => level.id);
     expect(ids).toEqual(Array.from({ length: LEVEL_COUNT }, (unused, index) => index + 1));
   });
@@ -22,9 +23,9 @@ describe("levels", () => {
     });
   });
 
-  it("uses Caesar for 1-10, Atbash for 11-16, A1Z26 for 17-20, Caesar for 21-30, rail fence for 31-40, binary for 41-50, substitution for 51-60 and Pigpen for 61-70", () => {
+  it("uses Caesar for 1-10, Atbash for 11-16, A1Z26 for 17-20, Caesar for 21-30, rail fence for 31-40, binary for 41-50, substitution for 51-60, Pigpen for 61-70 and Vigenère for 71-80", () => {
     LEVELS.forEach((level) => {
-      let expected = "pigpen";
+      let expected = "vigenere";
       if (level.id <= 10) expected = "caesar";
       else if (level.id <= 16) expected = "atbash";
       else if (level.id <= 20) expected = "a1z26";
@@ -32,6 +33,7 @@ describe("levels", () => {
       else if (level.id <= 40) expected = "railfence";
       else if (level.id <= 50) expected = "binary";
       else if (level.id <= 60) expected = "substitution";
+      else if (level.id <= 70) expected = "pigpen";
       expect(level.cipher).toBe(expected);
     });
   });
@@ -156,6 +158,25 @@ describe("levels", () => {
     });
   });
 
+  it("keeps keyword messages at 14-25 words, with keywords of 3-4 letters for 71-75 and 4-6 for 76-80", () => {
+    LEVELS.filter((level) => level.world === 8).forEach((level) => {
+      const words = countWords(level.plaintext);
+      expect(words).toBeGreaterThanOrEqual(14);
+      expect(words).toBeLessThanOrEqual(25);
+      expect(level.key).toMatch(/^[A-Z]+$/);
+      const range = level.id <= 75 ? [3, 4] : [4, 6];
+      expect(level.key.length).toBeGreaterThanOrEqual(range[0]);
+      expect(level.key.length).toBeLessThanOrEqual(range[1]);
+    });
+  });
+
+  it("gives every keyword level the keyword hints, and never names the code in a message", () => {
+    LEVELS.filter((level) => level.world === 8).forEach((level) => {
+      expect(level.hints).toEqual(vigenereHints(level.key));
+      expect(level.plaintext.toLowerCase()).not.toContain("vigen");
+    });
+  });
+
   it("finds a level by id and returns nothing for an unknown id", () => {
     expect(getLevel(7).id).toBe(7);
     expect(getLevel(99)).toBeUndefined();
@@ -163,9 +184,9 @@ describe("levels", () => {
 });
 
 describe("worlds", () => {
-  it("lists 10 worlds with only worlds 1 to 7 available", () => {
+  it("lists 10 worlds with only worlds 1 to 8 available", () => {
     expect(WORLDS).toHaveLength(10);
     const availableIds = WORLDS.filter((world) => world.available).map((world) => world.id);
-    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });

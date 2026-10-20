@@ -3,19 +3,20 @@
 import { describe, it, expect } from 'vitest';
 import { LESSONS, getLesson } from './lessons.js';
 import { buildWords, listSymbols } from './worksheet.js';
+import { vigenereHints } from './keyword.js';
 
 describe('lessons', () => {
-  it('has 18 lessons with ids lesson-1 to lesson-18 in order', () => {
+  it('has 20 lessons with ids lesson-1 to lesson-20 in order', () => {
     const expected = [];
-    for (let number = 1; number <= 18; number++) {
+    for (let number = 1; number <= 20; number++) {
       expected.push(`lesson-${number}`);
     }
     expect(LESSONS.map((lesson) => lesson.id)).toEqual(expected);
   });
 
-  it('puts the lessons in their sets: shift, mirror, numbers, crack, then fence, binary, swap and glyph', () => {
+  it('puts the lessons in their sets: shift, mirror, numbers, crack, then fence, binary, swap, glyph and keyword', () => {
     expect(LESSONS.map((lesson) => lesson.set)).toEqual([
-      'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap', 'glyph', 'glyph',
+      'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap', 'glyph', 'glyph', 'keyword', 'keyword',
     ]);
   });
 
@@ -68,5 +69,14 @@ describe('lessons', () => {
     const symbols = listSymbols(buildWords(getLesson('lesson-18')));
     expect(symbols.some((symbol) => symbol.startsWith('grid') && symbol.endsWith('dot'))).toBe(true);
     expect(symbols.some((symbol) => symbol.startsWith('x'))).toBe(true);
+  });
+
+  it('lesson 19 gives a 2-letter keyword, and lesson 20 hides its keyword behind the keyword hints', () => {
+    const lesson19 = getLesson('lesson-19');
+    expect(lesson19.showKeyword).toBe(true);
+    expect(lesson19.key).toHaveLength(2);
+    const lesson20 = getLesson('lesson-20');
+    expect(lesson20.showKeyword).toBeFalsy();
+    expect(lesson20.hints).toEqual(vigenereHints(lesson20.key));
   });
 });

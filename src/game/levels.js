@@ -1,11 +1,12 @@
-// The 70 levels and 10 worlds. Screens read this data; they never change it.
+// The 80 levels and 10 worlds. Screens read this data; they never change it.
 // To add a level: copy an object below, give it the next id, pick its world, cipher,
-// key (the shift for caesar, the number of rows for railfence, the 26-letter swap table for substitution, null otherwise),
+// key (the shift for caesar, the number of rows for railfence, the 26-letter swap table for substitution, the keyword for vigenere, null otherwise),
 // given (substitution only: the letters shown free), a plaintext (letters and , . ' - only),
 // a category and 3 hints (gentle question, method, then the key or foothold).
 // Numbers in the plaintext are spelled out because ciphers only change letters.
 
 import { substitute } from "./ciphers.js";
+import { vigenereHints } from "./keyword.js";
 
 const CAESAR_HINT_ONE = "Look at the shortest words. What common words could they be?";
 const CAESAR_HINT_TWO = "Every letter has moved the same number of places along the alphabet.";
@@ -791,9 +792,109 @@ export const LEVELS = [
     category: "Writing",
     hints: PIGPEN_HINTS,
   },
+  {
+    id: 71,
+    world: 8,
+    cipher: "vigenere",
+    key: "TALK",
+    plaintext:
+      "Navajo code talkers in the Second World War sent messages that enemy codebreakers never cracked.",
+    category: "History",
+    hints: vigenereHints("TALK"),
+  },
+  {
+    id: 72,
+    world: 8,
+    cipher: "vigenere",
+    key: "KEY",
+    plaintext:
+      "A keyword code first described by Giovan Battista Bellaso in fifteen fifty-three was called unbreakable for three hundred years.",
+    category: "Codes",
+    hints: vigenereHints("KEY"),
+  },
+  {
+    id: 73,
+    world: 8,
+    cipher: "vigenere",
+    key: "COG",
+    plaintext:
+      "Charles Babbage, who designed one of the first computers, secretly broke the unbreakable keyword code in the eighteen fifties.",
+    category: "Codes",
+    hints: vigenereHints("COG"),
+  },
+  {
+    id: 74,
+    world: 8,
+    cipher: "vigenere",
+    key: "SPIN",
+    plaintext:
+      "Enigma machines turned their wheels with every key press, so typing the same letter twice gave two different coded letters.",
+    category: "Machines",
+    hints: vigenereHints("SPIN"),
+  },
+  {
+    id: 75,
+    world: 8,
+    cipher: "vigenere",
+    key: "INK",
+    plaintext:
+      "George Washington ran a spy ring that wrote letters in invisible ink, and he was known in its code as number seven hundred eleven.",
+    category: "Spies",
+    hints: vigenereHints("INK"),
+  },
+  {
+    id: 76,
+    world: 8,
+    cipher: "vigenere",
+    key: "TURING",
+    plaintext:
+      "Alan Turing and his team at Bletchley Park built machines called bombes that found the daily Enigma settings and helped to shorten the war.",
+    category: "History",
+    hints: vigenereHints("TURING"),
+  },
+  {
+    id: 77,
+    world: 8,
+    cipher: "vigenere",
+    key: "QUEEN",
+    plaintext:
+      "Mary, Queen of Scots, plotted against Elizabeth the First in coded letters, but a codebreaker read every one, and she was executed in fifteen eighty-seven.",
+    category: "History",
+    hints: vigenereHints("QUEEN"),
+  },
+  {
+    id: 78,
+    world: 8,
+    cipher: "vigenere",
+    key: "REPEAT",
+    plaintext:
+      "In eighteen sixty-three, Friedrich Kasiski showed how to crack keyword codes by finding repeated pieces of coded text and then measuring the distance between them.",
+    category: "Codes",
+    hints: vigenereHints("REPEAT"),
+  },
+  {
+    id: 79,
+    world: 8,
+    cipher: "vigenere",
+    key: "BLUFF",
+    plaintext:
+      "In the American Civil War, the Confederate army used a keyword code, but Union codebreakers often cracked it because the same keywords came up again.",
+    category: "History",
+    hints: vigenereHints("BLUFF"),
+  },
+  {
+    id: 80,
+    world: 8,
+    cipher: "vigenere",
+    key: "RANDOM",
+    plaintext:
+      "Gilbert Vernam and Joseph Mauborgne showed that a random key as long as the message, used only once, makes a code that cannot be broken.",
+    category: "Codes",
+    hints: vigenereHints("RANDOM"),
+  },
 ];
 
-// Worlds 1 to 7 are playable in this release; the rest show as coming soon.
+// Worlds 1 to 8 are playable in this release; the rest show as coming soon.
 export const WORLDS = [
   { id: 1, name: "First Contact", available: true },
   { id: 2, name: "Static", available: true },
@@ -802,7 +903,7 @@ export const WORLDS = [
   { id: 5, name: "Pulse", available: true },
   { id: 6, name: "Dead Drop", available: true },
   { id: 7, name: "Glyphs", available: true },
-  { id: 8, name: "Safehouse", available: false },
+  { id: 8, name: "Safehouse", available: true },
   { id: 9, name: "Double Agent", available: false },
   { id: 10, name: "Final Transmission", available: false },
 ];

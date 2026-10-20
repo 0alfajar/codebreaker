@@ -134,4 +134,20 @@ export const TOURS = {
       selectCell: 1,
     },
   ],
+  keyword1: [
+    {
+      targets: ['[data-tour="worksheet"]'],
+      text: 'New code: the shift changes from letter to letter. The keyword tells you how far.',
+    },
+    {
+      targets: ['[data-tour="keyword"]'],
+      text: 'Each keyword letter has a number. Letters with the same small number moved the same amount.',
+    },
+    {
+      targets: ['button.cell[data-index="0"]', '[data-tour="keyword"]', '.letter-pad'],
+      text: 'Type one letter, and its whole group fills in.',
+      waitForTyping: true,
+      selectCell: 0,
+    },
+  ],
 };
