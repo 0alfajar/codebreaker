@@ -1,4 +1,6 @@
-// The six ciphers used by the game, plus encrypt() which picks one for a level.
+// The seven ciphers used by the game, plus encrypt() which picks one for a level.
+// Pigpen's shapes live in pigpen.js, because they are drawn, not written.
+import { pigpen } from "./pigpen.js";
 
 const ALPHABET_SIZE = 26;
 const UPPERCASE_A = 65; // character code of "A"
@@ -171,6 +173,9 @@ export function encrypt(level) {
   if (level.cipher === "substitution") {
     return substitute(level.plaintext, level.key);
   }
+  if (level.cipher === "pigpen") {
+    return pigpen(level.plaintext);
+  }
   throw new Error("Unknown cipher: " + level.cipher);
 }
 
@@ -182,6 +187,7 @@ export const CIPHER_NAMES = {
   railfence: "rail fence",
   binary: "binary code",
   substitution: "substitution cipher",
+  pigpen: "Pigpen cipher",
 };
 // "a" or "an" before each name, as it is said out loud: "an Atbash", "an A1Z26" (ay-one), "a Caesar shift".
 export const CIPHER_ARTICLES = {
@@ -191,4 +197,5 @@ export const CIPHER_ARTICLES = {
   railfence: "a",
   binary: "a",
   substitution: "a",
+  pigpen: "a",
 };

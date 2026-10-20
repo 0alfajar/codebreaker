@@ -1,4 +1,4 @@
-// Tests for the six ciphers (Caesar, Atbash, A1Z26, rail fence, binary, substitution) and the encrypt helper.
+// Tests for the seven ciphers (Caesar, Atbash, A1Z26, rail fence, binary, substitution, Pigpen) and the encrypt helper.
 import { describe, it, expect } from "vitest";
 import { caesar, atbash, a1z26, railFence, zigzagRow, binaryCode, binary, substitute, encrypt } from "./ciphers.js";
 
@@ -86,5 +86,11 @@ describe("binary and substitution", () => {
   it("encrypts binary and substitution levels", () => {
     expect(encrypt({ cipher: "binary", key: null, plaintext: "Ab" })).toBe("00001 00010");
     expect(encrypt({ cipher: "substitution", key: "BCDEFGHIJKLMNOPQRSTUVWXYZA", plaintext: "Ab" })).toBe("Bc");
+  });
+});
+
+describe("pigpen", () => {
+  it("encrypts a pigpen level into shape codes", () => {
+    expect(encrypt({ cipher: "pigpen", key: null, plaintext: "Ab, c" })).toBe("grid-0 grid-1 / grid-2");
   });
 });

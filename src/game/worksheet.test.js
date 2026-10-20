@@ -11,6 +11,7 @@ import {
   nextBlankIndex,
   splitAfterHyphens,
   givenGuesses,
+  symbolName,
 } from './worksheet.js';
 import { getLevel, LEVELS } from './levels.js';
 
@@ -95,5 +96,22 @@ describe('long joined words', () => {
     const level = { cipher: 'substitution', key: 'BCDEFGHIJKLMNOPQRSTUVWXYZA', given: ['T', 'A'] };
     expect(givenGuesses(level)).toEqual({ U: 'T', B: 'A' });
     expect(givenGuesses({ cipher: 'caesar', key: 1 })).toEqual({});
+  });
+});
+
+describe('pigpen cells', () => {
+  it('makes each letter of a pigpen level one shape symbol and keeps punctuation as marks', () => {
+    const words = buildWords({ cipher: 'pigpen', key: null, plaintext: 'Hi, Z.' });
+    expect(words[0]).toEqual([
+      { type: 'symbol', symbol: 'grid-7' },
+      { type: 'symbol', symbol: 'grid-8' },
+      { type: 'mark', text: ',' },
+    ]);
+    expect(words[1]).toEqual([{ type: 'symbol', symbol: 'x-3-dot' }, { type: 'mark', text: '.' }]);
+  });
+
+  it('names a shape as "That shape" and any other symbol as itself', () => {
+    expect(symbolName({ cipher: 'pigpen' }, 'grid-0')).toBe('That shape');
+    expect(symbolName({ cipher: 'caesar' }, 'W')).toBe('W');
   });
 });

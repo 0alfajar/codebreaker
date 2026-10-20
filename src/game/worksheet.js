@@ -3,6 +3,7 @@
 // Every function here is plain: it never changes what it is given, it returns a new value.
 import { encrypt, binaryCode, substitute } from './ciphers.js';
 import { isCorrect } from './answer.js';
+import { pigpenCode } from './pigpen.js';
 
 /**
  * One piece of a coded word.
@@ -18,7 +19,7 @@ import { isCorrect } from './answer.js';
  */
 
 // Turns one word like "CBDLXBSE," into tokens: A-Z become symbols, the rest become marks.
-// toSymbol says what symbol a letter becomes (itself for letter ciphers, its 5-digit code for binary).
+// toSymbol says what symbol a letter becomes (itself for letter ciphers, its 5-digit code for binary, its shape code for Pigpen).
 function letterWordToTokens(word, toSymbol) {
   const tokens = [];
   for (const character of word) {
@@ -51,13 +52,18 @@ function numberTextToWords(text) {
  * @returns {Token[][]}
  */
 export function buildWords(level) {
-  // Binary is built from the plain message, one 5-digit code per letter, not from the coded text.
-  const isBinary = level.cipher === 'binary';
-  const coded = isBinary ? level.plaintext : encrypt(level);
+  // Binary and Pigpen are built from the plain message, one code per letter, not from the coded text.
+  let toSymbol = (letter) => letter;
+  if (level.cipher === 'binary') {
+    toSymbol = binaryCode;
+  } else if (level.cipher === 'pigpen') {
+    toSymbol = pigpenCode;
+  }
+  const fromPlain = level.cipher === 'binary' || level.cipher === 'pigpen';
+  const coded = fromPlain ? level.plaintext : encrypt(level);
   if (level.cipher === 'a1z26') {
     return numberTextToWords(coded);
   }
-  const toSymbol = isBinary ? binaryCode : (letter) => letter;
   const words = [];
   for (const word of coded.toUpperCase().split(' ')) {
     for (const part of splitAfterHyphens(word)) {
@@ -164,4 +170,12 @@ export function givenGuesses(level) {
     guesses[substitute(letter, level.key)] = letter;
   }
   return guesses;
+}
+
+// What the status line calls a coded symbol. A shape code like "grid-0" means nothing to a player, so it is "That shape".
+export function symbolName(level, symbol) {
+  if (level.cipher === 'pigpen') {
+    return 'That shape';
+  }
+  return symbol;
 }
