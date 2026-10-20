@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { listSymbols, findClashes } from '../game/worksheet.js';
 import { describeShape } from '../game/pigpen.js';
+import { readKeywordSymbol } from '../game/keyword.js';
 import { PigpenGlyph } from './PigpenGlyph.jsx';
 
 // What a screen reader says about a cell's letter: nothing yet, a free letter, or the player's guess.
@@ -16,11 +17,13 @@ function spokenGuess(guess, isGiven) {
   return `guess ${guess}`;
 }
 
-export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
+export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, groups, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
   const symbols = listSymbols(words);
   const selectedSymbol = symbols[selected];
-  const clashes = findClashes(guesses);
+  // In the keyword code two groups may decode to the same letter, which is normal, so there are no clash marks.
+  const clashes = groups ? [] : findClashes(guesses);
+  const selectedGroup = groups && selectedSymbol ? readKeywordSymbol(selectedSymbol).group : null;
 
   // When the selection moves, move focus with it, but only if focus is already in the worksheet.
   useEffect(() => {
@@ -87,14 +90,19 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, giv
             const index = cellIndex++;
             const guess = guesses[token.symbol];
             const classes = ['cell'];
-            if (token.symbol === selectedSymbol) classes.push('red-circle');
+            // Copies of a letter share a guess, so all are circled. In the keyword code they don't, so only the selected cell is.
+            const isCircled = groups ? index === selected : token.symbol === selectedSymbol;
+            if (isCircled) classes.push('red-circle');
             const isGiven = givenSymbols.includes(token.symbol);
             if (isGiven) classes.push('cell-given');
             if (tape) classes.push('cell-tape-holder');
             if (guess && clashes.includes(guess)) classes.push('cell-clash');
             // A binary code is read digit by digit, and a shape is described in words. A free letter is "given", not guessed.
             let spokenSymbol = token.symbol;
-            if (tape) {
+            const cell = groups ? readKeywordSymbol(token.symbol) : null;
+            if (groups) {
+              spokenSymbol = `${cell.coded}, group ${cell.group + 1}`;
+            } else if (tape) {
               spokenSymbol = token.symbol.split('').join(' ');
             } else if (glyphs) {
               spokenSymbol = describeShape(token.symbol);
@@ -126,7 +134,12 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, giv
                     <PigpenGlyph code={token.symbol} />
                   </span>
                 ) : (
-                  <span className="cell-symbol">{token.symbol}</span>
+                  <span className="cell-symbol">{groups ? cell.coded : token.symbol}</span>
+                )}
+                {groups && (
+                  <span className={cell.group === selectedGroup ? 'cell-group cell-group-on' : 'cell-group'}>
+                    {cell.group + 1}
+                  </span>
                 )}
               </button>
             );

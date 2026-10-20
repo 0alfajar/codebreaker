@@ -721,6 +721,59 @@
   gap: 2px;
 }
 
+/* ---------- Keyword code ---------- */
+
+/* The small group number under a coded letter or a keyword box, in soft ink. The selected group's numbers are red. */
+.cell-group {
+  color: var(--ink-soft);
+  font-family: var(--font-typed);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.cell-group-on {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.keyword {
+  margin-bottom: var(--space-5);
+}
+
+/* A given keyword: the game wrote it, so it is in red pencil. */
+.keyword-given {
+  margin: 0 0 var(--space-2);
+  color: var(--red);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* Up to six boxes in a row: 6 x 2.5rem plus gaps still fits a 360px phone. */
+.keyword-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.keyword-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 2.5rem;
+  padding: var(--space-1) 0;
+  background: none;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.keyword-letter {
+  min-height: 1.1em;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
 /* ---------- Rail fence ---------- */
 
 /* An answer cell on a rail fence level is not clickable: the letters come from the rows. */

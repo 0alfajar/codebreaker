@@ -96,4 +96,12 @@ describe('Worksheet', () => {
     showWorksheet({ words: [[{ type: 'symbol', symbol: 'Q' }]], guesses: { Q: 'T' }, givenSymbols: ['Q'] });
     expect(screen.getByRole('button', { name: 'Coded Q, given T' })).toHaveClass('cell-given');
   });
+
+  it('shows group numbers, circles only the selected cell, and lights its group', () => {
+    const words = buildWords({ cipher: 'vigenere', key: 'CAT', plaintext: 'Meet me' }); // 1:O 2:E 3:X 1:V / 2:M 3:X
+    render(<Worksheet words={words} guesses={{}} selected={2} groups onSelect={vi.fn()} onWrite={vi.fn()} onErase={vi.fn()} onUndo={vi.fn()} />);
+    expect(screen.getAllByRole('button', { name: 'Coded X, group 3, no guess' })).toHaveLength(2);
+    expect(document.querySelectorAll('.red-circle')).toHaveLength(1);
+    expect(document.querySelectorAll('.cell-group-on')).toHaveLength(2);
+  });
 });
