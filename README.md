@@ -10,6 +10,8 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 
 - **Letter-by-letter solving.** Guess one coded letter and every copy of it fills in. A new guess moves the cursor to the next empty cell, and fixing a letter keeps it in place.
 - **Zigzag solving.** In the rail fence world the letters are only moved, so you take them from their rows (tap or type) to spell the message.
+- **Two codes at once.** In world 9 every message has one code on top of another. You take off the top code first, then break the one underneath, on the same screen.
+- **A final test.** World 10 never says which code it uses, and level 100 is one message in five parts, each in a different code.
 - **Teaches from zero.** A first-time player starts with Lesson 1 and a spotlight tour. Every new code has short lessons with an alphabet strip, and players who already know a code can skip its lessons.
 - **Helpful tools.** A letter-count margin, warnings when one letter is used twice, Undo, Start over (with a confirm step) and three hints per level, each stronger than the last.
 - **Stars and a no-hint run.** Up to 3 stars a level (each hint costs a star, but you always get at least 1), and a count of levels solved in a row without hints. The win screen explains how the stars were earned.
@@ -29,7 +31,8 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 | 6 Dead Drop | Substitution (every letter swapped for another, with free letters to start) | 2 | 51–60 |
 | 7 Glyphs | Pigpen (every letter drawn as the shape of its box in a grid) | 2 | 61–70 |
 | 8 Safehouse | Vigenère (a keyword gives each letter its own shift; one guess opens a whole group) | 2 | 71–80 |
-| 9–10 | Coming soon | — | — |
+| 9 Double Agent | Two codes at once (take off the top code, then break the one underneath) | 2 | 81–90 |
+| 10 Final Transmission | Any earlier code, unnamed, and a five-part last level | — | 91–100 |
 
 ## Tech stack
 
@@ -78,6 +81,7 @@ Each `*.test.js(x)` file sits next to the code it tests.
 | `WorldMap.jsx` | Home screen: a Learn row and a Levels row for each world |
 | `LevelScreen.jsx` | Plays one lesson or level: worksheet, hints, Undo, Start over, the tour |
 | `FenceScreen.jsx` | Plays one rail fence lesson or level: take letters from the rows to fill the answer |
+| `StepScreen.jsx` | Plays a two-code puzzle or level 100 one step at a time, on the screen each step's code uses |
 | `ZigzagDrawing.jsx` | The zigzag drawing shown in early rail fence lessons |
 | `HintList.jsx` | The hints taken so far, shared by both puzzle screens |
 | `Worksheet.jsx` | The coded message as cells, plus keyboard input |
@@ -99,10 +103,11 @@ Each `*.test.js(x)` file sits next to the code it tests.
 
 | File | Purpose |
 |---|---|
-| `levels.js` | The 80 levels and 10 worlds |
-| `lessons.js` | The 20 lessons, grouped into sets, one set per code |
+| `levels.js` | The 100 levels and 10 worlds |
+| `lessons.js` | The 22 lessons, grouped into sets, one set per code |
 | `path.js` | Play order of lessons and levels, what is open or done, and what Next opens |
-| `ciphers.js` | Caesar, Atbash, A1Z26, rail fence, binary, substitution and Vigenère, plus `encrypt()` |
+| `ciphers.js` | Caesar, Atbash, A1Z26, rail fence, binary, substitution and Vigenère, plus `encrypt()` (which also codes two-code and five-part levels) |
+| `steps.js` | Splits a two-code puzzle or level 100 into steps, and loads a saved step safely |
 | `pigpen.js` | The Pigpen shape for each letter, and how to draw and describe it |
 | `keyword.js` | Keyword-code groups: naming cells, working out a keyword letter, and decoding whole groups |
 | `worksheet.js` | Turns a message into cells and checks guesses |
@@ -114,7 +119,7 @@ Each `*.test.js(x)` file sits next to the code it tests.
 
 ## How progress is saved
 
-Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses, finished and skipped lessons, tours seen, the no-hint run (saved as `streak`) and the sound setting. When older saves are missing newer fields, those fields are filled in on load. A damaged save starts fresh instead of crashing, and if the browser blocks storage the game still works, it just won't remember.
+Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses (for a puzzle played in steps, the step too, as `{ step, guesses }`), finished and skipped lessons, tours seen, the no-hint run (saved as `streak`) and the sound setting. When older saves are missing newer fields, those fields are filled in on load. A damaged save starts fresh instead of crashing, and if the browser blocks storage the game still works, it just won't remember.
 
 ## Adding content
 
@@ -137,7 +142,7 @@ Add an object to `LEVELS` in `src/game/levels.js` with the next free `id`:
 - `plaintext` may only use letters, spaces and `, . ' -`. Spell numbers out as words, because the ciphers only change letters.
 - `world` must be a world marked `available: true` in `WORLDS`.
 - `hints` needs exactly three entries: a gentle question, then the method, then the key.
-- `src/game/levels.test.js` checks the difficulty curve: 20 levels, Caesar shifts that never get smaller, messages that never get shorter within a code, and which code each id uses. Update it to match when you add levels.
+- `src/game/levels.test.js` checks the difficulty curve: 100 levels, Caesar shifts that never get smaller, messages that never get shorter within a code, and which code each id uses. Update it to match when you add levels.
 
 ### A lesson
 
@@ -166,7 +171,7 @@ The game is a static site. `npm run build` writes everything to `dist/`, which a
 
 ## Before a release
 
-- [ ] Check every fact in `src/game/levels.js` against a trusted source.
+- [ ] Check every fact in `src/game/levels.js` against a trusted source (levels 61–100 have not been checked yet).
 - [ ] Check spelling, because answers are compared letter by letter.
 - [ ] Play every lesson and level once with `npm run dev`.
 - [ ] Run `npm test` and `npm run build`.

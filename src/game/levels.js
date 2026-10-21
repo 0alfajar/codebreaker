@@ -1,9 +1,11 @@
-// The 80 levels and 10 worlds. Screens read this data; they never change it.
+// The 100 levels and 10 worlds. Screens read this data; they never change it.
 // To add a level: copy an object below, give it the next id, pick its world, cipher,
 // key (the shift for caesar, the number of rows for railfence, the 26-letter swap table for substitution, the keyword for vigenere, null otherwise),
 // given (substitution only: the letters shown free), a plaintext (letters and , . ' - only),
 // a category and 3 hints (gentle question, method, then the key or foothold).
 // Numbers in the plaintext are spelled out because ciphers only change letters.
+// A two-code level (cipher "stack") has layers instead of a key: [the top code, the code underneath].
+// The last level (cipher "parts") has parts instead: each part is a sentence with its own cipher and key.
 
 import { substitute } from "./ciphers.js";
 import { vigenereHints } from "./keyword.js";
@@ -74,6 +76,46 @@ export function swapHints(key, letters) {
   ];
 }
 
+// World 9: how to take off each top code, said without naming it.
+const TOP_CODE_HINTS = {
+  a1z26: "Each number is a letter: 1 is A and 26 is Z.",
+  binary: "Each code of 0s and 1s is a letter. Add up the numbers next to every 1.",
+  pigpen: "Each shape is the box around its letter in the grid.",
+  atbash: "The alphabet is mirrored: A swaps with Z, and B swaps with Y.",
+  railfence: "Take the letters from the rows in a zigzag.",
+};
+
+// World 9: hint 1 is the top code, hint 2 the code underneath, hint 3 its key.
+export function stackHints(layers) {
+  const top = layers[0];
+  const underneath = layers[1];
+  const first = `Take off the top code first. ${TOP_CODE_HINTS[top.cipher]}`;
+  if (underneath.cipher === "atbash") {
+    return [
+      first,
+      "The code underneath mirrors the alphabet: the first letter swaps with the last.",
+      "A↔Z, B↔Y, C↔X. Swap each letter for its mirror.",
+    ];
+  }
+  if (underneath.cipher === "vigenere") {
+    return [
+      first,
+      "The code underneath uses a keyword. Letters with the same small number moved the same amount.",
+      `The keyword is ${underneath.key}.`,
+    ];
+  }
+  return [
+    first,
+    "The code underneath moves every letter the same number of places. Look at the short words.",
+    `Move every letter ${underneath.key} back.`,
+  ];
+}
+
+// World 10: hint 1 says which world the code is from, but never its name. Hints 2 and 3 are that code's usual ones.
+export function whichCodeHints(world, hints) {
+  return [`This code is from world ${world}. Look back at how you broke it there.`, hints[1], hints[2]];
+}
+
 // One swap table per level in world 6: the level and its hint both read it.
 const KEY_51 = "SFNHQDUXEVJZOYGLABWITKMCPR";
 const KEY_52 = "TWNYCPUVXLQFABREJHGMSZDOIK";
@@ -85,6 +127,30 @@ const KEY_57 = "BFKTRUMXLGEISQHNOADCZYVPWJ";
 const KEY_58 = "YNATFCWUZPHRGQLBXEJVDOSKMI";
 const KEY_59 = "WRUBOGJDVXSPZKQIFMAHCTEYLN";
 const KEY_60 = "HJNKOEZYURXIWQFLPBACDSVGTM";
+// The two swap tables in world 10.
+const KEY_94 = "RWVPBNCTMUXDGLIJAKEZSYHQFO";
+const KEY_99 = "HQUKOBLINSPWYGJRMTCEFXAZDV";
+
+// The two codes of each world 9 level, top code first: the level and its hints both read them.
+const LAYERS_81 = [{ cipher: "a1z26", key: null }, { cipher: "caesar", key: 2 }];
+const LAYERS_82 = [{ cipher: "binary", key: null }, { cipher: "caesar", key: 4 }];
+const LAYERS_83 = [{ cipher: "pigpen", key: null }, { cipher: "atbash", key: null }];
+const LAYERS_84 = [{ cipher: "atbash", key: null }, { cipher: "caesar", key: 5 }];
+const LAYERS_85 = [{ cipher: "a1z26", key: null }, { cipher: "atbash", key: null }];
+const LAYERS_86 = [{ cipher: "railfence", key: 2 }, { cipher: "caesar", key: 6 }];
+const LAYERS_87 = [{ cipher: "binary", key: null }, { cipher: "atbash", key: null }];
+const LAYERS_88 = [{ cipher: "pigpen", key: null }, { cipher: "caesar", key: 7 }];
+const LAYERS_89 = [{ cipher: "railfence", key: 3 }, { cipher: "atbash", key: null }];
+const LAYERS_90 = [{ cipher: "binary", key: null }, { cipher: "vigenere", key: "MOLE" }];
+
+// The five parts of level 100, in play order: the codes come in the order the worlds taught them.
+const BOSS_PARTS = [
+  { cipher: "caesar", key: 3, plaintext: "At Bletchley Park, thousands of people worked in secret to break enemy codes." },
+  { cipher: "railfence", key: 2, plaintext: "Most of them were women, and many kept the secret for decades." },
+  { cipher: "binary", key: null, plaintext: "Their story was only told in the nineteen seventies." },
+  { cipher: "pigpen", key: null, plaintext: "Today, codes still guard the messages on your phone." },
+  { cipher: "vigenere", key: "END", plaintext: "Now you know how codebreakers think. Well done, agent." },
+];
 
 export const LEVELS = [
   // World 1: levels 1-10 use a shifted alphabet, with the shift growing
@@ -892,9 +958,224 @@ export const LEVELS = [
     category: "Codes",
     hints: vigenereHints("RANDOM"),
   },
+  // World 9: every message has two codes, one on top of the other
+  {
+    id: 81,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_81,
+    plaintext: "Juan Pujol Garcia invented twenty-seven fake spies to fool the Nazis.",
+    category: "Spies",
+    hints: stackHints(LAYERS_81),
+  },
+  {
+    id: 82,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_82,
+    plaintext: "The double agent Garbo was given medals by both Germany and Britain.",
+    category: "Spies",
+    hints: stackHints(LAYERS_82),
+  },
+  {
+    id: 83,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_83,
+    plaintext: "Mata Hari, a Dutch dancer, was shot by the French as a German spy in nineteen seventeen.",
+    category: "Spies",
+    hints: stackHints(LAYERS_83),
+  },
+  {
+    id: 84,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_84,
+    plaintext:
+      "Kim Philby rose high in British intelligence while he was secretly working as a spy for the Soviet Union.",
+    category: "Spies",
+    hints: stackHints(LAYERS_84),
+  },
+  {
+    id: 85,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_85,
+    plaintext: "Spies once hid tiny photos called microdots in the full stops of letters.",
+    category: "Spies",
+    hints: stackHints(LAYERS_85),
+  },
+  {
+    id: 86,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_86,
+    plaintext:
+      "The Cambridge Five were friends from a British university who spied for the Soviet Union, and some of them worked in British intelligence for years.",
+    category: "Spies",
+    hints: stackHints(LAYERS_86),
+  },
+  {
+    id: 87,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_87,
+    plaintext:
+      "Virginia Hall, an American spy with a wooden leg she called Cuthbert, became one of the most wanted agents in occupied France.",
+    category: "Spies",
+    hints: stackHints(LAYERS_87),
+  },
+  {
+    id: 88,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_88,
+    plaintext:
+      "Josephine Baker, the famous singer, carried secret notes for the French Resistance written in invisible ink on her sheet music.",
+    category: "Spies",
+    hints: stackHints(LAYERS_88),
+  },
+  {
+    id: 89,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_89,
+    plaintext:
+      "Oleg Gordievsky, a Soviet officer who spied for Britain, escaped from Moscow in nineteen eighty-five hidden in the boot of a car.",
+    category: "Spies",
+    hints: stackHints(LAYERS_89),
+  },
+  {
+    id: 90,
+    world: 9,
+    cipher: "stack",
+    key: null,
+    layers: LAYERS_90,
+    plaintext:
+      "Aldrich Ames, a CIA officer, sold secrets to Moscow for nine years before he was caught in nineteen ninety-four.",
+    category: "Spies",
+    hints: stackHints(LAYERS_90),
+  },
+  // World 10: one code each, from any earlier world, and the screen never says which
+  {
+    id: 91,
+    world: 10,
+    cipher: "atbash",
+    key: null,
+    plaintext:
+      "The first long-distance telegraph message, sent by Samuel Morse in eighteen forty-four, was What hath God wrought.",
+    category: "Messages",
+    hints: whichCodeHints(2, ATBASH_HINTS),
+  },
+  {
+    id: 92,
+    world: 10,
+    cipher: "caesar",
+    key: 19,
+    plaintext:
+      "The Zimmermann Telegram, a secret German message cracked by British codebreakers in nineteen seventeen, helped to bring America into the First World War.",
+    category: "History",
+    hints: whichCodeHints(3, crackHints(19)),
+  },
+  {
+    id: 93,
+    world: 10,
+    cipher: "railfence",
+    key: 3,
+    plaintext:
+      "Before D-Day, the BBC read lines of a French poem on the radio to tell the Resistance that the invasion was about to begin.",
+    category: "History",
+    hints: whichCodeHints(4, fenceHints(3)),
+  },
+  {
+    id: 94,
+    world: 10,
+    cipher: "substitution",
+    key: KEY_94,
+    given: ["T", "O", "S"],
+    plaintext:
+      "In nineteen seventy-four, the Arecibo telescope beamed a radio message toward a star cluster about twenty-five thousand light years away.",
+    category: "Space",
+    hints: whichCodeHints(6, swapHints(KEY_94, ["E", "H", "R"])),
+  },
+  {
+    id: 95,
+    world: 10,
+    cipher: "pigpen",
+    key: null,
+    plaintext: "The first text message, sent in nineteen ninety-two, said Merry Christmas.",
+    category: "Messages",
+    hints: whichCodeHints(7, PIGPEN_HINTS),
+  },
+  {
+    id: 96,
+    world: 10,
+    cipher: "binary",
+    key: null,
+    plaintext:
+      "The two Voyager probes carry golden records of music, sounds and greetings from Earth, in case anyone in space ever finds them.",
+    category: "Space",
+    hints: whichCodeHints(5, BINARY_HINTS),
+  },
+  {
+    id: 97,
+    world: 10,
+    cipher: "vigenere",
+    key: "SIGNAL",
+    plaintext:
+      "In nineteen seventy-seven, a radio telescope in Ohio picked up a signal from space so strong that an astronomer wrote Wow next to it.",
+    category: "Space",
+    hints: whichCodeHints(8, vigenereHints("SIGNAL")),
+  },
+  {
+    id: 98,
+    world: 10,
+    cipher: "a1z26",
+    key: null,
+    plaintext:
+      "Radio calls for help from the sinking Titanic reached the ship Carpathia, which rescued more than seven hundred people.",
+    category: "History",
+    hints: whichCodeHints(2, A1Z26_HINTS),
+  },
+  {
+    id: 99,
+    world: 10,
+    cipher: "substitution",
+    key: KEY_99,
+    given: ["P"],
+    plaintext:
+      "Pioneer ten, a space probe launched in nineteen seventy-two, sent back faint signals for more than thirty years until it was too far away to hear.",
+    category: "Space",
+    hints: whichCodeHints(6, swapHints(KEY_99, ["E", "H", "R"])),
+  },
+  // Level 100: five parts, each in a code from an earlier world, in the order the worlds taught them
+  {
+    id: 100,
+    world: 10,
+    cipher: "parts",
+    key: null,
+    parts: BOSS_PARTS,
+    // The whole message is every part, one after another.
+    plaintext: BOSS_PARTS.map((part) => part.plaintext).join(" "),
+    category: "Codebreaking",
+    hints: [
+      "Each part uses a code from an earlier world, in the same order you learned them.",
+      "Part one moved every letter, part two is a zigzag, part three is 0s and 1s, part four is shapes, and part five has a keyword.",
+      "Move part one 3 back. Use 2 rows for part two. Parts three and four now show their strip and drawing. The keyword is END.",
+    ],
+  },
 ];
 
-// Worlds 1 to 8 are playable in this release; the rest show as coming soon.
+// Every world is playable. A world with available: false shows on the map as "Not written yet".
 export const WORLDS = [
   { id: 1, name: "First Contact", available: true },
   { id: 2, name: "Static", available: true },
@@ -904,8 +1185,8 @@ export const WORLDS = [
   { id: 6, name: "Dead Drop", available: true },
   { id: 7, name: "Glyphs", available: true },
   { id: 8, name: "Safehouse", available: true },
-  { id: 9, name: "Double Agent", available: false },
-  { id: 10, name: "Final Transmission", available: false },
+  { id: 9, name: "Double Agent", available: true },
+  { id: 10, name: "Final Transmission", available: true },
 ];
 
 export function getLevel(id) {

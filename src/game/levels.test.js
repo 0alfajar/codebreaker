@@ -3,8 +3,9 @@ import { describe, it, expect } from "vitest";
 import { LEVELS, WORLDS, getLevel } from "./levels.js";
 import { encrypt, substitute } from "./ciphers.js";
 import { vigenereHints } from "./keyword.js";
+import { stackHints } from "./levels.js";
 
-const LEVEL_COUNT = 80;
+const LEVEL_COUNT = 100;
 const LEVELS_PER_WORLD = 10;
 
 function countWords(text) {
@@ -12,7 +13,7 @@ function countWords(text) {
 }
 
 describe("levels", () => {
-  it("has 80 levels numbered 1 to 80 in order", () => {
+  it("has 100 levels numbered 1 to 100 in order", () => {
     const ids = LEVELS.map((level) => level.id);
     expect(ids).toEqual(Array.from({ length: LEVEL_COUNT }, (unused, index) => index + 1));
   });
@@ -23,9 +24,9 @@ describe("levels", () => {
     });
   });
 
-  it("uses Caesar for 1-10, Atbash for 11-16, A1Z26 for 17-20, Caesar for 21-30, rail fence for 31-40, binary for 41-50, substitution for 51-60, Pigpen for 61-70 and Vigenère for 71-80", () => {
-    LEVELS.forEach((level) => {
-      let expected = "vigenere";
+  it("uses Caesar for 1-10, Atbash for 11-16, A1Z26 for 17-20, Caesar for 21-30, rail fence for 31-40, binary for 41-50, substitution for 51-60, Pigpen for 61-70, Vigenère for 71-80 and two codes for 81-90", () => {
+    LEVELS.filter((level) => level.id <= 90).forEach((level) => {
+      let expected = "stack";
       if (level.id <= 10) expected = "caesar";
       else if (level.id <= 16) expected = "atbash";
       else if (level.id <= 20) expected = "a1z26";
@@ -34,12 +35,14 @@ describe("levels", () => {
       else if (level.id <= 50) expected = "binary";
       else if (level.id <= 60) expected = "substitution";
       else if (level.id <= 70) expected = "pigpen";
+      else if (level.id <= 80) expected = "vigenere";
       expect(level.cipher).toBe(expected);
     });
   });
 
-  it("never makes the Caesar shift smaller from one level to the next", () => {
-    const keys = LEVELS.filter((level) => level.cipher === "caesar").map((level) => level.key);
+  // World 10 goes back to old codes on purpose, so it is left out.
+  it("never makes the Caesar shift smaller from one level to the next in worlds 1 to 3", () => {
+    const keys = LEVELS.filter((level) => level.cipher === "caesar" && level.world <= 3).map((level) => level.key);
     for (let index = 1; index < keys.length; index++) {
       expect(keys[index]).toBeGreaterThanOrEqual(keys[index - 1]);
     }
@@ -50,7 +53,9 @@ describe("levels", () => {
     for (let index = 1; index < LEVELS.length; index++) {
       const level = LEVELS[index];
       const previous = LEVELS[index - 1];
-      const sameKind = level.world === previous.world && level.cipher === previous.cipher;
+      // Two-code levels are only the same kind when both of their codes are the same.
+      const sameLayers = JSON.stringify(level.layers) === JSON.stringify(previous.layers);
+      const sameKind = level.world === previous.world && level.cipher === previous.cipher && sameLayers;
       const sameRows = level.cipher !== "railfence" || level.key === previous.key;
       if (sameKind && sameRows) {
         expect(countWords(level.plaintext)).toBeGreaterThanOrEqual(countWords(previous.plaintext));
@@ -59,7 +64,7 @@ describe("levels", () => {
   });
 
   it("starts every cipher with a short message of at most 12 words", () => {
-    for (const id of [1, 11, 17, 31, 41, 61]) {
+    for (const id of [1, 11, 17, 31, 41, 61, 81]) {
       expect(countWords(getLevel(id).plaintext)).toBeLessThanOrEqual(12);
     }
   });
@@ -115,7 +120,8 @@ describe("levels", () => {
 
   it("gives fewer free letters each swap level, never E or a hint letter, all used in the message", () => {
     const swaps = LEVELS.filter((level) => level.cipher === "substitution");
-    expect(swaps.map((level) => level.given.length)).toEqual([5, 5, 4, 4, 3, 3, 2, 2, 2, 1]);
+    // World 6 (51-60), then world 10's two swap levels (94 and 99).
+    expect(swaps.map((level) => level.given.length)).toEqual([5, 5, 4, 4, 3, 3, 2, 2, 2, 1, 3, 1]);
     swaps.forEach((level) => {
       const message = level.plaintext.toUpperCase();
       for (const letter of [...level.given, "E", "H", "R"]) expect(message).toContain(letter);
@@ -177,16 +183,48 @@ describe("levels", () => {
     });
   });
 
+  it("gives world 9 two different codes per level, a top code that can be undone letter by letter, and the two-code hints", () => {
+    const tops = ["a1z26", "binary", "pigpen", "atbash", "railfence"];
+    const underneath = ["caesar", "atbash", "vigenere"];
+    const pairs = new Set();
+    LEVELS.filter((level) => level.world === 9).forEach((level) => {
+      expect(tops).toContain(level.layers[0].cipher);
+      expect(underneath).toContain(level.layers[1].cipher);
+      expect(level.layers[0].cipher).not.toBe(level.layers[1].cipher);
+      expect(level.hints).toEqual(stackHints(level.layers));
+      pairs.add(JSON.stringify(level.layers));
+      const words = countWords(level.plaintext);
+      expect(words).toBeGreaterThanOrEqual(8);
+      expect(words).toBeLessThanOrEqual(28);
+    });
+    expect(pairs.size).toBe(10);
+  });
+
+  it("gives world 10 one old code per level, and a first hint that names a world but never the code", () => {
+    const names = ["caesar", "atbash", "a1z26", "rail", "binary", "substitution", "pigpen", "vigen"];
+    LEVELS.filter((level) => level.world === 10 && level.id < 100).forEach((level) => {
+      expect(level.hints[0]).toMatch(/^This code is from world [2-8]\./);
+      for (const name of names) expect(level.hints[0].toLowerCase()).not.toContain(name);
+    });
+  });
+
+  it("makes level 100 five parts in the order the worlds taught them, and its message is every part joined", () => {
+    const boss = getLevel(100);
+    expect(boss.parts.map((part) => part.cipher)).toEqual(["caesar", "railfence", "binary", "pigpen", "vigenere"]);
+    expect(boss.plaintext).toBe(boss.parts.map((part) => part.plaintext).join(" "));
+    boss.parts.forEach((part) => expect(part.plaintext).toMatch(/^[A-Za-z',.\- ]+$/));
+  });
+
   it("finds a level by id and returns nothing for an unknown id", () => {
     expect(getLevel(7).id).toBe(7);
-    expect(getLevel(99)).toBeUndefined();
+    expect(getLevel(101)).toBeUndefined();
   });
 });
 
 describe("worlds", () => {
-  it("lists 10 worlds with only worlds 1 to 8 available", () => {
+  it("lists 10 worlds, all available", () => {
     expect(WORLDS).toHaveLength(10);
     const availableIds = WORLDS.filter((world) => world.available).map((world) => world.id);
-    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(availableIds).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 });

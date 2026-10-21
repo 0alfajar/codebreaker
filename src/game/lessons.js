@@ -1,19 +1,40 @@
-// The 20 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
+// The 22 short lessons that teach each cipher before its levels. Screens read this data; they never change it.
 // A lesson looks like a level, so it has a cipher, key and plaintext too (buildWords reads them).
 // showStrip: whether the answer strip is shown (for a rail fence lesson, the zigzag drawing; for a shape lesson, the key drawing). hints: 3 strings, or null for no hint button.
 // showSum: (binary only) whether the worked sum box is shown for the selected code. Absent means false.
 // given: (substitution only) the letters shown free, like a level's given.
 // showKeyword: (keyword code only) whether the keyword is written above the boxes. Absent means false.
+// layers: (two codes only) [the top code, the code underneath], each { cipher, key }, the same as a level's.
 // beforeLevel: the lesson is played just before the level with this id.
-// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack', 'fence', 'binary', 'swap', 'glyph' or 'keyword'). A player can skip a whole set.
+// set: the group of lessons that teach one code ('shift', 'mirror', 'numbers', 'crack', 'fence', 'binary', 'swap', 'glyph', 'keyword' or 'stack'). A player can skip a whole set.
 // tourId: the spotlight tour that runs on this lesson, or null.
 // learned: the text on the win screen, where the cipher may finally be named.
-import { caesarHints, crackHints, fenceHints, swapHints, ATBASH_HINTS, A1Z26_HINTS, BINARY_HINTS, PIGPEN_HINTS } from './levels.js';
+import {
+  caesarHints,
+  crackHints,
+  fenceHints,
+  swapHints,
+  stackHints,
+  ATBASH_HINTS,
+  A1Z26_HINTS,
+  BINARY_HINTS,
+  PIGPEN_HINTS,
+} from './levels.js';
 import { vigenereHints } from './keyword.js';
 
 // Swap keys for the two lessons: 26 different letters, none in its own place, and not used by any level.
 const KEY_15 = 'WCYRNULSQXAFDGTJBEKZMPIOVH';
 const KEY_16 = 'BLIXZVYTOCJUDHSGRNWAMEFQPK';
+
+// The two codes of lessons 21 and 22, top code first.
+const LAYERS_21 = [
+  { cipher: 'a1z26', key: null },
+  { cipher: 'caesar', key: 1 },
+];
+const LAYERS_22 = [
+  { cipher: 'binary', key: null },
+  { cipher: 'caesar', key: 2 },
+];
 
 export const LESSONS = [
   {
@@ -353,6 +374,42 @@ export const LESSONS = [
     hints: vigenereHints('SPY'),
     tourId: null,
     learned: 'Next: real messages with hidden keywords. Each keyword is linked to its fact.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-21',
+    number: 21,
+    set: 'stack',
+    world: 9,
+    beforeLevel: 81,
+    category: 'Two codes at once',
+    cipher: 'stack',
+    key: null,
+    layers: LAYERS_21,
+    plaintext: 'Two codes, one secret.',
+    // The strip shows in both steps: first the numbers, then the 1-step shift.
+    showStrip: true,
+    hints: null,
+    tourId: 'stack1',
+    learned:
+      'That was two codes stacked: numbers (A1Z26) on top of a Caesar shift. Breaking the top code alone was not enough.',
+  },
+  {
+    kind: 'lesson',
+    id: 'lesson-22',
+    number: 22,
+    set: 'stack',
+    world: 9,
+    beforeLevel: 81,
+    category: 'Two codes at once',
+    cipher: 'stack',
+    key: null,
+    layers: LAYERS_22,
+    plaintext: 'The double agent met us at midnight.',
+    showStrip: false,
+    hints: stackHints(LAYERS_22),
+    tourId: null,
+    learned: 'Next: real secrets with two codes. Always take off the top code first.',
   },
 ];
 

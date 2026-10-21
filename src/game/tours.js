@@ -150,4 +150,14 @@ export const TOURS = {
       selectCell: 0,
     },
   ],
+  stack1: [
+    {
+      targets: ['[data-tour="steps"]'],
+      text: 'New: this message has two codes, one on top of the other. Take off the top code first.',
+    },
+    {
+      targets: ['[data-tour="worksheet"]', '[data-tour="strip"]'],
+      text: "The numbers are letters. What you get will still look like nonsense. That's fine: it is the second code.",
+    },
+  ],
 };

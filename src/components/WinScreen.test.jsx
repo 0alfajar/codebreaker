@@ -78,11 +78,14 @@ describe('WinScreen', () => {
     expect(onMap).toHaveBeenCalledTimes(1);
   });
 
-  it('on the last level it says more worlds are coming and has one button back to the map', async () => {
+  it('on the last level it says the game is finished and has one button back to the map', async () => {
     const onNext = vi.fn();
     const onMap = vi.fn();
-    showWinScreen({ isLast: true, onNext: onNext, onMap: onMap });
-    expect(screen.getByText('More worlds coming soon.')).toBeInTheDocument();
+    showWinScreen({ level: getLevel(100), isLast: true, onNext: onNext, onMap: onMap });
+    expect(
+      screen.getByText('That was the last message. You have broken every code in the notebook.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('You cracked 5 codes in one message.')).toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
     expect(onMap).toHaveBeenCalledTimes(1);
@@ -94,6 +97,26 @@ describe('WinScreen', () => {
     showWinScreen({ level: glyphLevel, hintsUsed: 0, run: 1 });
     expect(screen.getByLabelText('The message in shapes')).toBeInTheDocument();
     expect(screen.getByText('You cracked a Pigpen cipher.')).toBeInTheDocument();
+  });
+});
+
+describe('WinScreen after a two-code level', () => {
+  it('names both codes, top code first, and shows the coded message', () => {
+    const level = getLevel(81);
+    showWinScreen({ level: level, hintsUsed: 0, run: 1 });
+    expect(screen.getByText('You cracked an A1Z26 on top of a Caesar shift.')).toBeInTheDocument();
+    expect(screen.getByText(encrypt(level).toUpperCase())).toBeInTheDocument();
+  });
+
+  it('draws the half-way message as shapes when shapes are the top code', () => {
+    showWinScreen({ level: getLevel(83), hintsUsed: 0, run: 1 });
+    expect(screen.getByLabelText('The message in shapes')).toBeInTheDocument();
+    expect(screen.getByText('You cracked a Pigpen cipher on top of an Atbash.')).toBeInTheDocument();
+  });
+
+  it('names the keyword when a keyword code is underneath', () => {
+    showWinScreen({ level: getLevel(90), hintsUsed: 0, run: 1 });
+    expect(screen.getByText('The keyword was MOLE.')).toBeInTheDocument();
   });
 });
 

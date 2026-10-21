@@ -5,12 +5,14 @@ import { totalStars, solvedCount } from './game/progress.js';
 import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
 import { getPuzzle, nextEntry, startingEntry } from './game/path.js';
+import { isStepped } from './game/steps.js';
 import { TOURS } from './game/tours.js';
 import { entryFromHash, testingUnlocksAll, TESTING_LINKS_ON } from './game/devLink.js';
 import { TopBar } from './components/TopBar.jsx';
 import { WorldMap } from './components/WorldMap.jsx';
 import { LevelScreen } from './components/LevelScreen.jsx';
 import { FenceScreen } from './components/FenceScreen.jsx';
+import { StepScreen } from './components/StepScreen.jsx';
 import { WinScreen } from './components/WinScreen.jsx';
 import { LessonWin } from './components/LessonWin.jsx';
 import { HowToPlay } from './components/HowToPlay.jsx';
@@ -169,8 +171,14 @@ export default function App() {
   function renderScreen() {
     if (screen.name === 'puzzle') {
       // A rail fence moves letters instead of changing them, so it is played on its own screen.
+      // A puzzle with two codes, or with several parts, is played one step at a time.
       const puzzle = getPuzzle(screen.entry);
-      const PuzzleScreen = puzzle.cipher === 'railfence' ? FenceScreen : LevelScreen;
+      let PuzzleScreen = LevelScreen;
+      if (isStepped(puzzle)) {
+        PuzzleScreen = StepScreen;
+      } else if (puzzle.cipher === 'railfence') {
+        PuzzleScreen = FenceScreen;
+      }
       return (
         <PuzzleScreen
           // The key makes React start a fresh LevelScreen for each puzzle, with that puzzle's saved guesses.

@@ -8,6 +8,7 @@ import { getLevel, LEVELS } from '../game/levels.js';
 import { substitute } from '../game/ciphers.js';
 import { getLesson, LESSONS } from '../game/lessons.js';
 import { TOURS } from '../game/tours.js';
+import { isStepped, stepPuzzles } from '../game/steps.js';
 import { clickCell, solveLevel1 } from '../test/solveLevel1.js';
 import { solvePuzzle } from '../test/solvePuzzle.js';
 
@@ -42,10 +43,14 @@ describe('LevelScreen', () => {
   });
 
   it('never shows the cipher name, even with every hint open', () => {
-    for (const level of [...LEVELS, ...LESSONS]) {
-      const { container, unmount } = showLevelOne({ level: level, hintsUsed: 3 });
-      expect(container.textContent.toLowerCase()).not.toContain(level.cipher);
-      unmount();
+    for (const puzzle of [...LEVELS, ...LESSONS]) {
+      // A puzzle played in steps shows one step at a time, so each step is checked.
+      const steps = isStepped(puzzle) ? stepPuzzles(puzzle) : [puzzle];
+      for (const step of steps) {
+        const { container, unmount } = showLevelOne({ level: step, hintsUsed: 3 });
+        expect(container.textContent.toLowerCase()).not.toContain(step.cipher);
+        unmount();
+      }
     }
   });
 

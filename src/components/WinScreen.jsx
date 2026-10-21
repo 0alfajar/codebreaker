@@ -1,6 +1,8 @@
 // The screen after a level is solved: a "Solved" stamp, the stars, the message and the cipher's name.
+// After the very last level it also says the game is finished.
 import { Star } from './Icons.jsx';
 import { CIPHER_NAMES, CIPHER_ARTICLES, encrypt } from '../game/ciphers.js';
+import { stepPuzzles } from '../game/steps.js';
 import { PigpenText } from './PigpenGlyph.jsx';
 
 const STARS_PER_LEVEL = 3;
@@ -34,7 +36,51 @@ function runReason(hintsUsed, run) {
   return 'No-hint run back to 0: you used a hint.';
 }
 
+// "a Caesar shift", "an Atbash": a cipher's name with "a" or "an" in front.
+function nameWithArticle(cipher) {
+  return `${CIPHER_ARTICLES[cipher]} ${CIPHER_NAMES[cipher]}`;
+}
+
+// The line that names what was cracked: one code, two codes stacked, or the parts of the last level.
+function crackedLine(level) {
+  if (level.cipher === 'parts') {
+    return `You cracked ${level.parts.length} codes in one message.`;
+  }
+  if (level.cipher === 'stack') {
+    return `You cracked ${nameWithArticle(level.layers[0].cipher)} on top of ${nameWithArticle(level.layers[1].cipher)}.`;
+  }
+  return `You cracked ${nameWithArticle(level.cipher)}.`;
+}
+
+// The keyword, for a keyword level or a level with a keyword code underneath. Null when there is none.
+function keywordOf(level) {
+  if (level.cipher === 'vigenere') {
+    return level.key;
+  }
+  if (level.cipher === 'stack' && level.layers[1].cipher === 'vigenere') {
+    return level.layers[1].key;
+  }
+  return null;
+}
+
+// The coded message as it was first shown. Shapes are drawn; anything else is typed in uppercase,
+// the same as the coded letters on the worksheet. The last level's five codes are too long to repeat, so it shows none.
+function CodedMessage({ level }) {
+  if (level.cipher === 'parts') {
+    return null;
+  }
+  if (level.cipher === 'pigpen') {
+    return <PigpenText text={level.plaintext} />;
+  }
+  // Shapes on top: the shapes stand for the half-way message, which is step 1's answer.
+  if (level.cipher === 'stack' && level.layers[0].cipher === 'pigpen') {
+    return <PigpenText text={stepPuzzles(level)[0].plaintext} />;
+  }
+  return <p className="win-coded">{encrypt(level).toUpperCase()}</p>;
+}
+
 export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap }) {
+  const keyword = keywordOf(level);
   return (
     <section className="win">
       <p className="level-title">
@@ -48,15 +94,10 @@ export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap
       <p className="win-reason">{starsReason(earned, hintsUsed)}</p>
       <p className="win-reason">{runReason(hintsUsed, run)}</p>
       <p className="win-message pencil">{level.plaintext}</p>
-      {/* Shapes are drawn. Anything else is typed in uppercase, the same as the coded letters on the worksheet. */}
-      {level.cipher === 'pigpen' ? (
-        <PigpenText text={level.plaintext} />
-      ) : (
-        <p className="win-coded">{encrypt(level).toUpperCase()}</p>
-      )}
-      {level.cipher === 'vigenere' && <p className="win-reason">{`The keyword was ${level.key}.`}</p>}
-      <p className="win-cipher">{`You cracked ${CIPHER_ARTICLES[level.cipher]} ${CIPHER_NAMES[level.cipher]}.`}</p>
-      {isLast && <p className="win-more">More worlds coming soon.</p>}
+      <CodedMessage level={level} />
+      {keyword && <p className="win-reason">{`The keyword was ${keyword}.`}</p>}
+      <p className="win-cipher">{crackedLine(level)}</p>
+      {isLast && <p className="win-more">That was the last message. You have broken every code in the notebook.</p>}
       <div className="win-actions">
         {isLast ? (
           <button type="button" className="button" onClick={onMap}>

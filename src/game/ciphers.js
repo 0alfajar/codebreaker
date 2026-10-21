@@ -1,4 +1,5 @@
 // The eight ciphers used by the game, plus encrypt() which picks one for a level.
+// A two-code level ("stack") uses two of them, one on top of the other, and the last level ("parts") uses several, one per part.
 // Pigpen's shapes live in pigpen.js, because they are drawn, not written.
 import { pigpen } from "./pigpen.js";
 
@@ -172,6 +173,17 @@ export function vigenere(text, keyword) {
 }
 
 export function encrypt(level) {
+  // Two codes: the one underneath (layers[1]) goes on first, then the top code (layers[0]) goes over it.
+  if (level.cipher === "stack") {
+    const top = level.layers[0];
+    const underneath = level.layers[1];
+    const halfway = encrypt({ cipher: underneath.cipher, key: underneath.key, plaintext: level.plaintext });
+    return encrypt({ cipher: top.cipher, key: top.key, plaintext: halfway });
+  }
+  // Several parts, each in its own code, written one after another.
+  if (level.cipher === "parts") {
+    return level.parts.map((part) => encrypt(part)).join(" ");
+  }
   if (level.cipher === "caesar") {
     return caesar(level.plaintext, level.key);
   }

@@ -7,6 +7,7 @@
 // and the keyword boxes above the message can be typed into too.
 // A level may give free letters: they are filled in red, cannot be changed, and are never saved.
 // A first visit may also run a spotlight tour over the screen (tourSteps).
+// A puzzle played in steps passes a note (stepNote) that shows under the title.
 // Every lesson has a link to skip its whole set and go straight to the levels (onSkipLessons).
 import { useState, useEffect, useRef } from 'react';
 import {
@@ -63,6 +64,7 @@ export function LevelScreen({
   savedGuesses,
   sound,
   tourSteps,
+  stepNote,
   onHint,
   onGuessesChange,
   onSolved,
@@ -375,6 +377,9 @@ export function LevelScreen({
           I already know this. Skip to the levels
         </button>
       )}
+
+      {/* A puzzle played in steps (see StepScreen) says here which step this is. */}
+      {stepNote}
 
       {/* With no letter count margin, the worksheet gets the full width. */}
       <div className={showLetterCount ? 'level-body' : 'level-body level-body-single'}>

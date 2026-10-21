@@ -1,7 +1,7 @@
 // The puzzle screen for a rail fence level or lesson. The coded letters sit in rows, and the player takes
 // the first unused letter of a row (tap its button, or type the letter) to write it in the next answer cell.
 // Reading the rows in a zigzag spells the message. When every cell is filled, the game checks it.
-// It has the same hints, Undo, Start over, tour and lesson skip link as the other puzzle screen.
+// It has the same hints, Undo, Start over, tour, lesson skip link and step note as the other puzzle screen.
 import { useState, useEffect, useRef } from 'react';
 import {
   buildRows,
@@ -97,6 +97,7 @@ export function FenceScreen({
   savedGuesses,
   sound,
   tourSteps,
+  stepNote,
   onHint,
   onGuessesChange,
   onSolved,
@@ -333,6 +334,9 @@ export function FenceScreen({
           I already know this. Skip to the levels
         </button>
       )}
+
+      {/* A puzzle played in steps (see StepScreen) says here which step this is. */}
+      {stepNote}
 
       <div className="level-main">
         <div data-tour="answer">

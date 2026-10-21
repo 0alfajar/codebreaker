@@ -4,19 +4,21 @@ import { describe, it, expect } from 'vitest';
 import { LESSONS, getLesson } from './lessons.js';
 import { buildWords, listSymbols } from './worksheet.js';
 import { vigenereHints } from './keyword.js';
+import { stackHints } from './levels.js';
+import { stepPuzzles } from './steps.js';
 
 describe('lessons', () => {
-  it('has 20 lessons with ids lesson-1 to lesson-20 in order', () => {
+  it('has 22 lessons with ids lesson-1 to lesson-22 in order', () => {
     const expected = [];
-    for (let number = 1; number <= 20; number++) {
+    for (let number = 1; number <= 22; number++) {
       expected.push(`lesson-${number}`);
     }
     expect(LESSONS.map((lesson) => lesson.id)).toEqual(expected);
   });
 
-  it('puts the lessons in their sets: shift, mirror, numbers, crack, then fence, binary, swap, glyph and keyword', () => {
+  it('puts the lessons in their sets: shift, mirror, numbers, crack, then fence, binary, swap, glyph, keyword and stack', () => {
     expect(LESSONS.map((lesson) => lesson.set)).toEqual([
-      'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap', 'glyph', 'glyph', 'keyword', 'keyword',
+      'shift', 'shift', 'shift', 'mirror', 'mirror', 'numbers', 'numbers', 'crack', 'crack', 'fence', 'fence', 'fence', 'binary', 'binary', 'swap', 'swap', 'glyph', 'glyph', 'keyword', 'keyword', 'stack', 'stack',
     ]);
   });
 
@@ -78,5 +80,17 @@ describe('lessons', () => {
     const lesson20 = getLesson('lesson-20');
     expect(lesson20.showKeyword).toBeFalsy();
     expect(lesson20.hints).toEqual(vigenereHints(lesson20.key));
+  });
+
+  it('lesson 21 puts numbers on a 1-step shift with the strip, and lesson 22 has the two-code hints', () => {
+    const lesson21 = getLesson('lesson-21');
+    expect(lesson21.layers).toEqual([
+      { cipher: 'a1z26', key: null },
+      { cipher: 'caesar', key: 1 },
+    ]);
+    // Both steps keep the strip, so it shows for the numbers and then for the shift.
+    expect(stepPuzzles(lesson21).map((step) => step.showStrip)).toEqual([true, true]);
+    const lesson22 = getLesson('lesson-22');
+    expect(lesson22.hints).toEqual(stackHints(lesson22.layers));
   });
 });

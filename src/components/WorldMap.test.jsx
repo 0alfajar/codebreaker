@@ -92,7 +92,7 @@ describe('WorldMap', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('shows worlds 3 and 4 with their lessons and levels, worlds 5 to 8 with theirs, and world 9 as not written yet', () => {
+  it('shows worlds 3 and 4 with their lessons and levels, worlds 5 to 9 with theirs, and world 10 with levels only', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
     const worldThree = screen.getByText('3 Night Watch').closest('section');
     expect(within(worldThree).getAllByRole('button')).toHaveLength(12);
@@ -107,16 +107,20 @@ describe('WorldMap', () => {
     const worldEight = screen.getByText('8 Safehouse').closest('section');
     expect(within(worldEight).getAllByRole('button')).toHaveLength(12);
     const worldNine = screen.getByText('9 Double Agent').closest('section');
-    expect(within(worldNine).getByText('Not written yet')).toBeInTheDocument();
-    expect(within(worldNine).queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getAllByRole('button')).toHaveLength(100);
+    expect(within(worldNine).getAllByRole('button')).toHaveLength(12);
+    // World 10 teaches no new code, so it has no Learn row.
+    const worldTen = screen.getByText('10 Final Transmission').closest('section');
+    expect(within(worldTen).getAllByRole('button')).toHaveLength(10);
+    expect(within(worldTen).queryByText('Learn')).not.toBeInTheDocument();
+    expect(screen.queryByText('Not written yet')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(122);
   });
 
   it('opens every lesson and level with the #unlock testing address', () => {
     window.location.hash = '#unlock';
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Level 80, open' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Lesson 20, open' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Level 100, open' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Lesson 22, open' })).toBeEnabled();
     expect(screen.queryAllByRole('button', { name: /locked$/ })).toHaveLength(0);
     window.location.hash = '';
   });
