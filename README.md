@@ -1,10 +1,53 @@
+<div align="center">
+
 # Codebreaker
 
-A code-breaking puzzle game that teaches classic ciphers from zero, one letter at a time.
+**A code-breaking puzzle game that teaches classic ciphers from zero, one letter at a time.**
 
-**Play it:** [codebreaker-chi.vercel.app](https://codebreaker-chi.vercel.app)
+[**Play it in your browser →**](https://codebreaker-chi.vercel.app)
 
-Every level is a secret message about a real fact. Pick a coded letter, type the letter you think it stands for, and every copy of it fills in. Short lessons teach each new code first, and the puzzles then grow from easy to hard. The whole game is drawn as a code-breaker's notebook on graph paper.
+![React 18](https://img.shields.io/badge/React-18-1f2a44?logo=react&logoColor=white)
+![Vite 5](https://img.shields.io/badge/Vite-5-1f2a44?logo=vite&logoColor=white)
+![Tests: Vitest](https://img.shields.io/badge/tests-340%20passing-1f2a44?logo=vitest&logoColor=white)
+![No tracking](https://img.shields.io/badge/accounts%20%26%20tracking-none-1f2a44)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1f2a44)](LICENSE)
+
+<img src="docs/screenshots/level.png" alt="A level half solved: pencilled guesses above the coded letters, red circles round the selected letter, and a letter-count margin with tally marks" width="820">
+
+</div>
+
+Every level is a secret message about a real fact. Pick a coded letter, write the letter you think it stands for, and every copy of it fills in. Short lessons teach each new code first, and then the puzzles grow from easy to hard. The whole game is drawn as a code-breaker's notebook on graph paper: typed letters are the code, pencil is you, and red pencil is the game.
+
+## Contents
+
+- [How it plays](#how-it-plays)
+- [Features](#features)
+- [The ten worlds](#the-ten-worlds)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [How progress is saved](#how-progress-is-saved)
+- [Adding content](#adding-content)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Release checklist](#release-checklist)
+- [License](#license)
+
+## How it plays
+
+Lesson 1 shows you a short coded word:
+
+```
+I F M M P
+```
+
+Each letter has moved one step along the alphabet, so `I` is really `H`, `F` is `E`, and so on. Write `H` above the `I` and every `I` in the message becomes `H`. Keep going until the message reads:
+
+```
+H E L L O
+```
+
+Later levels never say how a message was scrambled. You work it out with the tools in the margin: a letter count (the most common letter in English is E), warnings when you use one letter twice, and three hints that get stronger each time.
 
 ## Features
 
@@ -19,10 +62,12 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 - **Accessible.** Real buttons, visible keyboard focus, screen-reader labels, focus-managed dialogs, and no motion for players who ask for reduced motion.
 - **Private by design.** No accounts, no network calls and no AI. Progress is saved in the browser only.
 
-## Content
+## The ten worlds
+
+100 levels and 22 lessons, one new code per world.
 
 | World | Code | Lessons | Levels |
-|---|---|---|---|
+|---|---|:-:|:-:|
 | 1 First Contact | Caesar shift (every letter moves the same number of steps) | 3 | 1–10 |
 | 2 Static | Atbash (mirrored alphabet), then A1Z26 (letters as numbers 1–26) | 4 | 11–20 |
 | 3 Night Watch | Caesar shift with bigger shifts, and you find the shift yourself | 2 | 21–30 |
@@ -34,18 +79,25 @@ Every level is a secret message about a real fact. Pick a coded letter, type the
 | 9 Double Agent | Two codes at once (take off the top code, then break the one underneath) | 2 | 81–90 |
 | 10 Final Transmission | Any earlier code, unnamed, and a five-part last level | — | 91–100 |
 
-## Tech stack
+## Screenshots
 
-- [React 18](https://react.dev) and [Vite 5](https://vitejs.dev)
-- [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) for tests
-- Plain CSS with design tokens. Fonts (Courier Prime and Nanum Pen Script) are bundled through Fontsource, so nothing loads from the internet.
-- Web Audio for the small sound effects
+<table>
+  <tr>
+    <td width="60%"><img src="docs/screenshots/title.png" alt="Title screen: the coded word PBQROERNXRE with CODEBREAKER pencilled above it, and a Play button circled in red pencil"></td>
+    <td width="40%" rowspan="2"><img src="docs/screenshots/phone.png" alt="The same level on a phone, with the on-screen letter pad"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/map.png" alt="The world map: a Learn row and a Levels row for each world, with stars on solved levels"></td>
+  </tr>
+</table>
 
 ## Getting started
 
 You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
+git clone https://github.com/0alfajar/codebreaker-veydar.git
+cd codebreaker-veydar
 npm install      # install dependencies (once)
 npm run dev      # start the game at the address it prints
 ```
@@ -56,6 +108,13 @@ npm run dev      # start the game at the address it prints
 | `npm test` | Runs the whole test suite once |
 | `npm run build` | Builds the finished game into `dist/` |
 | `npm run preview` | Serves the built game locally to check it |
+
+### Tech stack
+
+- [React 18](https://react.dev) and [Vite 5](https://vitejs.dev)
+- [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) for tests
+- Plain CSS with design tokens. The fonts (Courier Prime and Nanum Pen Script) are bundled through [Fontsource](https://fontsource.org), so nothing loads from the internet.
+- Web Audio for the small sound effects
 
 ## Project structure
 
@@ -68,11 +127,15 @@ src/
   hooks/            useProgress: keeps progress in React state and saves it
   styles/           tokens.css (colours, fonts, spacing) and app.css (every screen)
   test/             Test setup and helpers
+docs/
+  superpowers/      Design specs and build plans for each stage of the game
+  screenshots/      The pictures in this README
 ```
 
 Each `*.test.js(x)` file sits next to the code it tests.
 
-### Components
+<details>
+<summary><strong>Components</strong> (<code>src/components/</code>)</summary>
 
 | File | Purpose |
 |---|---|
@@ -99,7 +162,10 @@ Each `*.test.js(x)` file sits next to the code it tests.
 | `HowToPlay.jsx` / `Settings.jsx` | The two dialogs. Settings has sound, replay the tour and reset progress. |
 | `Icons.jsx` | Small inline SVG icons |
 
-### Game logic
+</details>
+
+<details>
+<summary><strong>Game logic</strong> (<code>src/game/</code>)</summary>
 
 | File | Purpose |
 |---|---|
@@ -113,13 +179,20 @@ Each `*.test.js(x)` file sits next to the code it tests.
 | `worksheet.js` | Turns a message into cells and checks guesses |
 | `answer.js` | Decides whether a finished message matches the real one |
 | `progress.js` | Stars, hints, the no-hint run, and safe saving and loading |
+| `devLink.js` | The testing links (`#unlock`, `#level=75`, `#lesson=19`) and their on/off switch |
 | `tours.js` / `tourLayout.js` | Tour steps, and where the spotlight and card go |
 | `sound.js` | Short Web Audio sounds for typing, wrong answers, solving and hints |
 | `format.js` | Small text helpers |
 
+</details>
+
 ## How progress is saved
 
-Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses (for a puzzle played in steps, the step too, as `{ step, guesses }`), finished and skipped lessons, tours seen, the no-hint run (saved as `streak`) and the sound setting. When older saves are missing newer fields, those fields are filled in on load. A damaged save starts fresh instead of crashing, and if the browser blocks storage the game still works, it just won't remember.
+Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses (for a puzzle played in steps, the step too, as `{ step, guesses }`), finished and skipped lessons, tours seen, the no-hint run (saved as `streak`) and the sound setting.
+
+- When an older save is missing newer fields, those fields are filled in on load.
+- A damaged save starts fresh instead of crashing.
+- If the browser blocks storage, the game still works. It just won't remember.
 
 ## Adding content
 
@@ -147,11 +220,14 @@ Add an object to `LEVELS` in `src/game/levels.js` with the next free `id`:
 ### A lesson
 
 Add an object to `LESSONS` in `src/game/lessons.js`. A lesson has the same `cipher`, `key` and `plaintext` fields as a level, plus:
-- `set`: which group it belongs to, so it can be skipped with the rest of its set
-- `beforeLevel`: the level it comes before
-- `showStrip`: whether the alphabet strip shows
-- `tourId`: an optional tour from `tours.js`
-- `learned`: the line shown on its win screen
+
+| Field | Meaning |
+|---|---|
+| `set` | Which group it belongs to, so it can be skipped with the rest of its set |
+| `beforeLevel` | The level it comes before |
+| `showStrip` | Whether the alphabet strip shows |
+| `tourId` | An optional tour from `tours.js` |
+| `learned` | The line shown on its win screen |
 
 Lesson screens must never name the cipher. Only win screens do.
 
@@ -163,15 +239,31 @@ npm test
 
 The suite covers the cipher maths, progress rules and old saves, the play order, every screen, the tour, and full play-throughs of the app. Layout changes should also be checked by eye at 360px, 768px and 1280px wide, so that nothing overlaps.
 
-To test without unlocking things first, add `#unlock` to the address to open every lesson and level on the map, or `#level=75` / `#lesson=19` to jump straight into one puzzle. For now this works on the live site too. **Before the real release, set `TESTING_LINKS_ON` to `false` in `src/game/devLink.js`.** Solving a puzzle this way still saves its stars, so use Settings, Reset progress afterwards for a clean start.
+**Testing links.** To test without unlocking things first, add one of these to the address:
+
+| Address | What it does |
+|---|---|
+| `#unlock` | Opens every lesson and level on the map |
+| `#level=75` | Jumps straight into level 75 |
+| `#lesson=19` | Jumps straight into lesson 19 |
+
+Solving a puzzle this way still saves its stars, so use **Settings → Reset progress** afterwards for a clean start.
+
+> [!WARNING]
+> The testing links work on the live site too while `TESTING_LINKS_ON` is `true` in `src/game/devLink.js`. Set it to `false` before the real release.
 
 ## Deployment
 
-The game is a static site. `npm run build` writes everything to `dist/`, which any static host can serve. The live version is deployed on Vercel from the `main` branch.
+The game is a static site. `npm run build` writes everything to `dist/`, which any static host can serve. The live version is deployed on [Vercel](https://vercel.com) from the `main` branch.
 
-## Before a release
+## Release checklist
 
 - [ ] Check every fact in `src/game/levels.js` against a trusted source (levels 61–100 have not been checked yet).
 - [ ] Check spelling, because answers are compared letter by letter.
+- [ ] Set `TESTING_LINKS_ON` to `false` in `src/game/devLink.js`.
 - [ ] Play every lesson and level once with `npm run dev`.
 - [ ] Run `npm test` and `npm run build`.
+
+## License
+
+Released under the [MIT License](LICENSE). You are free to use, change and share it, as long as the copyright notice stays with it.
