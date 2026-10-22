@@ -52,13 +52,15 @@ function crackedLine(level) {
   return `You cracked ${nameWithArticle(level.cipher)}.`;
 }
 
-// The keyword, for a keyword level or a level with a keyword code underneath. Null when there is none.
+// The keyword, for a keyword level or a level with a keyword code in one of its steps (two codes, or the last level's parts).
+// Null when there is none.
 function keywordOf(level) {
   if (level.cipher === 'vigenere') {
     return level.key;
   }
-  if (level.cipher === 'stack' && level.layers[1].cipher === 'vigenere') {
-    return level.layers[1].key;
+  if (level.cipher === 'stack' || level.cipher === 'parts') {
+    const keywordStep = stepPuzzles(level).find((step) => step.cipher === 'vigenere');
+    return keywordStep ? keywordStep.key : null;
   }
   return null;
 }
@@ -76,7 +78,7 @@ function CodedMessage({ level }) {
   if (level.cipher === 'stack' && level.layers[0].cipher === 'pigpen') {
     return <PigpenText text={stepPuzzles(level)[0].plaintext} />;
   }
-  return <p className="win-coded">{encrypt(level).toUpperCase()}</p>;
+  return <p className="win-coded" translate="no">{encrypt(level).toUpperCase()}</p>;
 }
 
 export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap }) {

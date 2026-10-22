@@ -45,6 +45,11 @@ body {
   line-height: 1.5;
 }
 
+/* On phones, tapping a button twice quickly (like "LL" on the letter pad) must type twice, not zoom the page. */
+button {
+  touch-action: manipulation;
+}
+
 /* Every button and field shows the same clear ring when reached with the keyboard. */
 :focus-visible {
   outline: 2px solid var(--ink);

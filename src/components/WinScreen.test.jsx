@@ -118,6 +118,11 @@ describe('WinScreen after a two-code level', () => {
     showWinScreen({ level: getLevel(90), hintsUsed: 0, run: 1 });
     expect(screen.getByText('The keyword was MOLE.')).toBeInTheDocument();
   });
+
+  it('names the keyword of the last level, whose keyword code is one of its parts', () => {
+    showWinScreen({ level: getLevel(100), hintsUsed: 0, run: 1, isLast: true });
+    expect(screen.getByText('The keyword was END.')).toBeInTheDocument();
+  });
 });
 
 describe('WinScreen after a keyword level', () => {

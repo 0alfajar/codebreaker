@@ -42,7 +42,8 @@ export function TitleScreen({ onPlay }) {
   return (
     <section className="title-screen">
       {/* The label gives screen readers the real name, not the coded letters. */}
-      <h1 className="title-name" aria-label="Codebreaker">
+      {/* translate="no" stops browser translators from changing the coded letters. */}
+      <h1 className="title-name" aria-label="Codebreaker" translate="no">
         {cells}
       </h1>
 

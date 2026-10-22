@@ -18,7 +18,7 @@ export function LessonWin({ lesson, onNext, onMap }) {
       {lesson.cipher === 'pigpen' ? (
         <PigpenText text={lesson.plaintext} />
       ) : (
-        <p className="win-coded">{encrypt(lesson).toUpperCase()}</p>
+        <p className="win-coded" translate="no">{encrypt(lesson).toUpperCase()}</p>
       )}
       <p className="win-cipher">{lesson.learned}</p>
       <div className="win-actions">

@@ -72,7 +72,7 @@ function FenceRow({ row, letters, used, onTake }) {
       >
         {next || '–'}
       </button>
-      <span className="fence-letters" aria-hidden="true">
+      <span className="fence-letters" aria-hidden="true" translate="no">
         {letters.split('').map((letter, index) => {
           let className = 'fence-letter';
           if (index < used) {
@@ -119,6 +119,9 @@ export function FenceScreen({
   const startOverRef = useRef(null);
   // Set when the player presses Cancel, so focus can go back to the Start over link once it is back on the page.
   const cancelledStartOverRef = useRef(false);
+  // When this screen opened. A key pressed before then belongs to the screen before (the letter that
+  // finished the last step of a puzzle), so it must not take a letter here.
+  const openedAtRef = useRef(performance.now());
 
   const used = usedPerRow(rows, taken);
   const letters = takenLetters(rows, taken);
@@ -256,7 +259,7 @@ export function FenceScreen({
   // that is only explaining something.
   useEffect(() => {
     function handleKeyDown(event) {
-      if (event.isComposing || event.target.closest('.dialog')) {
+      if (event.isComposing || event.target.closest('.dialog') || event.timeStamp < openedAtRef.current) {
         return;
       }
       if (showTour && !currentTourStep.waitForTyping) {

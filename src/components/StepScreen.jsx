@@ -49,14 +49,16 @@ export function StepScreen({
   const [start] = useState(() => startingStep(savedGuesses, steps.length));
   const [step, setStep] = useState(start.step);
   const noteRef = useRef(null);
-  // The first render is the screen opening, which the app already handles. Later step changes move focus here.
-  const firstRenderRef = useRef(true);
+  // The step the screen opened on, or the last step focus moved for. Opening the screen is handled by the app,
+  // so focus only moves here when the step really changes. (A "first render" flag would break in dev,
+  // because React's StrictMode runs this effect twice when the screen opens.)
+  const shownStepRef = useRef(start.step);
 
   useEffect(() => {
-    if (firstRenderRef.current) {
-      firstRenderRef.current = false;
+    if (shownStepRef.current === step) {
       return;
     }
+    shownStepRef.current = step;
     window.scrollTo(0, 0);
     noteRef.current.focus({ preventScroll: true });
   }, [step]);

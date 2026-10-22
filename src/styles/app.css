@@ -28,7 +28,9 @@
   justify-content: center;
   gap: var(--space-5);
   max-width: 46ch;
+  /* 100svh is the part of a phone screen not hidden by the browser bar. Older browsers fall back to 100vh. */
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);
 }

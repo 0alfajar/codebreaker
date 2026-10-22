@@ -75,6 +75,8 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, gro
       className={shaking ? 'worksheet shake' : 'worksheet'}
       role="group"
       aria-label="Coded message"
+      // Stops browser translators from "translating" the coded letters and breaking the puzzle.
+      translate="no"
       onKeyDown={handleKeyDown}
     >
       {words.map((word, wordIndex) => (
