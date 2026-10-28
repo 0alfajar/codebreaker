@@ -10,6 +10,8 @@ import {
   markTourSeen,
   forgetTours,
   skipLessonSet,
+  skipLevel,
+  isLevelSkipped,
   totalStars,
   solvedCount,
   loadProgress,
@@ -227,5 +229,32 @@ describe('saved guesses', () => {
     const seen = markTourSeen(defaultProgress(), 'caesar1');
     expect(seen.toursSeen).toEqual({ caesar1: true });
     expect(forgetTours(seen).toursSeen).toEqual({});
+  });
+
+  it('skips a level: no stars, not solved, the no-hint run back to 0, guesses and hints kept', () => {
+    const before = { ...defaultProgress(), streak: 4, guesses: { 5: { B: 'A' } }, hintsUsed: { 5: 3 } };
+    const after = skipLevel(before, 5);
+    expect(isLevelSkipped(after, 5)).toBe(true);
+    expect(after.stars[5]).toBeUndefined();
+    expect(solvedCount(after)).toBe(0);
+    expect(after.streak).toBe(0);
+    expect(after.guesses[5]).toEqual({ B: 'A' });
+    expect(after.hintsUsed[5]).toBe(3);
+    // The old progress is not changed.
+    expect(isLevelSkipped(before, 5)).toBe(false);
+  });
+
+  it('forgets the skip once the level is solved', () => {
+    const solved = recordSolve(skipLevel(defaultProgress(), 5), 5).progress;
+    expect(solved.stars[5]).toBeGreaterThan(0);
+    expect(isLevelSkipped(solved, 5)).toBe(false);
+    expect(solvedCount(solved)).toBe(1);
+  });
+
+  it('loads an old save with no levelsSkipped, or a broken one, as no skipped levels', () => {
+    const old = { version: 1, stars: { 1: 3 }, hintsUsed: {}, streak: 1, seenHowTo: true, sound: true };
+    expect(loadProgress(storageWith(old)).levelsSkipped).toEqual({});
+    expect(loadProgress(storageWith({ ...old, levelsSkipped: 'junk' })).levelsSkipped).toEqual({});
+    expect(defaultProgress().levelsSkipped).toEqual({});
   });
 });

@@ -1,7 +1,8 @@
 // Tests the play order: where lessons sit among the levels, what is open or done, what comes next, and where a new player starts.
 import { describe, it, expect } from 'vitest';
 import { PATH, isDone, isOpen, currentEntry, nextEntry, startingEntry } from './path.js';
-import { defaultProgress, skipLessonSet, loadProgress, STORAGE_KEY } from './progress.js';
+import { defaultProgress, skipLessonSet, skipLevel, loadProgress, STORAGE_KEY } from './progress.js';
+import { LESSONS } from './lessons.js';
 
 const LESSON_1 = { kind: 'lesson', id: 'lesson-1' };
 const LEVEL_1 = { kind: 'level', id: 1 };
@@ -36,7 +37,9 @@ describe('path', () => {
     expect(isOpen(progress, LEVEL_1)).toBe(true);
     expect(isOpen(progress, LESSON_1)).toBe(true);
     expect(isOpen(progress, { kind: 'lesson', id: 'lesson-2' })).toBe(false);
-    expect(isOpen(progress, { kind: 'level', id: 2 })).toBe(false);
+    // Up to 3 unfinished levels are open at once, so levels 2 and 3 are open too, and level 4 is not.
+    expect(isOpen(progress, { kind: 'level', id: 3 })).toBe(true);
+    expect(isOpen(progress, { kind: 'level', id: 4 })).toBe(false);
     expect(currentEntry(progress)).toEqual(LESSON_1);
   });
 
@@ -97,10 +100,10 @@ describe('path', () => {
     expect(isOpen(solvedUpTo(10), { kind: 'level', id: 11 })).toBe(true);
   });
 
-  it('keeps lesson 4 locked until level 10 is solved', () => {
+  it('keeps lesson 4 locked until level 11 opens, which is once level 8 is solved', () => {
     const lesson4 = { kind: 'lesson', id: 'lesson-4' };
-    expect(isOpen(solvedUpTo(9), lesson4)).toBe(false);
-    expect(isOpen(solvedUpTo(10), lesson4)).toBe(true);
+    expect(isOpen(solvedUpTo(7), lesson4)).toBe(false);
+    expect(isOpen(solvedUpTo(8), lesson4)).toBe(true);
   });
 
   it('loads an old save with no skipped sets and keeps level 2 open', () => {
@@ -118,5 +121,44 @@ describe('path', () => {
     expect(isDone(progress, { kind: 'lesson', id: 'lesson-4' })).toBe(true);
     expect(isOpen(progress, { kind: 'level', id: 3 })).toBe(true);
     expect(startingEntry(progress)).toBeNull();
+  });
+
+  it('opens up to 3 unfinished levels', () => {
+    const level = (id) => ({ kind: 'level', id: id });
+    const stuck = solvedUpTo(72);
+    expect(isOpen(stuck, level(73))).toBe(true);
+    expect(isOpen(stuck, level(75))).toBe(true);
+    expect(isOpen(stuck, level(76))).toBe(false);
+    // Solving 74 leaves 73 and 75 unfinished, so 76 opens and 77 does not.
+    const solved74 = { ...stuck, stars: { ...stuck.stars, 74: 2 } };
+    expect(isOpen(solved74, level(76))).toBe(true);
+    expect(isOpen(solved74, level(77))).toBe(false);
+  });
+
+  it('counts a skipped level as finished for opening levels', () => {
+    const level = (id) => ({ kind: 'level', id: id });
+    const skipped = skipLevel(skipLevel(skipLevel(solvedUpTo(72), 73), 74), 75);
+    expect(isOpen(skipped, level(78))).toBe(true);
+    expect(isOpen(skipped, level(79))).toBe(false);
+    // A skipped level stays open, so the player can come back to it.
+    expect(isOpen(skipped, level(73))).toBe(true);
+  });
+
+  it('moves the current marker past skipped levels', () => {
+    let progress = solvedUpTo(72);
+    for (const lesson of LESSONS) {
+      progress = skipLessonSet(progress, lesson.set);
+    }
+    expect(currentEntry(progress)).toEqual({ kind: 'level', id: 73 });
+    expect(currentEntry(skipLevel(progress, 73))).toEqual({ kind: 'level', id: 74 });
+  });
+
+  it('keeps every level of an in-order old save open', () => {
+    for (const lastSolved of [0, 9, 10, 50, 99]) {
+      const progress = solvedUpTo(lastSolved);
+      for (let id = 1; id <= lastSolved + 1; id++) {
+        expect(isOpen(progress, { kind: 'level', id: id })).toBe(true);
+      }
+    }
   });
 });

@@ -9,6 +9,7 @@ import {
   markTourSeen,
   forgetTours,
   skipLessonSet,
+  skipLevel as skipLevelRule,
   loadProgress,
   saveProgress,
 } from '../game/progress.js';
@@ -53,6 +54,11 @@ export function useProgress() {
     setProgress((current) => skipLessonSet(current, set));
   }
 
+  // The player skips a level after using every hint. See skipLevel in progress.js.
+  function skipLevel(id) {
+    setProgress((current) => skipLevelRule(current, id));
+  }
+
   function seeTour(tourId) {
     setProgress((current) => markTourSeen(current, tourId));
   }
@@ -80,6 +86,7 @@ export function useProgress() {
     solve,
     finishLesson,
     skipLessons,
+    skipLevel,
     saveGuesses,
     setSound,
     seeTour,

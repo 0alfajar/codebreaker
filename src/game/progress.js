@@ -17,6 +17,8 @@ export function defaultProgress() {
     toursSeen: {},
     // Lesson sets the player chose to skip, for example { shift: true }.
     skippedSets: {},
+    // Levels the player skipped after using every hint, for example { 73: true }. Not the same as skipped lesson sets.
+    levelsSkipped: {},
   };
 }
 
@@ -71,8 +73,13 @@ export function recordSolve(progress, id) {
   const guesses = { ...progress.guesses };
   delete guesses[id];
 
+  // A skipped level that is solved later is not skipped any more.
+  const levelsSkipped = { ...progress.levelsSkipped };
+  delete levelsSkipped[id];
+
   const newProgress = {
     ...progress,
+    levelsSkipped: levelsSkipped,
     guesses: guesses,
     stars: { ...progress.stars, [id]: bestStars },
     hintsUsed: { ...progress.hintsUsed, [id]: 0 },
@@ -96,6 +103,16 @@ export function recordLessonDone(progress, lessonId) {
 // The player already knows this code, so its lessons are no longer pointed at.
 export function skipLessonSet(progress, set) {
   return { ...progress, skippedSets: { ...progress.skippedSets, [set]: true } };
+}
+
+// The player gave up on this level for now. It gets no stars and the no-hint run ends,
+// but its letters and used hints are kept, so coming back carries on where they left off.
+export function skipLevel(progress, id) {
+  return { ...progress, streak: 0, levelsSkipped: { ...progress.levelsSkipped, [id]: true } };
+}
+
+export function isLevelSkipped(progress, id) {
+  return Boolean(progress.levelsSkipped && progress.levelsSkipped[id]);
 }
 
 export function markTourSeen(progress, tourId) {
@@ -159,6 +176,7 @@ export function loadProgress(storage) {
         lessonsDone: isPlainObject(saved.lessonsDone) ? saved.lessonsDone : {},
         toursSeen: isPlainObject(saved.toursSeen) ? saved.toursSeen : {},
         skippedSets: isPlainObject(saved.skippedSets) ? saved.skippedSets : {},
+        levelsSkipped: isPlainObject(saved.levelsSkipped) ? saved.levelsSkipped : {},
       };
     }
     return defaultProgress();

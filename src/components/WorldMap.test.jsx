@@ -62,9 +62,10 @@ describe('WorldMap', () => {
     expect(screen.getByRole('button', { name: 'Lesson 1, open' })).not.toHaveAttribute('aria-current');
   });
 
-  it('shows level 2 as locked and disabled on a fresh game', () => {
+  it('shows levels 2 and 3 open and level 4 locked on a fresh game', () => {
     render(<WorldMap progress={defaultProgress()} onOpen={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Level 2, locked' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Level 2, open' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Level 4, locked' })).toBeDisabled();
   });
 
   it('shows a solved level with its stars', () => {
@@ -88,7 +89,7 @@ describe('WorldMap', () => {
   it('does nothing when a locked tile is clicked', async () => {
     const onOpen = vi.fn();
     render(<WorldMap progress={defaultProgress()} onOpen={onOpen} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Level 2, locked' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Level 4, locked' }));
     expect(onOpen).not.toHaveBeenCalled();
   });
 

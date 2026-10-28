@@ -2,7 +2,10 @@
 // Everything about what is open, done or next lives here, so the map and the app agree.
 import { LEVELS } from './levels.js';
 import { LESSONS, getLesson } from './lessons.js';
-import { solvedCount } from './progress.js';
+import { solvedCount, isLevelSkipped } from './progress.js';
+
+// How many levels can be open and unfinished at once, so a player stuck on one always has others to try.
+export const MAX_OPEN_UNFINISHED = 3;
 
 // Each level comes after the lessons that are taught just before it.
 function buildPath() {
@@ -51,15 +54,38 @@ export function isDone(progress, entry) {
   return false;
 }
 
-// Levels never wait for lessons: level 1 is always open, and each later level opens when the one before it is solved.
+// A level is finished when it is solved or skipped.
+function isLevelFinished(progress, id) {
+  return Boolean(progress.stars[id]) || isLevelSkipped(progress, id);
+}
+
+// The ids of every open level. Walking the levels in order, a level is open when it is finished, when the level
+// before it is solved (the old rule, kept so a save never loses an open level), or when fewer than
+// MAX_OPEN_UNFINISHED open levels before it are still unfinished.
+export function openLevels(progress) {
+  const open = new Set();
+  let unfinishedCount = 0;
+  LEVELS.forEach((level, position) => {
+    const finished = isLevelFinished(progress, level.id);
+    const previousSolved = position > 0 && Boolean(progress.stars[LEVELS[position - 1].id]);
+    if (finished || previousSolved || unfinishedCount < MAX_OPEN_UNFINISHED) {
+      open.add(level.id);
+      if (!finished) {
+        unfinishedCount = unfinishedCount + 1;
+      }
+    }
+  });
+  return open;
+}
+
+// Levels never wait for lessons: see openLevels for which levels are open.
 // The first lesson of a set opens with the level it comes before. Any other lesson waits for the lesson before it.
 export function isOpen(progress, entry) {
   if (isDone(progress, entry)) {
     return true;
   }
   if (entry.kind === 'level') {
-    const position = LEVELS.findIndex((level) => level.id === entry.id);
-    return position === 0 || Boolean(progress.stars[LEVELS[position - 1].id]);
+    return openLevels(progress).has(entry.id);
   }
   const lesson = getLesson(entry.id);
   const previous = lessonBefore(lesson);
@@ -84,7 +110,8 @@ export function isSkipped(progress, entry) {
 // The first open entry that is not done and not a skipped lesson, or the last entry when there is none.
 export function currentEntry(progress) {
   for (const entry of PATH) {
-    if (isOpen(progress, entry) && !isDone(progress, entry) && !isSkipped(progress, entry)) {
+    const skippedLevel = entry.kind === 'level' && isLevelSkipped(progress, entry.id);
+    if (isOpen(progress, entry) && !isDone(progress, entry) && !isSkipped(progress, entry) && !skippedLevel) {
       return entry;
     }
   }
