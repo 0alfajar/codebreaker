@@ -8,7 +8,7 @@
 
 ![React 18](https://img.shields.io/badge/React-18-1f2a44?logo=react&logoColor=white)
 ![Vite 5](https://img.shields.io/badge/Vite-5-1f2a44?logo=vite&logoColor=white)
-![Tests: Vitest](https://img.shields.io/badge/tests-340%20passing-1f2a44?logo=vitest&logoColor=white)
+![Tests: Vitest](https://img.shields.io/badge/tests-372%20passing-1f2a44?logo=vitest&logoColor=white)
 ![No tracking](https://img.shields.io/badge/accounts%20%26%20tracking-none-1f2a44)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1f2a44)](LICENSE)
 
@@ -47,7 +47,7 @@ Each letter has moved one step along the alphabet, so `I` is really `H`, `F` is 
 H E L L O
 ```
 
-Later levels never say how a message was scrambled. You work it out with the tools in the margin: a letter count (the most common letter in English is E), warnings when you use one letter twice, and three hints that get stronger each time.
+Later levels never say how a message was scrambled. You work it out with the tools in the margin: a letter count (the most common letter in English is E), warnings when you use one letter twice, and three hints that get stronger each time. If a full message is wrong, the wrong letters get a red pencil ring.
 
 ## Features
 
@@ -57,6 +57,8 @@ Later levels never say how a message was scrambled. You work it out with the too
 - **A final test.** World 10 never says which code it uses, and level 100 is one message in five parts, each in a different code.
 - **Teaches from zero.** A first-time player starts with Lesson 1 and a spotlight tour. Every new code has short lessons with an alphabet strip, and players who already know a code can skip its lessons.
 - **Helpful tools.** A letter-count margin, warnings when one letter is used twice, Undo, Start over (with a confirm step) and three hints per level, each stronger than the last.
+- **Never stuck for long.** A full but wrong message rings the wrong letters in red (swap and keyword puzzles only say how many, so the key is not given away). Up to three unfinished levels are open at once, and after all three hints a level can be skipped and finished later. Level 100 cannot be skipped.
+- **A code wheel.** Shift levels have a wheel the player slides themselves. It always starts at 0 and never says when the shift is right.
 - **Stars and a no-hint run.** Up to 3 stars a level (each hint costs a star, but you always get at least 1), and a count of levels solved in a row without hints. The win screen explains how the stars were earned.
 - **Works anywhere.** Keyboard and mouse on desktop, an on-screen letter pad on phones and tablets, and a layout checked from 360px wide to large desktop.
 - **Accessible.** Real buttons, visible keyboard focus, screen-reader labels, focus-managed dialogs, and no motion for players who ask for reduced motion.
@@ -188,7 +190,7 @@ Each `*.test.js(x)` file sits next to the code it tests.
 
 ## How progress is saved
 
-Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses (for a puzzle played in steps, the step too, as `{ step, guesses }`), finished and skipped lessons, tours seen, the no-hint run (saved as `streak`) and the sound setting.
+Progress is stored in `localStorage` under the key `codebreaker.progress.v1`. It holds stars, hints used, unfinished guesses (for a puzzle played in steps, the step too, as `{ step, guesses }`), finished and skipped lessons, skipped levels (`levelsSkipped`), tours seen, the no-hint run (saved as `streak`) and the sound setting.
 
 - When an older save is missing newer fields, those fields are filled in on load.
 - A damaged save starts fresh instead of crashing.
