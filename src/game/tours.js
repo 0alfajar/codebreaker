@@ -47,6 +47,10 @@ export const TOURS = {
       text: 'Stuck? Hints help, but each one costs a star.',
     },
     {
+      targets: ['[data-tour="wheel"]'],
+      text: 'This code wheel is yours. Slide it until the words make sense.',
+    },
+    {
       targets: ['.letter-count'],
       text: 'This counts how often each coded letter appears. The most common one is often E.',
     },

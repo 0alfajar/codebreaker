@@ -33,6 +33,7 @@ import { TapeRuler } from './TapeRuler.jsx';
 import { BinarySum } from './BinarySum.jsx';
 import { PigpenKey } from './PigpenKey.jsx';
 import { KeywordBoxes } from './KeywordBoxes.jsx';
+import { CodeWheel } from './CodeWheel.jsx';
 import { Tour } from './Tour.jsx';
 import { HintList } from './HintList.jsx';
 
@@ -116,6 +117,8 @@ export function LevelScreen({
   const isKeyword = level.cipher === 'vigenere';
   // Binary and shapes never change their key, and a keyword hides letter counts, so there is no letter count there.
   const showLetterCount = !level.showStrip && !isBinary && !isShapes && !isKeyword;
+  // A shift level (not a lesson, which teaches without one) gets the code wheel. A shift step of a longer puzzle counts too.
+  const showWheel = level.kind !== 'lesson' && level.cipher === 'caesar' && !level.showStrip;
   const selectedSymbol = symbols[selected];
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
@@ -431,6 +434,7 @@ export function LevelScreen({
 
           {isBinary && level.showSum && <BinarySum code={selectedSymbol} />}
 
+          {showWheel && <CodeWheel />}
           {level.showStrip && !isShapes && <AlphabetStrip cipher={level.cipher} shift={level.key} />}
           {isBinary && hintsUsed >= HINTS_BEFORE_FULL_KEY && <AlphabetStrip cipher="binary" />}
           {isShapes && (level.showStrip || hintsUsed >= HINTS_BEFORE_FULL_KEY) && <PigpenKey />}

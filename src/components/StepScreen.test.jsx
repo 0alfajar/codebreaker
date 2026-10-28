@@ -32,6 +32,15 @@ function showSteps(overrides) {
 }
 
 describe('StepScreen', () => {
+  it('shows the code wheel at shift 0 on the shift step only', () => {
+    const { unmount } = showSteps();
+    expect(screen.queryByRole('group', { name: 'Code wheel' })).not.toBeInTheDocument();
+    unmount();
+    showSteps({ savedGuesses: { step: 1, guesses: null } });
+    expect(screen.getByRole('group', { name: 'Code wheel' })).toBeInTheDocument();
+    expect(document.querySelector('.wheel-shift')).toHaveTextContent('Shift: 0');
+  });
+
   it('starts on the top code, with the level heading and the step note', () => {
     showSteps();
     expect(screen.getByRole('heading', { name: 'Level 81' })).toBeInTheDocument();

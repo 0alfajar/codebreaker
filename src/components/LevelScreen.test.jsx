@@ -54,6 +54,19 @@ describe('LevelScreen', () => {
     }
   });
 
+  it('shows the code wheel on shift levels only', () => {
+    for (const level of [getLevel(1), getLevel(21), getLevel(92)]) {
+      const { unmount } = showLevelOne({ level: level });
+      expect(screen.getByRole('group', { name: 'Code wheel' })).toBeInTheDocument();
+      unmount();
+    }
+    for (const puzzle of [getLesson('lesson-3'), getLesson('lesson-8'), getLevel(11), getLevel(17), getLevel(51)]) {
+      const { unmount } = showLevelOne({ level: puzzle });
+      expect(screen.queryByRole('group', { name: 'Code wheel' })).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it('shows a binary level as tape with a ruler and no letter count', () => {
     showLevelOne({ level: getLevel(41) });
     expect(document.querySelector('[data-tour="ruler"]')).toBeInTheDocument();

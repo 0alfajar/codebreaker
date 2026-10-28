@@ -56,7 +56,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Skip tour' }));
     await userEvent.click(screen.getByRole('button', { name: 'I already know this. Skip to the levels' }));
     expect(screen.getByRole('heading', { name: 'Level 1' })).toBeInTheDocument();
-    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
 
     firstVisit.unmount();
     await openAndPlay();
@@ -185,7 +185,7 @@ describe('App', () => {
     seedProgress({ lessonsDone: LESSONS_DONE });
     await openAndPlay();
     await userEvent.click(screen.getByRole('button', { name: 'Level 1, open' }));
-    expect(screen.getByText('Step 1 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 4')).toBeInTheDocument();
   });
 
   it('Escape closes How to play without skipping the tour', async () => {

@@ -8,5 +8,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/test/setup.js",
     globals: true,
+    // Tests that type a whole message letter by letter take a few seconds, more on a slow machine
+    // running every file at once, so they get 15 seconds instead of the default 5.
+    testTimeout: 15000,
   },
 });
