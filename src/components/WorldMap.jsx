@@ -5,16 +5,20 @@ import { useState } from 'react';
 import { WORLDS } from '../game/levels.js';
 import { getLesson } from '../game/lessons.js';
 import { PATH, getPuzzle, isOpen, isDone, isSkipped, currentEntry, sameEntry } from '../game/path.js';
+import { isLevelSkipped } from '../game/progress.js';
 import { testingUnlocksAll } from '../game/devLink.js';
 import { padNumber } from '../game/format.js';
 import { Star, PencilTick } from './Icons.jsx';
 
 const MAX_STARS = 3;
 
-// 'locked', 'open', 'current' (the next entry to play) or 'solved'.
+// 'locked', 'open', 'current' (the next entry to play), 'skipped' (a level the player skipped) or 'solved'.
 function tileState(progress, entry) {
   if (isDone(progress, entry)) {
     return 'solved';
+  }
+  if (entry.kind === 'level' && isLevelSkipped(progress, entry.id)) {
+    return 'skipped';
   }
   // While testing with "#unlock", nothing is locked.
   if (!isOpen(progress, entry) && !testingUnlocksAll()) {
@@ -46,6 +50,9 @@ function tileLabel(progress, entry, state, lessonNumber) {
   if (state === 'locked') {
     return `Level ${id}, locked`;
   }
+  if (state === 'skipped') {
+    return `Level ${id}, skipped`;
+  }
   return `Level ${id}, open`;
 }
 
@@ -75,6 +82,8 @@ function Tile({ progress, entry, onOpen }) {
     >
       <span className="tile-number">{text}</span>
       {state === 'solved' && isLesson && <PencilTick />}
+      {/* A pencilled dash where the stars would be: this page is still waiting. */}
+      {state === 'skipped' && <span className="tile-skip-mark pencil" aria-hidden="true">–</span>}
       {state === 'solved' && !isLesson && <StarRow count={Math.min(progress.stars[entry.id], MAX_STARS)} />}
     </button>
   );

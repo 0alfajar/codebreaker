@@ -44,6 +44,7 @@ export function StepScreen({
   onBack,
   onTourDone,
   onSkipLessons,
+  onSkipLevel,
 }) {
   const steps = stepPuzzles(level);
   const [start] = useState(() => startingStep(savedGuesses, steps.length));
@@ -93,6 +94,7 @@ export function StepScreen({
       onBack={onBack}
       onTourDone={onTourDone}
       onSkipLessons={onSkipLessons}
+      onSkipLevel={onSkipLevel}
     />
   );
 }

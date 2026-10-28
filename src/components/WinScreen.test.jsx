@@ -132,4 +132,12 @@ describe('WinScreen after a keyword level', () => {
     expect(screen.getByText('The keyword was CAT.')).toBeInTheDocument();
     expect(screen.getByText('You cracked a Vigenère cipher.')).toBeInTheDocument();
   });
+
+  it('changes the last line when levels were skipped', () => {
+    const { unmount } = showWinScreen({ level: getLevel(100), isLast: true, skippedCount: 2 });
+    expect(screen.getByText('That was the last message. Some pages are still waiting for you.')).toBeInTheDocument();
+    unmount();
+    showWinScreen({ level: getLevel(100), isLast: true, skippedCount: 0 });
+    expect(screen.getByText('That was the last message. You have broken every code in the notebook.')).toBeInTheDocument();
+  });
 });

@@ -78,6 +78,7 @@ export function LevelScreen({
   onBack,
   onTourDone,
   onSkipLessons,
+  onSkipLevel,
 }) {
   const [guesses, setGuesses] = useState(() => startingGuesses(savedGuesses));
   // The first cell that has no letter yet is selected when the level opens.
@@ -477,6 +478,12 @@ export function LevelScreen({
                 onClick={() => setConfirmingStartOver(true)}
               >
                 Start over
+              </button>
+            )}
+            {/* Only after every hint, so it is for real stuck moments. The app leaves onSkipLevel out where skipping is not allowed. */}
+            {onSkipLevel && hintsLeft <= 0 && (
+              <button type="button" className="link-button" onClick={onSkipLevel}>
+                Skip this level
               </button>
             )}
           </div>

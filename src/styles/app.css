@@ -1399,3 +1399,10 @@
 .wheel-folded {
   margin-top: var(--space-3);
 }
+
+/* A skipped level: an open box with a pencilled dash where the stars would be. */
+.tile-skip-mark {
+  color: var(--graphite);
+  font-size: 1.1rem;
+  line-height: 0.6;
+}

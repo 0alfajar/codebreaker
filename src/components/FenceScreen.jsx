@@ -110,6 +110,7 @@ export function FenceScreen({
   onBack,
   onTourDone,
   onSkipLessons,
+  onSkipLevel,
 }) {
   const rows = buildRows(level);
   const words = buildAnswerWords(level);
@@ -411,6 +412,12 @@ export function FenceScreen({
               onClick={() => setConfirmingStartOver(true)}
             >
               Start over
+            </button>
+          )}
+          {/* Only after every hint, so it is for real stuck moments. The app leaves onSkipLevel out where skipping is not allowed. */}
+          {onSkipLevel && hintsLeft <= 0 && (
+            <button type="button" className="link-button" onClick={onSkipLevel}>
+              Skip this level
             </button>
           )}
         </div>

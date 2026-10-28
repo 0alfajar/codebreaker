@@ -196,6 +196,45 @@ describe('App', () => {
     expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
   });
 
+  it('skips a level after 3 hints, opens the next one, and marks the skip on the map', async () => {
+    seedProgress({ lessonsDone: LESSONS_DONE, toursSeen: { level1: true }, stars: { 1: 3, 2: 3, 3: 3, 4: 3 }, hintsUsed: { 5: 3 } });
+    await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 5, open' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Skip this level' }));
+    expect(screen.getByRole('heading', { name: 'Level 6' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(screen.getByRole('button', { name: 'Level 5, skipped' })).toBeInTheDocument();
+  });
+
+  it('keeps the letters of a skipped level for when the player comes back', async () => {
+    // In level 5 every letter moved 3 steps, so coded D is A.
+    seedProgress({ lessonsDone: LESSONS_DONE, toursSeen: { level1: true }, stars: { 1: 3, 2: 3, 3: 3, 4: 3 }, hintsUsed: { 5: 3 }, guesses: { 5: { D: 'A' } } });
+    await openAndPlay();
+    await userEvent.click(screen.getByRole('button', { name: 'Level 5, open' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Skip this level' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Level 5, skipped' }));
+    expect(screen.getAllByRole('button', { name: 'Coded D, guess A' }).length).toBeGreaterThan(0);
+  });
+
+  it('never offers Skip before 3 hints, on level 100, or on a lesson', async () => {
+    seedProgress({ hintsUsed: { 7: 2, 100: 3, 'lesson-3': 3 } });
+    window.location.hash = '#level=7';
+    const first = render(<App />);
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    first.unmount();
+    window.location.hash = '#level=100';
+    const second = render(<App />);
+    expect(screen.getByRole('heading', { name: 'Level 100' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    second.unmount();
+    window.location.hash = '#lesson=3';
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Lesson 3' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    window.location.hash = '';
+  });
+
   it('opens a locked level straight away from a testing link, and from a new link typed later', async () => {
     window.location.hash = '#level=75';
     render(<App />);

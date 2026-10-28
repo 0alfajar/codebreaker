@@ -54,6 +54,19 @@ describe('LevelScreen', () => {
     }
   });
 
+  it('shows Skip this level only after all 3 hints, and only when onSkipLevel is given', async () => {
+    const { unmount } = showLevelOne({ hintsUsed: 2, onSkipLevel: vi.fn() });
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    unmount();
+    const second = showLevelOne({ hintsUsed: 3 });
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    second.unmount();
+    const onSkipLevel = vi.fn();
+    showLevelOne({ hintsUsed: 3, onSkipLevel: onSkipLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Skip this level' }));
+    expect(onSkipLevel).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the code wheel on shift levels only', () => {
     for (const level of [getLevel(1), getLevel(21), getLevel(92)]) {
       const { unmount } = showLevelOne({ level: level });

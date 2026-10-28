@@ -68,6 +68,14 @@ describe('WorldMap', () => {
     expect(screen.getByRole('button', { name: 'Level 4, locked' })).toBeDisabled();
   });
 
+  it('marks a skipped level and reads it out', () => {
+    const progress = { ...progressWithStars({ 1: 3, 2: 3, 3: 3, 4: 3 }), levelsSkipped: { 5: true } };
+    render(<WorldMap progress={progress} onOpen={() => {}} />);
+    const tile = screen.getByRole('button', { name: 'Level 5, skipped' });
+    expect(tile).toHaveClass('tile-skipped');
+    expect(tile).toBeEnabled();
+  });
+
   it('shows a solved level with its stars', () => {
     render(<WorldMap progress={progressWithStars({ 1: 3, 2: 1 })} onOpen={() => {}} />);
     expect(screen.getByRole('button', { name: 'Level 1, solved, 3 stars' })).toBeInTheDocument();

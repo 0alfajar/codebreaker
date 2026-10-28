@@ -28,7 +28,7 @@ function testingEntry() {
 }
 
 export default function App() {
-  const { progress, takeHint, solve, finishLesson, skipLessons, saveGuesses, setSound, seeTour, replayTours, reset } =
+  const { progress, takeHint, solve, finishLesson, skipLessons, skipLevel, saveGuesses, setSound, seeTour, replayTours, reset } =
     useProgress();
   // Every visit starts on the title screen. Pressing Play lets the player in.
   // A testing link skips the title screen too: "#unlock" goes to the map, "#level=..." to its puzzle.
@@ -131,6 +131,17 @@ export default function App() {
     handleOpenEntry({ kind: 'level', id: lesson.beforeLevel });
   }
 
+  // The player gave up on this level for now (only offered after every hint): remember that, then open what comes next.
+  function handleSkipLevel() {
+    skipLevel(screen.entry.id);
+    handleNext();
+  }
+
+  // Skipping is for levels only, and never for the last level: the ending should be earned.
+  function canSkip(entry) {
+    return entry.kind === 'level' && entry.id !== LEVELS[LEVELS.length - 1].id;
+  }
+
   // Forgets which tours were seen, then opens lesson 1, which shows its tour again.
   function handleReplayTour() {
     replayTours();
@@ -194,6 +205,7 @@ export default function App() {
           onBack={handleBack}
           onTourDone={() => seeTour(tourIdFor(screen.entry))}
           onSkipLessons={handleSkipLessons}
+          onSkipLevel={canSkip(screen.entry) ? handleSkipLevel : undefined}
         />
       );
     }
@@ -208,6 +220,7 @@ export default function App() {
           hintsUsed={screen.hintsUsed}
           run={screen.run}
           isLast={nextEntry(progress, screen.entry) === null}
+          skippedCount={Object.keys(progress.levelsSkipped).length}
           onNext={handleNext}
           onMap={handleBack}
         />

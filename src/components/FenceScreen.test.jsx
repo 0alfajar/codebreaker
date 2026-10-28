@@ -42,6 +42,16 @@ describe('FenceScreen', () => {
     expect(screen.getByRole('button', { name: 'Take G from row 2' })).toBeInTheDocument();
   });
 
+  it('shows Skip this level only after all 3 hints, and only when onSkipLevel is given', async () => {
+    const { unmount } = showLevel({ hintsUsed: 2, onSkipLevel: vi.fn() });
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    unmount();
+    const onSkipLevel = vi.fn();
+    showLevel({ hintsUsed: 3, onSkipLevel: onSkipLevel });
+    await userEvent.click(screen.getByRole('button', { name: 'Skip this level' }));
+    expect(onSkipLevel).toHaveBeenCalledTimes(1);
+  });
+
   it('writes a tapped letter into the next answer cell and crosses it off', async () => {
     const { props } = showLevel();
     await userEvent.click(screen.getByRole('button', { name: 'Take A from row 1' }));

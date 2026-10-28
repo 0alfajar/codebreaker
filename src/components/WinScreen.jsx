@@ -81,7 +81,7 @@ function CodedMessage({ level }) {
   return <p className="win-coded" translate="no">{encrypt(level).toUpperCase()}</p>;
 }
 
-export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap }) {
+export function WinScreen({ level, earned, hintsUsed, run, isLast, skippedCount = 0, onNext, onMap }) {
   const keyword = keywordOf(level);
   return (
     <section className="win">
@@ -99,7 +99,13 @@ export function WinScreen({ level, earned, hintsUsed, run, isLast, onNext, onMap
       <CodedMessage level={level} />
       {keyword && <p className="win-reason">{`The keyword was ${keyword}.`}</p>}
       <p className="win-cipher">{crackedLine(level)}</p>
-      {isLast && <p className="win-more">That was the last message. You have broken every code in the notebook.</p>}
+      {/* With skipped levels behind them, the player has not broken every code yet. */}
+      {isLast && skippedCount === 0 && (
+        <p className="win-more">That was the last message. You have broken every code in the notebook.</p>
+      )}
+      {isLast && skippedCount > 0 && (
+        <p className="win-more">That was the last message. Some pages are still waiting for you.</p>
+      )}
       <div className="win-actions">
         {isLast ? (
           <button type="button" className="button" onClick={onMap}>
