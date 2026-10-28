@@ -1,7 +1,7 @@
 // The app shell: the title screen first, then the top bar, a main area where the screens appear, and the how-to-play and settings dialogs.
 import { useState, useEffect, useRef } from 'react';
 import { useProgress } from './hooks/useProgress.js';
-import { totalStars, solvedCount } from './game/progress.js';
+import { totalStars, solvedCount, skippedLevelCount } from './game/progress.js';
 import { LEVELS, getLevel } from './game/levels.js';
 import { getLesson } from './game/lessons.js';
 import { getPuzzle, nextEntry, startingEntry } from './game/path.js';
@@ -137,9 +137,9 @@ export default function App() {
     handleNext();
   }
 
-  // Skipping is for levels only, and never for the last level: the ending should be earned.
+  // Skipping is for unsolved levels only, and never for the last level: the ending should be earned.
   function canSkip(entry) {
-    return entry.kind === 'level' && entry.id !== LEVELS[LEVELS.length - 1].id;
+    return entry.kind === 'level' && entry.id !== LEVELS[LEVELS.length - 1].id && !progress.stars[entry.id];
   }
 
   // Forgets which tours were seen, then opens lesson 1, which shows its tour again.
@@ -220,7 +220,7 @@ export default function App() {
           hintsUsed={screen.hintsUsed}
           run={screen.run}
           isLast={nextEntry(progress, screen.entry) === null}
-          skippedCount={Object.keys(progress.levelsSkipped).length}
+          skippedCount={skippedLevelCount(progress)}
           onNext={handleNext}
           onMap={handleBack}
         />

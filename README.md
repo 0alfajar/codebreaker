@@ -8,7 +8,7 @@
 
 ![React 18](https://img.shields.io/badge/React-18-1f2a44?logo=react&logoColor=white)
 ![Vite 5](https://img.shields.io/badge/Vite-5-1f2a44?logo=vite&logoColor=white)
-![Tests: Vitest](https://img.shields.io/badge/tests-372%20passing-1f2a44?logo=vitest&logoColor=white)
+![Tests: Vitest](https://img.shields.io/badge/tests-375%20passing-1f2a44?logo=vitest&logoColor=white)
 ![No tracking](https://img.shields.io/badge/accounts%20%26%20tracking-none-1f2a44)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1f2a44)](LICENSE)
 

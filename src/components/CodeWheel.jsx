@@ -2,7 +2,7 @@
 // with the ◀ ▶ buttons (or the arrow keys). It always starts at 0 and never says if a shift is right:
 // finding the shift is still the player's job, the wheel only saves counting it out letter by letter.
 // It keeps its own state, so a new puzzle (a new screen) starts it at 0 again.
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { caesar } from '../game/ciphers.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -28,6 +28,21 @@ export function CodeWheel() {
   const [shift, setShift] = useState(0);
   // Folded away, only a button to open it again is left, so a phone screen has room for the letter pad.
   const [folded, setFolded] = useState(false);
+  // The fold button swaps for the open button (and back), so focus is moved to the one that appears.
+  // It only moves after the player folds or opens it, never when the wheel first shows.
+  const toggledRef = useRef(false);
+  const toggleButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (toggledRef.current) {
+      toggleButtonRef.current.focus();
+    }
+  }, [folded]);
+
+  function toggleFolded() {
+    toggledRef.current = true;
+    setFolded(!folded);
+  }
 
   // Moves the shift by one step either way, wrapping round from 25 to 0 and from 0 to 25.
   function slide(steps) {
@@ -48,7 +63,7 @@ export function CodeWheel() {
   if (folded) {
     return (
       <div className="wheel wheel-folded" data-tour="wheel">
-        <button type="button" className="link-button" onClick={() => setFolded(false)}>
+        <button type="button" className="link-button" ref={toggleButtonRef} onClick={toggleFolded}>
           Show code wheel
         </button>
       </div>
@@ -66,7 +81,7 @@ export function CodeWheel() {
         <button type="button" className="button button-small wheel-button" aria-label="Slide right" onClick={() => slide(1)}>
           ▶
         </button>
-        <button type="button" className="link-button wheel-fold" onClick={() => setFolded(true)}>
+        <button type="button" className="link-button wheel-fold" ref={toggleButtonRef} onClick={toggleFolded}>
           Fold away
         </button>
       </div>

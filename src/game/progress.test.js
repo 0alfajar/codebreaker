@@ -12,6 +12,7 @@ import {
   skipLessonSet,
   skipLevel,
   isLevelSkipped,
+  skippedLevelCount,
   totalStars,
   solvedCount,
   loadProgress,
@@ -256,5 +257,13 @@ describe('saved guesses', () => {
     expect(loadProgress(storageWith(old)).levelsSkipped).toEqual({});
     expect(loadProgress(storageWith({ ...old, levelsSkipped: 'junk' })).levelsSkipped).toEqual({});
     expect(defaultProgress().levelsSkipped).toEqual({});
+  });
+
+  it('never marks a solved level as skipped, and counts only unsolved skipped levels', () => {
+    const solved = recordSolve(defaultProgress(), 5).progress;
+    expect(skipLevel(solved, 5)).toEqual(solved);
+    // An old save could hold a skip on a solved level; it does not count.
+    const odd = { ...solved, levelsSkipped: { 5: true, 9: true } };
+    expect(skippedLevelCount(odd)).toBe(1);
   });
 });

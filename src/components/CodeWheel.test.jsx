@@ -62,4 +62,12 @@ describe('CodeWheel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show code wheel' }));
     expect(shiftLabel()).toHaveTextContent('Shift: 1');
   });
+
+  it('keeps keyboard focus on the wheel when it folds and opens', async () => {
+    render(<CodeWheel />);
+    await userEvent.click(screen.getByRole('button', { name: 'Fold away' }));
+    expect(screen.getByRole('button', { name: 'Show code wheel' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Show code wheel' }));
+    expect(screen.getByRole('button', { name: 'Fold away' })).toHaveFocus();
+  });
 });

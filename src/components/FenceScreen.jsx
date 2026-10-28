@@ -138,9 +138,11 @@ export function FenceScreen({
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
   const heading = level.kind === 'lesson' ? `Lesson ${level.number}` : `Level ${level.id}`;
   // One wrong row moves every letter after it, so only the first wrong letter is circled.
-  const wrongMessage = level.showStrip
-    ? 'Something goes wrong from the circled letter on. Follow the zigzag in the drawing.'
-    : 'Something goes wrong from the circled letter on.';
+  // The message names its place too, so a screen reader user knows where it is.
+  function wrongMessage(index) {
+    const where = `Something goes wrong from letter ${index + 1} on.`;
+    return level.showStrip ? `${where} Follow the zigzag in the drawing.` : where;
+  }
   const showTour = Boolean(tourSteps) && tourStep < tourSteps.length;
   const currentTourStep = showTour ? tourSteps[tourStep] : null;
 
@@ -222,8 +224,9 @@ export function FenceScreen({
       if (sound) {
         playSound('wrong');
       }
-      setWrongIndex(firstWrongIndex(level, takenLetters(rows, newTaken)));
-      setMessage(wrongMessage);
+      const firstWrong = firstWrongIndex(level, takenLetters(rows, newTaken));
+      setWrongIndex(firstWrong);
+      setMessage(wrongMessage(firstWrong));
       setShaking(true);
       return;
     }

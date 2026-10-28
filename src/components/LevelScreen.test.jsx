@@ -175,6 +175,10 @@ describe('LevelScreen', () => {
     for (const cell of circled) {
       expect(cell.getAttribute('aria-label')).toMatch(/^Coded V,/);
     }
+    // A screen reader hears it too.
+    for (const cell of circled) {
+      expect(cell.getAttribute('aria-label')).toMatch(/, marked wrong$/);
+    }
     // Every copy of V is circled.
     expect(circled).toHaveLength(document.querySelectorAll('button.cell[aria-label^="Coded V,"]').length);
   });

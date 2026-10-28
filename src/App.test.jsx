@@ -235,6 +235,15 @@ describe('App', () => {
     window.location.hash = '';
   });
 
+  it('never offers Skip on a level that is already solved', async () => {
+    seedProgress({ stars: { 5: 3 }, hintsUsed: { 5: 3 } });
+    window.location.hash = '#level=5';
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Level 5' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Skip this level' })).not.toBeInTheDocument();
+    window.location.hash = '';
+  });
+
   it('opens a locked level straight away from a testing link, and from a new link typed later', async () => {
     window.location.hash = '#level=75';
     render(<App />);

@@ -84,7 +84,7 @@ describe('FenceScreen', () => {
       await userEvent.click(button);
     }
     expect(props.onSolved).not.toHaveBeenCalled();
-    expect(screen.getByRole('status')).toHaveTextContent('Something goes wrong from the circled letter on.');
+    expect(screen.getByRole('status')).toHaveTextContent('Something goes wrong from letter 2 on.');
   });
 
   it('circles only the first wrong answer cell, and removes it when that letter is undone', async () => {

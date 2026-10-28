@@ -108,11 +108,26 @@ export function skipLessonSet(progress, set) {
 // The player gave up on this level for now. It gets no stars and the no-hint run ends,
 // but its letters and used hints are kept, so coming back carries on where they left off.
 export function skipLevel(progress, id) {
+  // A solved level (played again) is never marked skipped: it has been cracked already.
+  if (progress.stars[id]) {
+    return progress;
+  }
   return { ...progress, streak: 0, levelsSkipped: { ...progress.levelsSkipped, [id]: true } };
 }
 
 export function isLevelSkipped(progress, id) {
   return Boolean(progress.levelsSkipped && progress.levelsSkipped[id]);
+}
+
+// How many levels are skipped and still unsolved. A skip left on a solved level (an odd old save) does not count.
+export function skippedLevelCount(progress) {
+  let count = 0;
+  for (const id in progress.levelsSkipped) {
+    if (progress.levelsSkipped[id] && !progress.stars[id]) {
+      count = count + 1;
+    }
+  }
+  return count;
 }
 
 export function markTourSeen(progress, tourId) {

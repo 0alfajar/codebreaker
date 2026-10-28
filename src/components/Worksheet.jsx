@@ -100,8 +100,9 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, gro
             if (isGiven) classes.push('cell-given');
             if (tape) classes.push('cell-tape-holder');
             if (guess && clashes.includes(guess)) classes.push('cell-clash');
-            // Marked wrong by the check after a full but wrong answer.
-            if (wrongSymbols.includes(token.symbol)) classes.push('cell-wrong');
+            // Marked wrong by the check after a full but wrong answer. The label says so too, for screen readers.
+            const isWrong = wrongSymbols.includes(token.symbol);
+            if (isWrong) classes.push('cell-wrong');
             // A binary code is read digit by digit, and a shape is described in words. A free letter is "given", not guessed.
             let spokenSymbol = token.symbol;
             const cell = groups ? readKeywordSymbol(token.symbol) : null;
@@ -112,7 +113,7 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, gro
             } else if (glyphs) {
               spokenSymbol = describeShape(token.symbol);
             }
-            const guessWords = spokenGuess(guess, isGiven);
+            const guessWords = spokenGuess(guess, isGiven) + (isWrong ? ', marked wrong' : '');
             return (
               <button
                 type="button"
