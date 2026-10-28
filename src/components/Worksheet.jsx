@@ -17,7 +17,7 @@ function spokenGuess(guess, isGiven) {
   return `guess ${guess}`;
 }
 
-export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, groups, showCircle = true, givenSymbols = [], onSelect, onWrite, onErase, onUndo }) {
+export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, groups, showCircle = true, givenSymbols = [], wrongSymbols = [], onSelect, onWrite, onErase, onUndo }) {
   const rootRef = useRef(null);
   const symbols = listSymbols(words);
   const selectedSymbol = symbols[selected];
@@ -100,6 +100,8 @@ export function Worksheet({ words, guesses, selected, shaking, tape, glyphs, gro
             if (isGiven) classes.push('cell-given');
             if (tape) classes.push('cell-tape-holder');
             if (guess && clashes.includes(guess)) classes.push('cell-clash');
+            // Marked wrong by the check after a full but wrong answer.
+            if (wrongSymbols.includes(token.symbol)) classes.push('cell-wrong');
             // A binary code is read digit by digit, and a shape is described in words. A free letter is "given", not guessed.
             let spokenSymbol = token.symbol;
             const cell = groups ? readKeywordSymbol(token.symbol) : null;

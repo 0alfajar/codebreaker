@@ -19,6 +19,8 @@ import {
   nextBlankIndex,
   givenGuesses,
   symbolName,
+  findWrongSymbols,
+  wrongCountMessage,
 } from '../game/worksheet.js';
 import { shownFromKeyword, keyLetterFor, readKeywordSymbol, groupKey } from '../game/keyword.js';
 import { MAX_HINTS } from '../game/progress.js';
@@ -39,6 +41,10 @@ const SHAKE_MS = 200;
 
 // The binary alphabet strip and the shape key drawing stay hidden until the last hint has been used.
 const HINTS_BEFORE_FULL_KEY = 3;
+
+// On these codes each guess is a step in cracking the key, so circling wrong letters would give the key away.
+// A wrong answer there only says how many letters are wrong.
+const COUNT_ONLY_CIPHERS = ['substitution', 'vigenere'];
 
 // Saved guesses can be missing, or broken in an old or damaged save. Anything that is not
 // a plain { symbol: letter } object counts as "no guesses yet".
@@ -85,6 +91,8 @@ export function LevelScreen({
   // On a keyword level, the keyword box being typed into (counted from 0), or null when a message cell is.
   const [selectedBox, setSelectedBox] = useState(null);
   const [message, setMessage] = useState('');
+  // The coded symbols circled as wrong after a full but wrong answer. Empty until the message is full.
+  const [wrongSymbols, setWrongSymbols] = useState([]);
   const [shaking, setShaking] = useState(false);
   // Which step of the tour is showing. The tour shows while there are steps left.
   const [tourStep, setTourStep] = useState(0);
@@ -113,13 +121,11 @@ export function LevelScreen({
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
   const heading = level.kind === 'lesson' ? `Lesson ${level.number}` : `Level ${level.id}`;
   // When the strip (or the shape drawing) is on screen, a wrong answer can always be checked against it.
-  let wrongMessage = 'Not quite. Some letters are wrong.';
+  let wrongHelp = '';
   if (isKeyword) {
-    wrongMessage = 'Not quite. Check each group against the keyword.';
+    wrongHelp = ' Check each group against the keyword.';
   } else if (level.showStrip) {
-    wrongMessage = isShapes
-      ? 'Not quite. Check each shape against the drawing.'
-      : 'Not quite. Check each letter against the strip.';
+    wrongHelp = isShapes ? ' Check each shape against the drawing.' : ' Check it against the strip.';
   }
   const showTour = Boolean(tourSteps) && tourStep < tourSteps.length;
   const currentTourStep = showTour ? tourSteps[tourStep] : null;
@@ -143,6 +149,12 @@ export function LevelScreen({
 
   // Every change goes through here: remember the old guesses and cursor for Undo, then save the new ones.
   function changeGuesses(newGuesses) {
+    // A changed letter is no longer marked wrong. On a keyword level one change can move a whole group, so all marks go.
+    if (isKeyword) {
+      setWrongSymbols([]);
+    } else {
+      setWrongSymbols(wrongSymbols.filter((symbol) => symbol !== selectedSymbol));
+    }
     setHistory([...history, { guesses: guesses, selected: selected }]);
     setGuesses(newGuesses);
     onGuessesChange(newGuesses);
@@ -228,7 +240,14 @@ export function LevelScreen({
       if (sound) {
         playSound('wrong');
       }
-      setMessage(wrongMessage);
+      const wrong = findWrongSymbols(level, newShown);
+      setWrongSymbols(COUNT_ONLY_CIPHERS.includes(level.cipher) ? [] : wrong);
+      let help = wrongHelp;
+      // "Check it" only fits one letter.
+      if (help === ' Check it against the strip.' && wrong.length > 1) {
+        help = ' Check them against the strip.';
+      }
+      setMessage(wrongCountMessage(wrong.length) + help);
       setShaking(true);
       return;
     }
@@ -309,6 +328,7 @@ export function LevelScreen({
     }
     focusSelectedCell(); // the confirm buttons are about to disappear
     changeGuesses({});
+    setWrongSymbols([]);
     setSelected(nextBlankIndex(symbols, given, symbols.length - 1));
     setMessage('Started over. Undo brings your letters back.');
   }
@@ -323,6 +343,7 @@ export function LevelScreen({
     }
     const previous = history[history.length - 1];
     setHistory(history.slice(0, -1));
+    setWrongSymbols([]);
     setGuesses(previous.guesses);
     // The cursor goes back to where it was, so the player sees which letter was taken back.
     setSelected(previous.selected);
@@ -353,6 +374,7 @@ export function LevelScreen({
         groups={isKeyword}
         showCircle={selectedBox === null}
         givenSymbols={Object.keys(given)}
+        wrongSymbols={wrongSymbols}
         onSelect={selectCell}
         onWrite={handleWrite}
         onErase={handleErase}

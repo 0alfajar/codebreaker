@@ -13,6 +13,7 @@ import {
   letterCount,
   startingTaken,
   isFenceSolved,
+  firstWrongIndex,
 } from '../game/fence.js';
 import { MAX_HINTS } from '../game/progress.js';
 import { playSound } from '../game/sound.js';
@@ -25,7 +26,8 @@ const SHAKE_MS = 200;
 
 // The real message's shape: a pencil letter on a rule for each cell, with punctuation kept.
 // The next empty cell gets the red circle, so the player always sees where the next letter goes.
-function FenceAnswer({ words, letters, shaking }) {
+// After a full but wrong answer, the first wrong cell (wrongIndex) is marked too.
+function FenceAnswer({ words, letters, shaking, wrongIndex }) {
   let cellIndex = 0;
   return (
     <div className={shaking ? 'worksheet shake' : 'worksheet'} role="group" aria-label="Your answer">
@@ -42,8 +44,12 @@ function FenceAnswer({ words, letters, shaking }) {
             const index = cellIndex++;
             const letter = letters[index] || '';
             const isNext = index === letters.length;
+            let className = isNext ? 'cell answer-cell red-circle' : 'cell answer-cell';
+            if (index === wrongIndex) {
+              className = className + ' cell-wrong';
+            }
             return (
-              <span key={tokenIndex} className={isNext ? 'cell answer-cell red-circle' : 'cell answer-cell'}>
+              <span key={tokenIndex} className={className}>
                 <span className="cell-guess pencil">{letter}</span>
                 <span className="cell-rule" />
               </span>
@@ -113,6 +119,8 @@ export function FenceScreen({
   const [history, setHistory] = useState([]);
   const [message, setMessage] = useState('');
   const [shaking, setShaking] = useState(false);
+  // The answer cell circled as the first wrong one after a full but wrong answer, or null.
+  const [wrongIndex, setWrongIndex] = useState(null);
   const [tourStep, setTourStep] = useState(0);
   const [confirmingStartOver, setConfirmingStartOver] = useState(false);
   const rowsRef = useRef(null);
@@ -128,9 +136,10 @@ export function FenceScreen({
   const hintsLeft = MAX_HINTS - hintsUsed;
   const hintLabel = hintsLeft > 0 ? `Hint (${hintsLeft} left)` : 'No hints left';
   const heading = level.kind === 'lesson' ? `Lesson ${level.number}` : `Level ${level.id}`;
+  // One wrong row moves every letter after it, so only the first wrong letter is circled.
   const wrongMessage = level.showStrip
-    ? 'Not quite. Follow the zigzag in the drawing.'
-    : 'Not quite. Try reading the rows in a zigzag.';
+    ? 'Something goes wrong from the circled letter on. Follow the zigzag in the drawing.'
+    : 'Something goes wrong from the circled letter on.';
   const showTour = Boolean(tourSteps) && tourStep < tourSteps.length;
   const currentTourStep = showTour ? tourSteps[tourStep] : null;
 
@@ -155,8 +164,16 @@ export function FenceScreen({
   // Every change goes through here: remember the old list for Undo, then save the new one.
   function changeTaken(newTaken) {
     setHistory([...history, taken]);
-    setTaken(newTaken);
+    showTaken(newTaken);
     onGuessesChange(newTaken);
+  }
+
+  // Once the circled cell is empty again, its circle goes, so a new letter there starts clean.
+  function showTaken(newTaken) {
+    setTaken(newTaken);
+    if (wrongIndex !== null && newTaken.length <= wrongIndex) {
+      setWrongIndex(null);
+    }
   }
 
   function finishTour() {
@@ -204,6 +221,7 @@ export function FenceScreen({
       if (sound) {
         playSound('wrong');
       }
+      setWrongIndex(firstWrongIndex(level, takenLetters(rows, newTaken)));
       setMessage(wrongMessage);
       setShaking(true);
       return;
@@ -248,7 +266,7 @@ export function FenceScreen({
     }
     const previous = history[history.length - 1];
     setHistory(history.slice(0, -1));
-    setTaken(previous);
+    showTaken(previous);
     onGuessesChange(previous);
     setMessage('Undone.');
   }
@@ -343,7 +361,7 @@ export function FenceScreen({
 
       <div className="level-main">
         <div data-tour="answer">
-          <FenceAnswer words={words} letters={letters} shaking={shaking} />
+          <FenceAnswer words={words} letters={letters} shaking={shaking} wrongIndex={wrongIndex} />
         </div>
 
         {level.showStrip && <ZigzagDrawing level={level} />}

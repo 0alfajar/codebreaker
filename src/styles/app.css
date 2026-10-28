@@ -589,6 +589,22 @@
   color: var(--red);
 }
 
+/* Marked wrong after a full but wrong answer: a small red pencil ring round the guess only,
+   so it never looks like the tall selection circle round the whole cell. */
+.cell-wrong .cell-guess {
+  position: relative;
+}
+
+.cell-wrong .cell-guess::after {
+  content: '';
+  position: absolute;
+  inset: -3px -5px;
+  border: 2px solid var(--red);
+  border-radius: 48% 52% 46% 54%;
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
 /* A clash: a small red pencil mark under the guess. */
 .cell-clash .cell-guess {
   text-decoration: underline wavy var(--red);

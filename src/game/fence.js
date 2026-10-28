@@ -135,3 +135,14 @@ export function zigzagGrid(level) {
   return grid;
 }
 
+// The first answer cell (counted from 0) whose letter is not the message's letter there, or null when all match.
+// One wrong row moves every letter after it, so only this first cell says anything useful.
+export function firstWrongIndex(level, letters) {
+  const message = normalize(level.plaintext);
+  for (let index = 0; index < letters.length; index++) {
+    if (letters[index] !== message[index]) {
+      return index;
+    }
+  }
+  return null;
+}

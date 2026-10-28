@@ -128,15 +128,62 @@ describe('LevelScreen', () => {
     expect(props.onSolved).toHaveBeenCalledTimes(1);
   });
 
-  it('says "Not quite. Some letters are wrong." when the grid is full but wrong, then solves once fixed', async () => {
+  it('says how many letters are wrong when the grid is full but wrong, then solves once fixed', async () => {
     const { props } = showLevelOne();
     await solveLevel1({ B: 'X' });
-    expect(screen.getByRole('status')).toHaveTextContent('Not quite. Some letters are wrong.');
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. 1 letter is wrong.');
     expect(props.onSolved).not.toHaveBeenCalled();
 
     await clickCell('B');
     await userEvent.keyboard('A');
     expect(props.onSolved).toHaveBeenCalledTimes(1);
+  });
+
+  it('circles the wrong letter and counts it when the message is full but wrong', async () => {
+    showLevelOne();
+    // Coded V is really U. Z is used nowhere else, so there is no clash warning to help.
+    await solveLevel1({ V: 'Z' });
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. 1 letter is wrong.');
+    const circled = document.querySelectorAll('button.cell.cell-wrong');
+    expect(circled.length).toBeGreaterThan(0);
+    for (const cell of circled) {
+      expect(cell.getAttribute('aria-label')).toMatch(/^Coded V,/);
+    }
+    // Every copy of V is circled.
+    expect(circled).toHaveLength(document.querySelectorAll('button.cell[aria-label^="Coded V,"]').length);
+  });
+
+  it('takes the circle off a letter once it is changed', async () => {
+    showLevelOne();
+    await solveLevel1({ V: 'Z', P: 'Q' });
+    expect(document.querySelectorAll('button.cell-wrong[aria-label^="Coded V,"]').length).toBeGreaterThan(0);
+    await clickCell('V');
+    await userEvent.keyboard('U');
+    expect(document.querySelectorAll('button.cell-wrong[aria-label^="Coded V,"]')).toHaveLength(0);
+    // The other wrong letter keeps its circle until it is changed too.
+    expect(document.querySelectorAll('button.cell-wrong[aria-label^="Coded P,"]').length).toBeGreaterThan(0);
+  });
+
+  it('clears every circle on Undo and on Start over', async () => {
+    showLevelOne();
+    await solveLevel1({ V: 'Z' });
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.querySelectorAll('.cell-wrong')).toHaveLength(0);
+
+    await solveLevel1({ V: 'Z' });
+    expect(document.querySelectorAll('.cell-wrong').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, start over' }));
+    expect(document.querySelectorAll('.cell-wrong')).toHaveLength(0);
+  });
+
+  it('counts but does not circle on a swap puzzle', async () => {
+    const level = getLevel(51);
+    showLevelOne({ level: level });
+    // Give the coded letter for E a wrong guess.
+    await solvePuzzle(level, { [substitute('E', level.key)]: 'Q' });
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. 1 letter is wrong.');
+    expect(document.querySelectorAll('.cell-wrong')).toHaveLength(0);
   });
 
   it('fills every copy of a coded letter and says so', async () => {
@@ -367,7 +414,7 @@ describe('LevelScreen', () => {
   it('points a wrong lesson answer at the strip', async () => {
     showLevelOne({ level: getLesson('lesson-1') });
     await solvePuzzle(getLesson('lesson-1'), { I: 'Z' });
-    expect(screen.getByRole('status')).toHaveTextContent('Not quite. Check each letter against the strip.');
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. 1 letter is wrong. Check it against the strip.');
   });
 
   it('shows hints and the letter count in the last lesson of a set', () => {
@@ -484,7 +531,7 @@ describe('LevelScreen with shapes', () => {
     showLevelOne({ level: lesson });
     await userEvent.click(screen.getByRole('button', { name: 'Coded grid shape, top left, no guess' }));
     await userEvent.keyboard('ZYXW');
-    expect(screen.getByRole('status')).toHaveTextContent('Not quite. Check each shape against the drawing.');
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. 4 letters are wrong. Check each shape against the drawing.');
   });
 });
 
@@ -541,6 +588,14 @@ describe('LevelScreen with a keyword', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 3, blank' }));
     await userEvent.keyboard('T');
     expect(onSolved).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts but does not circle on a keyword puzzle', async () => {
+    showLevelOne({ level: keywordLevel, savedGuesses: { 'group-1': 'C', 'group-2': 'A' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Keyword letter 3, blank' }));
+    await userEvent.keyboard('U');
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. 1 letter is wrong. Check each group against the keyword.');
+    expect(document.querySelectorAll('.cell-wrong')).toHaveLength(0);
   });
 
   it('gives no clash warning when two groups show the same letter', async () => {

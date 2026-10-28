@@ -2,7 +2,7 @@
 // a guess letter, and every copy of that symbol fills in.
 // Every function here is plain: it never changes what it is given, it returns a new value.
 import { encrypt, binaryCode, substitute } from './ciphers.js';
-import { isCorrect } from './answer.js';
+import { isCorrect, normalize } from './answer.js';
 import { pigpenCode } from './pigpen.js';
 import { keywordSymbol } from './keyword.js';
 
@@ -192,4 +192,24 @@ export function symbolName(level, symbol) {
     return 'That shape';
   }
   return symbol;
+}
+
+// The coded symbols whose guess is wrong, each once, in reading order. Only used once every cell has a guess.
+// Every cipher here gives one symbol per letter of the message, so the n-th symbol stands for the n-th letter.
+export function findWrongSymbols(level, shown) {
+  const symbols = listSymbols(buildWords(level));
+  const letters = normalize(level.plaintext);
+  const wrong = [];
+  symbols.forEach((symbol, index) => {
+    if (shown[symbol] !== letters[index] && !wrong.includes(symbol)) {
+      wrong.push(symbol);
+    }
+  });
+  return wrong;
+}
+
+// The status line for a full message that is wrong. It says how many, never which letter is right.
+export function wrongCountMessage(count) {
+  const word = count === 1 ? 'letter is' : 'letters are';
+  return `Not quite. ${count} ${word} wrong.`;
 }

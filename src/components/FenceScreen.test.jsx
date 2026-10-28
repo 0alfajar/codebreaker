@@ -74,8 +74,27 @@ describe('FenceScreen', () => {
       await userEvent.click(button);
     }
     expect(props.onSolved).not.toHaveBeenCalled();
-    expect(screen.getByRole('status')).toHaveTextContent('Not quite. Try reading the rows in a zigzag.');
+    expect(screen.getByRole('status')).toHaveTextContent('Something goes wrong from the circled letter on.');
   });
+
+  it('circles only the first wrong answer cell, and removes it when that letter is undone', async () => {
+    showLevel({ level: getLevel(31) });
+    // Row 1 then row 2: the message starts "A G..." but this spells "A R...", so the 2nd cell is the first wrong one.
+    for (let count = 0; count < 46; count++) {
+      const button = document.querySelector('button.take-key:not(:disabled)');
+      if (!button) break;
+      await userEvent.click(button);
+    }
+    const circled = document.querySelectorAll('.answer-cell.cell-wrong');
+    expect(circled).toHaveLength(1);
+    expect(document.querySelectorAll('.answer-cell')[1]).toHaveClass('cell-wrong');
+    // Undo until only the first letter is left: the circled cell is empty again, so its circle goes.
+    while (answerText().length > 1) {
+      await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    }
+    expect(document.querySelectorAll('.cell-wrong')).toHaveLength(0);
+    // Taking every letter and undoing most of them is many clicks, so this test gets more time.
+  }, 20000);
 
   it('puts the last letter back with Backspace, and Undo brings it again', async () => {
     showLevel();

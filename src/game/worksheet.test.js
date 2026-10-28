@@ -12,6 +12,8 @@ import {
   splitAfterHyphens,
   givenGuesses,
   symbolName,
+  findWrongSymbols,
+  wrongCountMessage,
 } from './worksheet.js';
 import { shownFromKeyword } from './keyword.js';
 import { getLevel, LEVELS } from './levels.js';
@@ -128,5 +130,33 @@ describe('keyword cells', () => {
     const level = { cipher: 'vigenere', key: 'CAT', plaintext: 'Meet, me.' };
     const symbols = listSymbols(buildWords(level));
     expect(isSolvedBy(level, shownFromKeyword(symbols, { 'group-1': 'C', 'group-2': 'A', 'group-3': 'T' }))).toBe(true);
+  });
+
+  it('finds each coded symbol whose guess is wrong, once, in reading order', () => {
+    const level = { cipher: 'caesar', key: 1, plaintext: 'Blue blood' }; // coded CMVF CMPPE
+    const shown = { C: 'B', M: 'L', V: 'Z', F: 'E', P: 'O', E: 'D' };
+    expect(findWrongSymbols(level, shown)).toEqual(['V']);
+  });
+  it('finds wrong symbols on number, binary, shape and keyword puzzles too', () => {
+    const puzzles = [
+      { cipher: 'a1z26', key: null, plaintext: 'Hi there' },
+      { cipher: 'binary', key: null, plaintext: 'Hi there' },
+      { cipher: 'pigpen', key: null, plaintext: 'Hi there' },
+      { cipher: 'vigenere', key: 'BE', plaintext: 'Hi there' },
+    ];
+    for (const puzzle of puzzles) {
+      const symbols = listSymbols(buildWords(puzzle));
+      const letters = 'HITHERE';
+      const shown = {};
+      symbols.forEach((symbol, index) => { shown[symbol] = letters[index]; });
+      // The symbol for the last E gets a wrong guess.
+      const wrong = symbols[symbols.length - 1];
+      shown[wrong] = 'Q';
+      expect(findWrongSymbols(puzzle, shown)).toEqual([wrong]);
+    }
+  });
+  it('says how many letters are wrong', () => {
+    expect(wrongCountMessage(1)).toBe('Not quite. 1 letter is wrong.');
+    expect(wrongCountMessage(3)).toBe('Not quite. 3 letters are wrong.');
   });
 });

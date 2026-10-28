@@ -11,6 +11,7 @@ import {
   startingTaken,
   isFenceSolved,
   zigzagGrid,
+  firstWrongIndex,
 } from './fence.js';
 
 const HELLO = { cipher: 'railfence', key: 2, plaintext: 'Hello' };
@@ -81,5 +82,13 @@ describe('solving', () => {
       ['H', null, 'L', null, 'O'],
       [null, 'E', null, 'L', null],
     ]);
+  });
+});
+
+describe('rail fence mistakes', () => {
+  it('finds the first answer cell that does not match the message', () => {
+    const level = { cipher: 'railfence', key: 2, plaintext: 'Meet at noon' };
+    expect(firstWrongIndex(level, 'MEETATNOON'.split(''))).toBeNull();
+    expect(firstWrongIndex(level, 'MEETATONON'.split(''))).toBe(6);
   });
 });
