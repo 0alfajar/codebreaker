@@ -83,7 +83,7 @@ export const LESSONS = [
     plaintext: 'Codes hide words in plain sight.',
     showStrip: false,
     hints: caesarHints(2),
-    tourId: null,
+    tourId: 'caesar3',
     learned: 'You cracked it without the strip. Next: real messages with bigger shifts.',
   },
   {

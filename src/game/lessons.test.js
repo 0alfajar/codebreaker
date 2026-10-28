@@ -6,6 +6,7 @@ import { buildWords, listSymbols } from './worksheet.js';
 import { vigenereHints } from './keyword.js';
 import { stackHints } from './levels.js';
 import { stepPuzzles } from './steps.js';
+import { TOURS } from './tours.js';
 
 describe('lessons', () => {
   it('has 22 lessons with ids lesson-1 to lesson-22 in order', () => {
@@ -92,5 +93,20 @@ describe('lessons', () => {
     expect(stepPuzzles(lesson21).map((step) => step.showStrip)).toEqual([true, true]);
     const lesson22 = getLesson('lesson-22');
     expect(lesson22.hints).toEqual(stackHints(lesson22.layers));
+  });
+
+  it('tells the player in lesson 3 that the shift changed, without giving the new shift', () => {
+    const tourId = getLesson('lesson-3').tourId;
+    expect(tourId).toBe('caesar3');
+    const text = TOURS[tourId].map((step) => step.text).join(' ');
+    expect(text).toContain('not 1');
+    expect(text).not.toMatch(/2|two/i);
+    // The card mentions the letter count, so it must be lit, and the card placed clear of it.
+    expect(TOURS[tourId][0].targets).toContain('.letter-count');
+  });
+
+  it('lights the strip too on the lesson 1 typing step, so its card never covers the strip', () => {
+    const typingStep = TOURS.caesar1.find((step) => step.waitForTyping);
+    expect(typingStep.targets).toContain('[data-tour="strip"]');
   });
 });

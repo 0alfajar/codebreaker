@@ -786,6 +786,13 @@
   font-weight: 700;
 }
 
+/* The group numbers are hard to read on a phone, so they grow a little there. */
+@media (max-width: 480px) {
+  .cell-group {
+    font-size: 0.85rem;
+  }
+}
+
 .keyword {
   margin-bottom: var(--space-5);
 }

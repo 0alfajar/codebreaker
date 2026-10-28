@@ -15,7 +15,8 @@ export const TOURS = {
     },
     {
       // Cell 2 is the first coded M, so typing there fills both M cells for the next step.
-      targets: ['button.cell[data-index="2"]', '.letter-pad'],
+      // The strip is lit too, so the card is placed clear of it: the player needs the strip to answer.
+      targets: ['button.cell[data-index="2"]', '.letter-pad', '[data-tour="strip"]'],
       text: 'Click a coded letter and type the real one.',
       waitForTyping: true,
       selectCell: 2,
@@ -27,6 +28,13 @@ export const TOURS = {
     {
       targets: ['[data-tour="worksheet"]'],
       text: 'Fill in every letter to crack it.',
+    },
+  ],
+  // Lesson 3 quietly changes the shift, so the player is told it changed, but not to what.
+  caesar3: [
+    {
+      targets: ['[data-tour="worksheet"]', '.letter-count'],
+      text: 'New: this time the shift is not 1. The letter count can help.',
     },
   ],
   mirror1: [
